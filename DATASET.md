@@ -1,0 +1,28 @@
+# Dataset contract
+Source: knc6/microscopygpt-c2db-stem on Hugging Face. Expected approximately 3155 training records, 256x256 images. Expected fields id, image, question, answer, messages; verify schema and splits directly. Prior discussion suggests formula in question and orientation in ID/answer; neither is allowed as image-only inference input.
+
+## Preprocessing
+Inspect a small sample and record exact dataset revision, split sizes, image modes, answer grammar, units and orientation distribution. Parse lattice lengths/angles, element symbols and fractional coordinates; validate finite values, positive volume, valid elements and coordinate counts. Preserve raw answers and parse errors. Wrap fractional coordinates only in derived structures. Derive spglib labels at 0.01 angstrom initially and compare 0.001, 0.05, 0.1 angstrom; record sensitivity. Record species count, supplied cell atom count, primitive atom count separately, Wyckoff orbits, physical slab thickness and prototype descriptors. Do not assume 3D space group uniquely follows projected symmetry.
+
+## Splits and artifacts
+Use official training split for development; create deterministic grouped train/validation splits (seed 42, target 20% validation). Group by material identifier, check duplicates and near duplicates. Keep official test sealed. Fit all learned transformations and libraries on development training only. Save manifests, parse failure report, class histograms and dataset audit in reports/. Keep raw data and caches outside version control.
+
+## Open questions
+Confirm inference inputs, exact metric, external-data rules, image generator settings, pixel scale and all orientations with organizer/source code. Report rather than assume missing information.
+
+## Quantitative intensity and external-data audit
+Record image dtype, channels, dynamic range, clipping/saturation, background and evidence of per-image normalization; do not assume absolute intensity calibration. Record layer-group labels if supported, nonperiodic axis and failures. Preserve raw image arrays for quantitative fitting. Fit prototype libraries only on each development-training fold; composition/prototype holdouts must exclude the held-out groups from the library as well as classifier training. Audit external pretrained models and databases for C2DB overlap and competition permission before use.
+
+### Preliminary encoded-image audit
+For dataset revision `0db756fb10712364f3f870e17dea2ae18442ee37`, a reproducible bounded shuffle sample audited 200 training images (seed 42; image bytes were not saved). All were 256 × 256, grayscale `L`, `uint8`; no decode or shape failures occurred. Encoded maxima ranged 240–251, and no sample image contained a value of 255. Per-image means ranged 21.67–96.37 and standard deviations 26.16–53.91. The bounded shuffle draws from the stream prefix, so these statistics are descriptive only, not estimates over all 3155 rows. They do not establish whether gain normalization or other image transforms occurred. See `reports/image_encoding_audit/README.md` and its JSON for per-image metrics.
+
+### Full training-structure audit
+All 3155 training answer records parsed; the symmetry functions returned both labels for every structure at all tested tolerances. The third lattice axis is longest in every supplied cell (minimum ratio of longest to second-longest length: 1.448), supporting the chosen axis-2-as-aperiodic convention geometrically. This does not independently verify the physical slab orientation. At `symprec=0.01 Å`, 364/3155 records change both space-group and layer-group label at `0.02 Å`; only 1197 records remain stable across all six tolerances. These labels are provisional because answer coordinates are rounded and no independent trusted labels are available. spglib also emitted `ssm_get_exact_positions` / `get_bravais_exact_positions_and_lattice` diagnostics during the audit while still returning labels; affected records were not attributed, so investigate before using groups as hard constraints. Full distributions and failures are in `reports/dataset_symmetry_audit.md` and `.json`.
+
+### Forward-renderer reproduction
+
+Three records from the pinned training stream were used for the AtomVision source audit. No official test records were accessed. An initial comparison used a scale grid that was too narrow and wrapped image boundaries, so those first metrics were superseded. With a wider scale search and non-wrapping registration on the shared valid overlap, the correct structure ranked first in the three-candidate pool for all three records. Pixel NRMSE was 0.223, 0.824 and 0.260; the sample is still too small and target-fitted to estimate generalization. See `EXTERNAL_TOOLS.md` and `reports/atomvision_reproduction/`.
+
+A relative PICS-inspired follow-up integrated image values inside periodic Voronoi column regions and compared them with projected `Z^1.7` weights. After expanding the scale search and switching to non-wrapping overlap registration, the correct candidate ranked 1st, 2nd and 2nd among three structures for the three images. This remains a conditional diagnostic because pixel fitting selected each candidate's scale and pose. It is not absolute PICS: the encoded PNGs lack calibrated detector fractions and intensity per incident current. See the updated PICS notes and plots in `reports/atomvision_reproduction/README.md`.
+
+The expanded fit selected 0.050–0.055 Å/pixel (12.75–14.03 Å field of view for 256 pixels), which conflicts with MicroscopyGPT's stated minimum 25 Å. Thus the image alignment is improved, but the physical scale is unresolved and may reflect a generator, cell-setting, or remaining model mismatch.

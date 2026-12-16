@@ -1,0 +1,328 @@
+{
+  "dataset_revision": "0db756fb10712364f3f870e17dea2ae18442ee37",
+  "official_test_accessed": false,
+  "library_source": "internal official training structures plus approved external reference structures",
+  "library": {
+    "database_path": "artifacts/structural_library/internal_training.sqlite",
+    "prototype_count": 9970,
+    "source_record_count": 2524,
+    "duplicate_records_collapsed": 8,
+    "database_reused": true
+  },
+  "symmetry_reliability_by_prototype": {
+    "tolerance_sensitive_or_incomplete": 3256,
+    "stable_over_tested_tolerances": 6714
+  },
+  "query_id_for_audit_only": "NbCl2-89b4b6ddbab0_1x1x1_001",
+  "query_input_features": "image-derived features only",
+  "classifier_retrained": false,
+  "true_space_group_used_for_retrieval": false,
+  "top5_space_group_suggestions": [
+    {
+      "space_group": 187,
+      "ranking_score_uncalibrated": 0.39332820904271043
+    },
+    {
+      "space_group": 38,
+      "ranking_score_uncalibrated": 0.12231963266566309
+    },
+    {
+      "space_group": 156,
+      "ranking_score_uncalibrated": 0.11146591479048637
+    },
+    {
+      "space_group": 12,
+      "ranking_score_uncalibrated": 0.09060860843618922
+    },
+    {
+      "space_group": 164,
+      "ranking_score_uncalibrated": 0.060416908931206555
+    }
+  ],
+  "element_count_suggestions": [
+    {
+      "number_of_elements": 2,
+      "ranking_score_uncalibrated": 0.8271619083683899
+    },
+    {
+      "number_of_elements": 3,
+      "ranking_score_uncalibrated": 0.170982548757408
+    },
+    {
+      "number_of_elements": 4,
+      "ranking_score_uncalibrated": 0.0017626731872260066
+    },
+    {
+      "number_of_elements": 1,
+      "ranking_score_uncalibrated": 9.286968697603569e-05
+    }
+  ],
+  "element_count_prediction_is_soft_ranking": true,
+  "candidate_ranking_order": [
+    "space_group_rank",
+    "element_count_prediction_rank",
+    "scale_free_projected_lattice_shape_error"
+  ],
+  "lattice_periodicity": {
+    "estimator": "windowed 2D FFT local maxima; compare reciprocal peak-pair length ratio and acute angle with projected candidate reciprocal-cell shape",
+    "reciprocal_peak_count": 32,
+    "reciprocal_peaks_cycles_per_pixel": [
+      {
+        "qx_cycles_per_pixel": -0.0078125,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 1.0
+      },
+      {
+        "qx_cycles_per_pixel": 0.0078125,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.9796244235431397
+      },
+      {
+        "qx_cycles_per_pixel": 0.01953125,
+        "qy_cycles_per_pixel": 0.0,
+        "relative_power": 0.9713973082087581
+      },
+      {
+        "qx_cycles_per_pixel": 0.0,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.2474607837838264
+      },
+      {
+        "qx_cycles_per_pixel": -0.02734375,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.24542634224269844
+      },
+      {
+        "qx_cycles_per_pixel": 0.02734375,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.22844239462189136
+      },
+      {
+        "qx_cycles_per_pixel": 0.03515625,
+        "qy_cycles_per_pixel": 0.0,
+        "relative_power": 0.05774658125915524
+      },
+      {
+        "qx_cycles_per_pixel": 0.01953125,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.05568325465014392
+      },
+      {
+        "qx_cycles_per_pixel": -0.01953125,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.04722486760518693
+      },
+      {
+        "qx_cycles_per_pixel": 0.0546875,
+        "qy_cycles_per_pixel": 0.0,
+        "relative_power": 0.0058622448113525155
+      },
+      {
+        "qx_cycles_per_pixel": -0.0078125,
+        "qy_cycles_per_pixel": 0.046875,
+        "relative_power": 0.005142389305829849
+      },
+      {
+        "qx_cycles_per_pixel": -0.03515625,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.004582682042275677
+      },
+      {
+        "qx_cycles_per_pixel": -0.046875,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.004236277719598595
+      },
+      {
+        "qx_cycles_per_pixel": 0.0078125,
+        "qy_cycles_per_pixel": 0.046875,
+        "relative_power": 0.004233498193885722
+      },
+      {
+        "qx_cycles_per_pixel": 0.03515625,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.003596029865594443
+      },
+      {
+        "qx_cycles_per_pixel": -0.02734375,
+        "qy_cycles_per_pixel": 0.046875,
+        "relative_power": 0.0026450366575041756
+      },
+      {
+        "qx_cycles_per_pixel": 0.046875,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.002317628007599375
+      },
+      {
+        "qx_cycles_per_pixel": 0.02734375,
+        "qy_cycles_per_pixel": 0.046875,
+        "relative_power": 0.0022596587081705104
+      },
+      {
+        "qx_cycles_per_pixel": 0.0546875,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.0010513734895168715
+      },
+      {
+        "qx_cycles_per_pixel": -0.0546875,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.0010108895495418713
+      },
+      {
+        "qx_cycles_per_pixel": -0.06640625,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.0006311673637401348
+      },
+      {
+        "qx_cycles_per_pixel": 0.06640625,
+        "qy_cycles_per_pixel": 0.1171875,
+        "relative_power": 0.0006303307528793798
+      },
+      {
+        "qx_cycles_per_pixel": -0.03515625,
+        "qy_cycles_per_pixel": 0.109375,
+        "relative_power": 0.0006136192674620069
+      },
+      {
+        "qx_cycles_per_pixel": -0.08203125,
+        "qy_cycles_per_pixel": 0.0625,
+        "relative_power": 0.000578247962721409
+      },
+      {
+        "qx_cycles_per_pixel": -0.04296875,
+        "qy_cycles_per_pixel": 0.05859375,
+        "relative_power": 0.0005656896964786812
+      },
+      {
+        "qx_cycles_per_pixel": -0.09765625,
+        "qy_cycles_per_pixel": 0.0625,
+        "relative_power": 0.0005314096790923804
+      },
+      {
+        "qx_cycles_per_pixel": 0.046875,
+        "qy_cycles_per_pixel": 0.05859375,
+        "relative_power": 0.0005221521283443668
+      },
+      {
+        "qx_cycles_per_pixel": -0.0078125,
+        "qy_cycles_per_pixel": 0.08984375,
+        "relative_power": 0.0005216518058391378
+      },
+      {
+        "qx_cycles_per_pixel": 0.0625,
+        "qy_cycles_per_pixel": 0.05078125,
+        "relative_power": 0.0005215938221216831
+      },
+      {
+        "qx_cycles_per_pixel": 0.01953125,
+        "qy_cycles_per_pixel": 0.11328125,
+        "relative_power": 0.0005051203962524667
+      },
+      {
+        "qx_cycles_per_pixel": -0.04296875,
+        "qy_cycles_per_pixel": 0.078125,
+        "relative_power": 0.0004901998434455335
+      },
+      {
+        "qx_cycles_per_pixel": 0.0625,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.00048770540526139406
+      }
+    ],
+    "absolute_pixel_to_angstrom_scale_calibrated": false,
+    "candidate_implied_scale_is_diagnostic_only": true,
+    "lattice_score_used_as_hard_filter": false,
+    "limitation": "FFT harmonics and motif extinctions can make peak-to-cell assignments ambiguous; score is an exploratory ranking feature and does not establish a calibrated lattice constant."
+  },
+  "reference_space_group_evaluation_only": 187,
+  "candidate_count_top3": 1209,
+  "candidate_count_top5": 3195,
+  "candidate_counts_by_predicted_group": {
+    "187": 632,
+    "38": 178,
+    "156": 399,
+    "12": 750,
+    "164": 1236
+  },
+  "candidate_source_record_counts": {
+    "2dmatpedia": 6351,
+    "jarvis_dft_2d": 1103,
+    "microscopygpt_c2db_stem": 2524
+  },
+  "candidate_lattice_fields": "a,b,c in angstrom; alpha,beta,gamma in degrees; source cells preserved without standardization",
+  "candidate_budget_framework_recall_comparison": [
+    {
+      "candidate_budget": 10,
+      "space_group_only_framework_matches": 0,
+      "space_group_count_only_framework_matches": 0,
+      "space_group_count_lattice_framework_matches": 0,
+      "space_group_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.0
+    },
+    {
+      "candidate_budget": 25,
+      "space_group_only_framework_matches": 0,
+      "space_group_count_only_framework_matches": 0,
+      "space_group_count_lattice_framework_matches": 0,
+      "space_group_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.0
+    },
+    {
+      "candidate_budget": 50,
+      "space_group_only_framework_matches": 0,
+      "space_group_count_only_framework_matches": 0,
+      "space_group_count_lattice_framework_matches": 0,
+      "space_group_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.0
+    },
+    {
+      "candidate_budget": 100,
+      "space_group_only_framework_matches": 0,
+      "space_group_count_only_framework_matches": 0,
+      "space_group_count_lattice_framework_matches": 0,
+      "space_group_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.0
+    },
+    {
+      "candidate_budget": 250,
+      "space_group_only_framework_matches": 0,
+      "space_group_count_only_framework_matches": 0,
+      "space_group_count_lattice_framework_matches": 1,
+      "space_group_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_only_recall_of_all_library_matches": 0.0,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.125
+    }
+  ],
+  "correct_prototype_recall": {
+    "definition": "all matching prototypes in the complete training library form the denominator; matches among top-k retrieved candidates form the numerator. Exact chemical and species-agnostic framework matches are reported separately.",
+    "matching_prototypes_available_exact": 0,
+    "matching_prototypes_retrieved_top3_exact": 0,
+    "matching_prototypes_retrieved_top5_exact": 0,
+    "top3_exact_recall": null,
+    "top5_exact_recall": null,
+    "matching_prototypes_available_framework": 8,
+    "matching_prototypes_retrieved_top3_framework": 6,
+    "matching_prototypes_retrieved_top5_framework": 6,
+    "top3_framework_recall": 0.75,
+    "top5_framework_recall": 0.75,
+    "framework_matches_in_true_space_group": 2,
+    "null_recall_means_no_matching_prototype_exists_in_the_internal_library": true
+  },
+  "runtime_seconds": {
+    "library_build_including_symmetry_diagnostics": null,
+    "classifier_inference": 0.030466125113889575,
+    "element_count_classifier_inference": 0.027793999994173646,
+    "top5_database_query": 0.4668584589380771,
+    "element_count_and_lattice_ranking": 4.241451208945364,
+    "full_library_prototype_match_audit": 8.629072708077729
+  },
+  "database_artifact": "artifacts/structural_library/internal_training.sqlite",
+  "figures": [
+    "reports/structural_library/retrieval_example.png",
+    "reports/structural_library/library_space_group_counts.png",
+    "reports/structural_library/lattice_periodicity_example.png"
+  ]
+}

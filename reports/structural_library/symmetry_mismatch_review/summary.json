@@ -1,0 +1,391 @@
+{
+  "database": "artifacts/structural_library/internal_training.sqlite",
+  "official_test_accessed": false,
+  "mismatch_counts": {
+    "jarvis_dft_2d": 17,
+    "2dmatpedia": 943
+  },
+  "mismatch_fractions_of_source": {
+    "jarvis_dft_2d": 0.015412511332728921,
+    "2dmatpedia": 0.14848055424342624
+  },
+  "top_transitions": {
+    "jarvis_dft_2d": [
+      {
+        "reported_space_group": 164,
+        "computed_space_group": 12,
+        "count": 2
+      },
+      {
+        "reported_space_group": 12,
+        "computed_space_group": 2,
+        "count": 2
+      },
+      {
+        "reported_space_group": 162,
+        "computed_space_group": 2,
+        "count": 2
+      },
+      {
+        "reported_space_group": 25,
+        "computed_space_group": 3,
+        "count": 2
+      },
+      {
+        "reported_space_group": 11,
+        "computed_space_group": 2,
+        "count": 2
+      },
+      {
+        "reported_space_group": 65,
+        "computed_space_group": 12,
+        "count": 1
+      },
+      {
+        "reported_space_group": 26,
+        "computed_space_group": 6,
+        "count": 1
+      },
+      {
+        "reported_space_group": 156,
+        "computed_space_group": 8,
+        "count": 1
+      },
+      {
+        "reported_space_group": 51,
+        "computed_space_group": 11,
+        "count": 1
+      },
+      {
+        "reported_space_group": 47,
+        "computed_space_group": 10,
+        "count": 1
+      }
+    ],
+    "2dmatpedia": [
+      {
+        "reported_space_group": 12,
+        "computed_space_group": 2,
+        "count": 63
+      },
+      {
+        "reported_space_group": 2,
+        "computed_space_group": 1,
+        "count": 41
+      },
+      {
+        "reported_space_group": 164,
+        "computed_space_group": 12,
+        "count": 35
+      },
+      {
+        "reported_space_group": 11,
+        "computed_space_group": 2,
+        "count": 34
+      },
+      {
+        "reported_space_group": 47,
+        "computed_space_group": 10,
+        "count": 30
+      },
+      {
+        "reported_space_group": 8,
+        "computed_space_group": 1,
+        "count": 29
+      },
+      {
+        "reported_space_group": 162,
+        "computed_space_group": 12,
+        "count": 20
+      },
+      {
+        "reported_space_group": 6,
+        "computed_space_group": 1,
+        "count": 20
+      },
+      {
+        "reported_space_group": 59,
+        "computed_space_group": 11,
+        "count": 17
+      },
+      {
+        "reported_space_group": 5,
+        "computed_space_group": 1,
+        "count": 15
+      }
+    ]
+  },
+  "tolerance_sweep": {
+    "tolerances_angstrom": [
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "interpretation": "fraction of mismatch records whose source-reported SG is returned by the same symmetry routine at each symprec; wider tolerances are diagnostics and may merge physically distinct positions",
+    "by_source": {
+      "jarvis_dft_2d": {
+        "mismatch_records": 17,
+        "reported_label_recovered_by_tolerance": {
+          "0.01_angstrom": {
+            "count": 0,
+            "fraction": 0.0
+          },
+          "0.02_angstrom": {
+            "count": 7,
+            "fraction": 0.4117647058823529
+          },
+          "0.05_angstrom": {
+            "count": 15,
+            "fraction": 0.8823529411764706
+          },
+          "0.1_angstrom": {
+            "count": 15,
+            "fraction": 0.8823529411764706
+          },
+          "0.2_angstrom": {
+            "count": 15,
+            "fraction": 0.8823529411764706
+          },
+          "0.3_angstrom": {
+            "count": 14,
+            "fraction": 0.8235294117647058
+          },
+          "0.5_angstrom": {
+            "count": 14,
+            "fraction": 0.8235294117647058
+          }
+        }
+      },
+      "2dmatpedia": {
+        "mismatch_records": 943,
+        "reported_label_recovered_by_tolerance": {
+          "0.01_angstrom": {
+            "count": 0,
+            "fraction": 0.0
+          },
+          "0.02_angstrom": {
+            "count": 230,
+            "fraction": 0.24390243902439024
+          },
+          "0.05_angstrom": {
+            "count": 511,
+            "fraction": 0.5418875927889714
+          },
+          "0.1_angstrom": {
+            "count": 778,
+            "fraction": 0.8250265111346765
+          },
+          "0.2_angstrom": {
+            "count": 821,
+            "fraction": 0.870625662778367
+          },
+          "0.3_angstrom": {
+            "count": 820,
+            "fraction": 0.8695652173913043
+          },
+          "0.5_angstrom": {
+            "count": 801,
+            "fraction": 0.8494167550371156
+          }
+        }
+      }
+    }
+  },
+  "representatives": [
+    {
+      "source": "jarvis_dft_2d",
+      "source_record_id": "JVASP-60237",
+      "formula": "Te2Au",
+      "reason_selected": "small distortion; source SG returns at 0.05 \u00c5",
+      "reported_space_group_number": "164",
+      "reported_space_group_symbol": "P-3m1",
+      "computed_space_group_number_at_0p01": 12,
+      "computed_space_group_symbol_at_0p01": "C2/m",
+      "number_of_sites": 3,
+      "species": [
+        "Au",
+        "Te"
+      ],
+      "lattice_lengths_angstrom": [
+        3.998710626543627,
+        3.9982406539645647,
+        23.009627
+      ],
+      "lattice_angles_degree": [
+        89.85421823138408,
+        90.0,
+        120.0038814670644
+      ],
+      "symmetry_reliability_in_stored_sweep": "tolerance_sensitive_or_incomplete",
+      "extended_tolerance_sweep": [
+        {
+          "symprec_angstrom": 0.01,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.02,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.05,
+          "space_group_number": 164
+        },
+        {
+          "symprec_angstrom": 0.1,
+          "space_group_number": 164
+        },
+        {
+          "symprec_angstrom": 0.2,
+          "space_group_number": 164
+        },
+        {
+          "symprec_angstrom": 0.3,
+          "space_group_number": 164
+        },
+        {
+          "symprec_angstrom": 0.5,
+          "space_group_number": 164
+        }
+      ],
+      "site_species": [
+        "Te",
+        "Te",
+        "Au"
+      ]
+    },
+    {
+      "source": "2dmatpedia",
+      "source_record_id": "2dm-87",
+      "formula": "GaTe",
+      "reason_selected": "most common 12\u21922 transition; source SG returns at 0.3 \u00c5",
+      "reported_space_group_number": 12,
+      "reported_space_group_symbol": "C2/m",
+      "computed_space_group_number_at_0p01": 2,
+      "computed_space_group_symbol_at_0p01": "P-1",
+      "number_of_sites": 4,
+      "species": [
+        "Ga",
+        "Te"
+      ],
+      "lattice_lengths_angstrom": [
+        4.1135172942041445,
+        5.444212897857339,
+        23.42541992161484
+      ],
+      "lattice_angles_degree": [
+        75.80768159824437,
+        79.25008320671648,
+        67.79539831837162
+      ],
+      "symmetry_reliability_in_stored_sweep": "stable_over_tested_tolerances",
+      "extended_tolerance_sweep": [
+        {
+          "symprec_angstrom": 0.01,
+          "space_group_number": 2
+        },
+        {
+          "symprec_angstrom": 0.02,
+          "space_group_number": 2
+        },
+        {
+          "symprec_angstrom": 0.05,
+          "space_group_number": 2
+        },
+        {
+          "symprec_angstrom": 0.1,
+          "space_group_number": 2
+        },
+        {
+          "symprec_angstrom": 0.2,
+          "space_group_number": 2
+        },
+        {
+          "symprec_angstrom": 0.3,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.5,
+          "space_group_number": 12
+        }
+      ],
+      "site_species": [
+        "Ga",
+        "Ga",
+        "Te",
+        "Te"
+      ]
+    },
+    {
+      "source": "2dmatpedia",
+      "source_record_id": "2dm-4",
+      "formula": "MoCl2",
+      "reason_selected": "166\u219212 transition; source SG returns at 0.3 \u00c5",
+      "reported_space_group_number": 166,
+      "reported_space_group_symbol": "R-3m",
+      "computed_space_group_number_at_0p01": 12,
+      "computed_space_group_symbol_at_0p01": "C2/m",
+      "number_of_sites": 6,
+      "species": [
+        "Cl",
+        "Mo"
+      ],
+      "lattice_lengths_angstrom": [
+        3.166735,
+        5.4819182815347585,
+        21.43941941646828
+      ],
+      "lattice_angles_degree": [
+        101.00266911597132,
+        90.0,
+        90.0
+      ],
+      "symmetry_reliability_in_stored_sweep": "tolerance_sensitive_or_incomplete",
+      "extended_tolerance_sweep": [
+        {
+          "symprec_angstrom": 0.01,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.02,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.05,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.1,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.2,
+          "space_group_number": 12
+        },
+        {
+          "symprec_angstrom": 0.3,
+          "space_group_number": 166
+        },
+        {
+          "symprec_angstrom": 0.5,
+          "space_group_number": 166
+        }
+      ],
+      "site_species": [
+        "Mo",
+        "Mo",
+        "Cl",
+        "Cl",
+        "Cl",
+        "Cl"
+      ]
+    }
+  ],
+  "figures": [
+    "mismatch_patterns.png",
+    "representative_projected_structures.png"
+  ]
+}

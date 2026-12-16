@@ -1,0 +1,126 @@
+{
+  "material": "ideal monolayer graphene",
+  "reference_space_group_number": 191,
+  "reference_layer_group_number": 80,
+  "cell": {
+    "a_angstrom": 2.46,
+    "c_angstrom_vacuum": 20.0,
+    "angles_deg": [
+      90.0,
+      90.0,
+      60.0
+    ],
+    "atoms": 2,
+    "species": [
+      "C"
+    ]
+  },
+  "image": {
+    "shape_pixels": [
+      256,
+      256
+    ],
+    "field_of_view_angstrom": [
+      25.0,
+      25.0
+    ],
+    "pixel_angstrom": 0.09765625,
+    "atomic_weight": "Z^1.7; relative image units"
+  },
+  "metric": {
+    "name": "120-degree rotation correlation",
+    "interpretation": "image-derived 3-fold site-symmetry diagnostic, not SG prediction",
+    "mask_radius_angstrom": 8.5
+  },
+  "blur_sweep": {
+    "varied_parameter": "Gaussian sigma in \u00c5; held image noise at zero",
+    "values": [
+      {
+        "sigma_angstrom": 0.1,
+        "contrast_cv": 4.223264929039682,
+        "rotation_score_120deg": 0.9976195038232852,
+        "score_reliable": true
+      },
+      {
+        "sigma_angstrom": 0.25,
+        "contrast_cv": 1.5179156805422762,
+        "rotation_score_120deg": 0.9999317356177272,
+        "score_reliable": true
+      },
+      {
+        "sigma_angstrom": 0.5,
+        "contrast_cv": 0.42172454253886843,
+        "rotation_score_120deg": 0.9999798282091199,
+        "score_reliable": true
+      },
+      {
+        "sigma_angstrom": 0.75,
+        "contrast_cv": 0.10553042420481008,
+        "rotation_score_120deg": 0.9999616990281902,
+        "score_reliable": true
+      },
+      {
+        "sigma_angstrom": 1.0,
+        "contrast_cv": 0.015708749773852188,
+        "rotation_score_120deg": 0.9998065601487093,
+        "score_reliable": true
+      },
+      {
+        "sigma_angstrom": 1.5,
+        "contrast_cv": 0.0004807524190447637,
+        "rotation_score_120deg": null,
+        "score_reliable": false
+      }
+    ]
+  },
+  "noise_sweep": {
+    "fixed_sigma_angstrom": 0.5,
+    "varied_parameter": "additive Gaussian noise SD as fraction of clean peak",
+    "values": [
+      {
+        "noise_sd_fraction_of_peak": 0.0,
+        "mean_rotation_score": 0.9999798282091201,
+        "std_rotation_score": 2.2584051416334807e-16,
+        "n_repeats": 30
+      },
+      {
+        "noise_sd_fraction_of_peak": 0.01,
+        "mean_rotation_score": 0.9984340750863331,
+        "std_rotation_score": 2.00046353895303e-05,
+        "n_repeats": 30
+      },
+      {
+        "noise_sd_fraction_of_peak": 0.025,
+        "mean_rotation_score": 0.9904220534000323,
+        "std_rotation_score": 7.873084611207453e-05,
+        "n_repeats": 30
+      },
+      {
+        "noise_sd_fraction_of_peak": 0.05,
+        "mean_rotation_score": 0.9628069636902635,
+        "std_rotation_score": 0.0004451935764838983,
+        "n_repeats": 30
+      },
+      {
+        "noise_sd_fraction_of_peak": 0.1,
+        "mean_rotation_score": 0.8662788787868326,
+        "std_rotation_score": 0.0015101975796493166,
+        "n_repeats": 30
+      },
+      {
+        "noise_sd_fraction_of_peak": 0.2,
+        "mean_rotation_score": 0.6194279387655526,
+        "std_rotation_score": 0.005019095756052872,
+        "n_repeats": 30
+      }
+    ]
+  },
+  "seed": 42,
+  "limitations": [
+    "Synthetic Gaussian column renderer; not an AtomVision reproduction or experimental image model.",
+    "The paper reports a 0.5 \u00c5 characteristic Gaussian width but does not specify whether it is sigma.",
+    "The 25 \u00c5 field is taken from the paper's stated minimum and is not verified as this dataset's per-image scale.",
+    "The correlation tests one rotation about a known site origin; it does not classify all space-group operations.",
+    "No clipping, detector calibration, local intensity variation, scan distortion, or image normalization is modeled."
+  ]
+}

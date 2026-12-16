@@ -1,0 +1,16 @@
+{
+  "filter_mode": "candidate species must be a subset of the allowed element pool",
+  "allowed_elements": [
+    "B",
+    "Be",
+    "C",
+    "N",
+    "O"
+  ],
+  "species_count_constraint": "none; candidate may use any subset of the pool",
+  "input_candidates_csv": "reports/structural_library/retrieved_candidates.csv",
+  "candidate_count_before_filter": 3195,
+  "candidate_count_after_filter": 18,
+  "output_candidates_csv": "reports/structural_library/element_filtered_candidates.csv",
+  "empty_result_relaxed_automatically": false
+}

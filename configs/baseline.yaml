@@ -1,0 +1,584 @@
+# SymmetrySTEM
+# Baseline configuration
+# CPU-first, physics-informed crystal structure reconstruction
+
+project:
+  name: SymmetrySTEM
+  version: "0.2.0"
+  seed: 42
+  device: cpu
+  n_workers: 4
+
+# --------------------------------------------------
+# DEVELOPMENT SCOPE
+# --------------------------------------------------
+
+milestones:
+  active:
+    - M1
+    - M2
+
+  require_review_before_next_milestone: true
+
+  enable_ml_training: true
+  enable_candidate_generation: false
+  enable_structure_refinement: false
+
+# --------------------------------------------------
+# DATASET
+# --------------------------------------------------
+
+dataset:
+  name: knc6/microscopygpt-c2db-stem
+  split: train
+
+  image_column: image
+  structure_column: answer
+  id_column: id
+  question_column: question
+
+  expected_image_shape: [256, 256]
+  expected_training_samples: 3155
+
+  validation_fraction: 0.20
+  random_seed: 42
+
+  allow_official_test_access: false
+  allow_external_structure_databases: false
+
+  inference:
+    image_only: true
+    use_chemical_formula: false
+    use_material_id: false
+
+  splitting:
+    group_related_structures: true
+    prevent_duplicate_leakage: true
+    stratify_where_feasible: true
+
+  projection:
+    assumed_miller_index: [0, 0, 1]
+    verify_from_training_metadata: true
+
+  pixel_scale:
+    known: false
+    angstrom_per_pixel: null
+    investigate_simulator_scaling: true
+
+# --------------------------------------------------
+# STRUCTURE PARSING
+# --------------------------------------------------
+
+structure:
+  wrap_fractional_coordinates: true
+  preserve_original_structure: true
+  validate_lattice: true
+  validate_elements: true
+  check_duplicate_sites: true
+
+  extract:
+    lattice_parameters: true
+    lattice_angles: true
+    fractional_coordinates: true
+    cartesian_coordinates: true
+    chemical_species: true
+    species_count: true
+    atom_count: true
+    stoichiometry: true
+    material_thickness: true
+    primitive_cell: true
+
+  dimensionality:
+    periodic_axes: [true, true, false]
+    aperiodic_direction: 2
+    verify_layer_orientation: true
+
+# --------------------------------------------------
+# CRYSTALLOGRAPHIC SYMMETRY
+# --------------------------------------------------
+
+symmetry:
+  backend: spglib
+
+  calculate_space_group: true
+  calculate_layer_group: true
+  calculate_wyckoff_positions: true
+  calculate_symmetry_operations: true
+
+  # Provisional value, subject to reliability study.
+  default_symprec_angstrom: 0.01
+  angle_tolerance_deg: -1.0
+
+  tolerance_sweep:
+    enabled: true
+
+    symprec_angstrom:
+      - 0.001
+      - 0.005
+      - 0.01
+      - 0.02
+      - 0.05
+      - 0.10
+
+    calculate_transition_matrix: true
+    identify_stability_plateaus: true
+    report_class_distributions: true
+
+  label_reliability:
+    enabled: true
+
+    # Do not assume that higher symmetry is correct.
+    prefer_highest_symmetry: false
+
+    preserve_physical_distortions: true
+    flag_unstable_labels: true
+    retain_all_tolerance_results: true
+
+    confidence_categories:
+      - stable
+      - tolerance_sensitive
+      - ambiguous
+      - failed
+
+  perturbation_test:
+    enabled: true
+    n_structures: 30
+    n_trials_per_structure: 100
+
+    # Verify precision against actual dataset records.
+    fractional_coordinate_decimal_places: 3
+
+    perturbation_distribution: uniform
+    fractional_coordinate_half_width: 0.0005
+
+    perturb_lattice_parameters: true
+    infer_lattice_rounding_precision: true
+
+    report_label_recovery_frequency: true
+
+  reference_validation:
+    enabled: true
+
+    reference_structures:
+      - graphene
+      - hexagonal_boron_nitride
+      - monolayer_1H_MoS2
+      - monolayer_1T_MoS2
+      - silicene
+      - monolayer_FeSe
+
+    compare_original_c2db_metadata: false
+
+# --------------------------------------------------
+# STRUCTURAL PROTOTYPE ANALYSIS
+# --------------------------------------------------
+
+prototypes:
+  analyse_training_prototypes: true
+
+  library_source: training_partition_only
+
+  descriptors:
+    - space_group
+    - layer_group
+    - wyckoff_positions
+    - species_count
+    - atom_count
+    - stoichiometry
+    - lattice_geometry
+    - coordination_environment
+
+  group_chemical_substitutions: true
+  report_prototype_distribution: true
+
+  generate_new_candidates: false
+
+# --------------------------------------------------
+# FORWARD STEM SIMULATION
+# --------------------------------------------------
+
+forward_model:
+  backend: atomvision
+
+  validate_before_ml_training: true
+
+  # These are paper-reported parameters.
+  # Verify against the actual simulator implementation.
+  parameters:
+    image_shape: [256, 256]
+    miller_index: [0, 0, 1]
+    atomic_number_exponent: 1.7
+
+    psf_type: gaussian
+    reported_psf_width_angstrom: 0.5
+
+    # Do not assume the reported width means sigma.
+    psf_width_definition: unknown
+
+    minimum_field_of_view_angstrom: [25.0, 25.0]
+
+  investigate:
+    simulator_version: true
+    pixel_scale: true
+    supercell_generation: true
+    image_cropping: true
+    intensity_normalization: true
+    gaussian_width_definition: true
+    noise_model: true
+    blur_augmentation: true
+    intensity_augmentation: true
+
+  validation:
+    enabled: true
+    n_structures: 20
+    sampling_strategy: diverse_training_structures
+
+    save_simulated_images: true
+    save_target_images: true
+    save_residual_images: true
+    save_intensity_profiles: true
+
+# --------------------------------------------------
+# IMAGE REGISTRATION
+# --------------------------------------------------
+
+registration:
+  enabled: true
+
+  optimize_translation: true
+  optimize_in_plane_rotation: true
+
+  translation_method: phase_cross_correlation
+
+  optimize_intensity_scale: true
+  optimize_background_offset: true
+
+  require_positive_intensity_scale: true
+
+  # Pixel-scale adjustment must be physically justified.
+  optimize_pixel_scale: false
+
+  allow_arbitrary_affine_warp: false
+
+# --------------------------------------------------
+# QUANTITATIVE IMAGE COMPARISON
+# --------------------------------------------------
+
+image_comparison:
+  enabled: true
+
+  metrics:
+    - mean_absolute_error
+    - root_mean_squared_error
+    - normalized_root_mean_squared_error
+    - normalized_cross_correlation
+    - fourier_amplitude_residual
+    - integrated_column_intensity_residual
+
+  chi_square:
+    enabled: true
+    require_valid_noise_estimate: true
+
+  report_before_registration: true
+  report_after_registration: true
+
+  preserve_original_intensities: true
+
+# --------------------------------------------------
+# PICS-INSPIRED QUANTITATIVE ANALYSIS
+# --------------------------------------------------
+
+pics:
+  enabled: true
+
+  # Probe-position integrated cross section.
+  # Absolute cross sections require physical calibration.
+  measurement_type: relative_integrated_intensity
+
+  absolute_cross_section_calibrated: false
+
+  atomic_number_exponent: 1.7
+
+  background_subtraction: true
+  unit_cell_averaging: true
+
+  column_detection:
+    method: local_maxima
+    subpixel_localization: true
+
+  gaussian_fitting:
+    enabled: true
+    dimensionality: 2
+    joint_fit_overlapping_columns: true
+    fit_background: true
+    constrain_positive_amplitudes: true
+    estimate_parameter_uncertainties: true
+
+  integrated_intensity:
+    method: gaussian_integral
+    normalize_relative_intensities: true
+
+  validation:
+    compare_with_theoretical_z_scaling: true
+    compare_peak_height_vs_integrated_intensity: true
+    investigate_intensity_normalization: true
+    investigate_overlapping_columns: true
+    investigate_noise_sensitivity: true
+    investigate_blur_sensitivity: true
+
+  candidate_screening:
+    enabled: false
+    use_integrated_intensity_ratios: true
+    allow_global_intensity_scale: true
+    retain_multiple_chemical_hypotheses: true
+
+# --------------------------------------------------
+# PHYSICS-BASED IMAGE FEATURES
+# --------------------------------------------------
+
+features:
+  # Full feature extraction is deferred until M1.
+  enabled: false
+
+  fft:
+    enabled: true
+    remove_mean: true
+    apply_window: true
+    detect_reciprocal_lattice: true
+    extract_lattice_geometry: true
+
+  symmetry:
+    enabled: true
+    calculate_rotation_scores: true
+    calculate_mirror_scores: true
+    calculate_glide_scores: true
+
+    rotation_angles_deg:
+      - 60
+      - 90
+      - 120
+      - 180
+
+    account_for_symmetry_origin: true
+    distinguish_pseudosymmetry: true
+
+  atomic_columns:
+    enabled: true
+    extract_positions: true
+    extract_integrated_intensities: true
+    extract_nearest_neighbour_distances: true
+    estimate_intensity_clusters: true
+
+  invariance:
+    translation: true
+    in_plane_rotation: true
+
+# --------------------------------------------------
+# MACHINE LEARNING
+# --------------------------------------------------
+
+ml:
+  # Do not train until M0 and M0.5 are reviewed.
+  enabled: false
+
+  backend: xgboost
+  device: cpu
+
+  targets:
+    space_group: true
+    layer_group: true
+    species_count: true
+    element_presence: true  # multi-label element/atomic-number hypotheses
+    atomic_number_per_column: false  # defer until columns are reliably assigned
+    atom_count: false
+
+  use_image_derived_features_only: true
+  use_ground_truth_structure_as_input: false
+
+  classifiers:
+    separate_models: true
+
+    n_estimators: 200
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_lambda: 1.0
+
+  label_handling:
+    investigate_class_imbalance: true
+    investigate_rare_classes: true
+    handle_unseen_classes: true
+    flag_ambiguous_symmetry_labels: true
+
+  evaluation:
+    majority_class_baseline: true
+    top_k: [1, 3, 5]
+    macro_f1: true
+    balanced_accuracy: true
+    confusion_matrix: true
+    probability_calibration: true
+
+  inference:
+    return_class_probabilities: true
+    use_hard_symmetry_constraints: false
+    use_hard_species_count_constraints: false
+
+# --------------------------------------------------
+# CANDIDATE GENERATION
+# --------------------------------------------------
+
+candidate_generation:
+  enabled: false
+
+  source: training_derived_prototypes
+
+  use_ml_probabilities: true
+  use_wyckoff_constraints: true
+  use_projected_symmetry: true
+  use_lattice_geometry: true
+  use_pics_screening: true
+  use_chemical_substitution: true
+
+  physical_constraints:
+    reject_atomic_overlaps: true
+    check_interatomic_distances: true
+    check_coordination_environment: true
+    constrain_layer_thickness: true
+
+  budget:
+    max_initial_candidates: 10000
+    max_forward_simulation_candidates: 50
+    max_refinement_candidates: 5
+
+# --------------------------------------------------
+# STRUCTURAL REFINEMENT
+# --------------------------------------------------
+
+refinement:
+  enabled: false
+
+  optimize_in_plane_lattice: true
+  optimize_free_wyckoff_parameters: true
+  optimize_projected_coordinates: true
+
+  # These quantities are not directly identifiable
+  # from the simplified single-projection model.
+  infer_out_of_plane_coordinates_from_priors: true
+  infer_vacuum_dimension_from_priors: true
+
+  preserve_candidate_symmetry: true
+
+  objective_weights:
+    image_residual: 1.0
+    pics_residual: 1.0
+    position_residual: 1.0
+    ml_constraint_score: 1.0
+
+  tune_weights_on_validation_only: true
+
+# --------------------------------------------------
+# EXTERNAL SOFTWARE AND PRETRAINED MODELS
+# --------------------------------------------------
+
+external_tools:
+  atomvision:
+    investigate: true
+    use_for_forward_validation: true
+
+  automat:
+    investigate: true
+    reuse_code: false
+    use_pretrained_models: false
+    use_llm_agent: false
+
+  ai_stem:
+    investigate_feature_representation: true
+    use_pretrained_model: false
+
+  statstem:
+    investigate_quantitative_fitting: true
+
+  pyxtal:
+    investigate: true
+    enable_candidate_generation: false
+
+  mattersim:
+    enabled: false
+
+  alignn_ff:
+    enabled: false
+
+  policy:
+    verify_software_licences: true
+    verify_model_weight_licences: true
+    record_repository_commit_hashes: true
+    investigate_training_data_overlap: true
+
+    allow_large_model_downloads: false
+    allow_gpu_dependencies: false
+    require_approval_before_integration: true
+
+# --------------------------------------------------
+# REPORTING AND REPRODUCIBILITY
+# --------------------------------------------------
+
+reporting:
+  output_directory: reports
+  cache_directory: cache
+  artifact_directory: artifacts
+
+  save_machine_readable_results: true
+  save_figures: true
+  save_configuration: true
+  record_package_versions: true
+  record_random_seed: true
+  record_dataset_revision: true
+
+  measure_runtime: true
+  measure_memory_usage: true
+
+  reports:
+    dataset_exploration: dataset_exploration.md
+    symmetry_reliability: symmetry_reliability.md
+    prototype_analysis: prototype_analysis.md
+    forward_model_validation: forward_model_validation.md
+    pics_validation: pics_validation.md
+    external_tools: external_tools.md
+
+  scientific_integrity:
+    distinguish_assumptions_from_results: true
+    report_failed_cases: true
+    report_unresolved_questions: true
+    fabricate_results: false
+
+# --------------------------------------------------
+# ACCEPTANCE CRITERIA
+# --------------------------------------------------
+
+acceptance_criteria:
+  M0:
+    - Verify actual dataset schema.
+    - Parse all accessible training structures.
+    - Report parsing failures.
+    - Determine space and layer groups.
+    - Complete symmetry tolerance sweep.
+    - Complete representative perturbation tests.
+    - Report symmetry label reliability.
+    - Report species and atom count distributions.
+    - Estimate structural prototype diversity.
+    - Recommend symmetry classification targets.
+
+  M0.5:
+    - Inspect AtomVision simulation implementation.
+    - Verify simulator parameters and units.
+    - Investigate physical pixel scale.
+    - Investigate intensity normalization.
+    - Reproduce representative training images.
+    - Quantify agreement before and after registration.
+    - Evaluate PICS-inspired integrated intensities.
+    - Report forward-model limitations.
+    - Document external software compatibility.
+
+  stop_after_active_milestones: true
+  require_human_review: true

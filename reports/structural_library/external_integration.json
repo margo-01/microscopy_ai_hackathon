@@ -1,0 +1,252 @@
+{
+  "database": "artifacts/structural_library/internal_training.sqlite",
+  "official_test_accessed": false,
+  "sources": {
+    "jarvis_dft_2d": {
+      "citation": "JARVIS-DFT-2D Figshare v8",
+      "doi": "10.6084/m9.figshare.6815705.v8",
+      "records_parsed": 1103,
+      "checksum": {
+        "bytes": 24758679,
+        "md5": "05a2e0922c96b9de32ffeaf82046d93a"
+      },
+      "license": "Figshare record has no license field; cite source; dataset-specific reuse license remains unverified."
+    },
+    "2dmatpedia": {
+      "citation": "2DMatPedia Figshare v3",
+      "doi": "10.6084/m9.figshare.7699910.v3",
+      "records_parsed": 6351,
+      "checksum": {
+        "bytes": 29366621,
+        "md5": "4b201c32a308010d5024f44c3d6709fa"
+      },
+      "license": "Figshare record has no license field; cite source; dataset-specific reuse license remains unverified."
+    }
+  },
+  "import": {
+    "prototype_count": 9970,
+    "source_record_count": 9978,
+    "internal_prototype_count": 2516,
+    "internal_source_record_count": 2524,
+    "external_records_added_by_source": {
+      "jarvis_dft_2d": 1103,
+      "2dmatpedia": 6351
+    },
+    "external_parse_or_symmetry_failures": [],
+    "exact_fingerprint_match_pairs": 53,
+    "external_library_included": true,
+    "external_test_overlap_audited": false
+  },
+  "import_runtime_seconds": 20.010551000013947,
+  "overlap_audit": {
+    "official_test_accessed": false,
+    "overlap_method": "exact rounded source-cell fingerprint and pymatgen StructureMatcher with same reduced composition; ltol=0.02, stol=0.10, angle_tol=1 degree, primitive cells, no scaling/supercells",
+    "internal_train_external_exact_pairs": 0,
+    "internal_train_external_matcher_external_ids": 0,
+    "validation_ids_audited": 631,
+    "validation_external_exact_ids": 0,
+    "validation_external_matcher_external_ids": 0,
+    "validation_ids_with_any_external_match": 0,
+    "overlap_csv": "reports/structural_library/external_structure_overlaps.csv",
+    "caveat": "This audits overlap with the official train split only. No access to official test structures was made; test-set overlap cannot be measured here."
+  },
+  "source_summaries": {
+    "jarvis_dft_2d": {
+      "count": 1103,
+      "computed_sg_counts": {
+        "164": 266,
+        "31": 17,
+        "162": 36,
+        "12": 57,
+        "149": 14,
+        "11": 58,
+        "129": 123,
+        "7": 8,
+        "53": 7,
+        "1": 18,
+        "59": 50,
+        "187": 70,
+        "123": 32,
+        "14": 26,
+        "51": 26,
+        "2": 46,
+        "156": 34,
+        "38": 2,
+        "10": 22,
+        "25": 11,
+        "26": 18,
+        "174": 2,
+        "85": 1,
+        "55": 3,
+        "125": 2,
+        "47": 16,
+        "5": 9,
+        "21": 5,
+        "13": 11,
+        "111": 3,
+        "39": 2,
+        "57": 4,
+        "6": 8,
+        "189": 5,
+        "8": 8,
+        "127": 4,
+        "67": 3,
+        "147": 21,
+        "115": 5,
+        "4": 9,
+        "49": 2,
+        "191": 17,
+        "3": 4,
+        "65": 4,
+        "113": 1,
+        "99": 3,
+        "54": 1,
+        "16": 2,
+        "157": 1,
+        "143": 1,
+        "166": 1,
+        "90": 1,
+        "183": 3
+      },
+      "reported_label_mismatches": 17,
+      "reported_labels_present": 1103,
+      "c_is_longest_axis_count": 1102,
+      "lattice_parameter_ranges": {
+        "a": [
+          1.7518148321591622,
+          14.969231764056127
+        ],
+        "b": [
+          1.7518148321591622,
+          20.623454619019398
+        ],
+        "c": [
+          5.060173500512115,
+          64.274862
+        ]
+      },
+      "lattice_angle_ranges": {
+        "alpha": [
+          66.7034745351707,
+          122.82122242950085
+        ],
+        "beta": [
+          77.7909220160113,
+          124.53255076730899
+        ],
+        "gamma": [
+          57.80565548667208,
+          139.19013621353147
+        ]
+      }
+    },
+    "2dmatpedia": {
+      "count": 6351,
+      "computed_sg_counts": {
+        "164": 662,
+        "2": 541,
+        "12": 357,
+        "156": 213,
+        "123": 275,
+        "11": 330,
+        "59": 214,
+        "1": 542,
+        "162": 82,
+        "8": 87,
+        "129": 341,
+        "115": 79,
+        "26": 162,
+        "189": 8,
+        "99": 73,
+        "187": 244,
+        "57": 46,
+        "150": 17,
+        "10": 178,
+        "125": 20,
+        "31": 104,
+        "14": 319,
+        "7": 97,
+        "191": 104,
+        "51": 203,
+        "143": 46,
+        "67": 23,
+        "4": 82,
+        "147": 69,
+        "13": 112,
+        "28": 11,
+        "6": 89,
+        "127": 43,
+        "111": 7,
+        "157": 18,
+        "50": 6,
+        "39": 5,
+        "47": 87,
+        "117": 1,
+        "55": 13,
+        "65": 26,
+        "5": 77,
+        "38": 14,
+        "100": 2,
+        "25": 96,
+        "90": 5,
+        "35": 10,
+        "3": 19,
+        "183": 6,
+        "21": 45,
+        "29": 15,
+        "30": 6,
+        "49": 5,
+        "85": 21,
+        "32": 3,
+        "113": 12,
+        "53": 28,
+        "54": 2,
+        "174": 6,
+        "83": 2,
+        "149": 13,
+        "17": 10,
+        "18": 11,
+        "75": 2,
+        "81": 5
+      },
+      "reported_label_mismatches": 943,
+      "reported_labels_present": 6351,
+      "c_is_longest_axis_count": 6346,
+      "lattice_parameter_ranges": {
+        "a": [
+          1.63293774469592,
+          27.420652748260725
+        ],
+        "b": [
+          1.603298,
+          27.363727035548816
+        ],
+        "c": [
+          14.94356944,
+          76.585695
+        ]
+      },
+      "lattice_angle_ranges": {
+        "alpha": [
+          35.84953602513421,
+          166.325934126343
+        ],
+        "beta": [
+          47.32678492654216,
+          138.7055776554989
+        ],
+        "gamma": [
+          44.81177953690445,
+          139.03824648521137
+        ]
+      }
+    }
+  },
+  "visualization": "reports/structural_library/external_source_coverage.png",
+  "symmetry_label_policy": "Computed labels from the SymmetrySTEM symmetry procedure drive search. Database-reported space-group numbers are retained separately; disagreements are not overwritten.",
+  "symmetry_label_mismatch_csv": "reports/structural_library/external_symmetry_label_mismatches.csv",
+  "exact_fingerprint_pairs_by_source": {
+    "2dmatpedia::jarvis_dft_2d": 4,
+    "jarvis_dft_2d::jarvis_dft_2d": 49
+  }
+}
