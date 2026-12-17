@@ -2,6 +2,8 @@
 
 Usage, from the repository root, after scripts/export_test_examples.py:
     .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples
+    .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples --all-elements-present
+    .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples --no-elements
 
 For each <split>_row_NNNN.png the element pool is read from the matching answer
 file (element symbols only) before inference; the rest of the answer is read
@@ -45,18 +47,31 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--no-elements", action="store_true", help="run without the element pool (guess mode)"
+    )
+    parser.add_argument(
+        "--all-elements-present",
+        action="store_true",
+        help="the supplied elements are all present (stoichiometry still unknown)",
+    )
     args = parser.parse_args()
-    output = Path("reports/substitution_evaluation") / args.folder.name
+    suffix = "_no_elements" if args.no_elements else ("_all_elements" if args.all_elements_present else "")
+    output = Path("reports/substitution_evaluation") / (args.folder.name + suffix)
     output.mkdir(parents=True, exist_ok=True)
     images = sorted(args.folder.glob("*_row_*.png"))[: args.limit]
     records = []
     with (output / "results.jsonl").open("w", encoding="utf-8") as handle:
         for path in images:
             answer = path.with_name(path.stem + "_answer.txt").read_text(encoding="utf-8")
-            pool = element_pool(answer)
+            pool = None if args.no_elements else element_pool(answer)
             started = time.perf_counter()
             try:
-                result = reconstruct_image(np.asarray(Image.open(path)), pool)
+                result = reconstruct_image(
+                    np.asarray(Image.open(path)),
+                    pool,
+                    require_all_pool_elements=args.all_elements_present and pool is not None,
+                )
             except ValueError as error:
                 record = {"image": path.name, "status": "error", "error": str(error)}
             else:
@@ -78,6 +93,7 @@ def main() -> None:
                     "correct_ranks_in_rendered": correct,
                     "reasons_for_unknown": decision["reasons_for_unknown"],
                     "top_guesses": [guess["formula"] for guess in decision["top_guesses"]],
+                    "guesses_are_low_confidence": decision["guesses_are_low_confidence"],
                     "truth_in_top_guesses": any(
                         MATCHER.fit(truth, Structure.from_dict(guess["predicted_structure"]))
                         for guess in decision["top_guesses"]

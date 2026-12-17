@@ -352,7 +352,7 @@ def _render_candidate(
 
 def _substitution_shortlist(
     target_columns: Any,
-    pool: list[str] | tuple[str, ...],
+    pool: list[str] | tuple[str, ...] | None,
     all_ranked_groups: list[tuple[int, float]],
     count_probability: dict[int, float],
     count_rank: dict[int, int],
@@ -391,7 +391,7 @@ def _substitution_shortlist(
         "meaning": "smallest cell of the visible columns; the crystal cell may be larger",
     }
     image = ImageColumns(points, interior, target_columns.integrated_signal, field, basis)
-    pool_size = len({str(symbol).capitalize() for symbol in pool})
+    pool_size = None if pool is None else len({str(symbol).capitalize() for symbol in pool})
     screened: list[tuple[float, dict[str, Any], dict[str, Any], Any]] = []
     from pymatgen.core import Structure
 
@@ -404,9 +404,12 @@ def _substitution_shortlist(
             for row in query_by_space_groups(database_path, groups, source_names=library_sources)
             if row["formula"] not in exclude_formulas
             and (
-                int(row["species_count"]) == pool_size
-                if require_all_pool_elements
-                else int(row["species_count"]) <= pool_size
+                pool_size is None
+                or (
+                    int(row["species_count"]) == pool_size
+                    if require_all_pool_elements
+                    else int(row["species_count"]) <= pool_size
+                )
             )
         ]
         for row in rows:
@@ -556,15 +559,22 @@ def _final_score(item: dict[str, Any]) -> float:
     )
 
 
-def _distinct_passing(results: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
-    """Up to ``limit`` passing candidates, in order, skipping repeats of one structure."""
+def _filter_by_pool(rows: list[dict[str, Any]], pool: list[str] | None) -> list[dict[str, Any]]:
+    """Library rows whose elements are all in the pool; every row when no pool is given."""
+    return list(rows) if pool is None else filter_candidates_by_allowed_elements(rows, pool)
+
+
+def _distinct_passing(
+    results: list[dict[str, Any]], limit: int, *, require_passing: bool = True
+) -> list[dict[str, Any]]:
+    """Up to ``limit`` candidates in order (passing ones only, by default), one per structure."""
     from pymatgen.analysis.structure_matcher import StructureMatcher
     from pymatgen.core import Structure
 
     matcher = StructureMatcher(ltol=0.2, stol=0.3, angle_tol=5)
     kept: list[tuple[dict[str, Any], Any]] = []
     for item in results:
-        if not item.get("passes_acceptance_rules"):
+        if require_passing and not item.get("passes_acceptance_rules"):
             continue
         structure = Structure.from_dict(item["predicted_structure"])
         if any(matcher.fit(structure, other) for _, other in kept):
@@ -579,19 +589,24 @@ def _guess(item: dict[str, Any]) -> dict[str, Any]:
     return {
         "formula": item["formula"],
         "space_group": item["space_group"],
-        "final_score": item["final_score"],
+        "final_score": item.get("final_score"),
+        "passes_acceptance_rules": bool(item.get("passes_acceptance_rules")),
         "predicted_structure": item["predicted_structure"],
         "framework_formula": (item.get("substitution") or {}).get("framework_formula"),
     }
 
 
-def _decide(results: list[dict[str, Any]]) -> dict[str, Any]:
+def _decide(results: list[dict[str, Any]], *, always_guess: bool = False) -> dict[str, Any]:
     """Accepted, ambiguous (with the top guesses) or unknown, from the ranked renders.
 
     Unknown: the top render fails ``ACCEPTANCE_RULES``. Ambiguous: a different
     structure also passes with a final score within ``AMBIGUITY_MARGIN``; the
     best ``TOP_GUESSES`` distinct passing structures are returned. Accepted:
     the top render passes and no different structure comes that close.
+
+    With ``always_guess`` (used when no elements were supplied) an unknown
+    decision still lists the best three distinct ranked structures, marked
+    ``guesses_are_low_confidence``.
     """
     top = results[0] if results else None
     reasons = ["no candidate was ranked"] if top is None else _acceptance_failures(top)
@@ -601,11 +616,17 @@ def _decide(results: list[dict[str, Any]]) -> dict[str, Any]:
         "pattern_weight": PATTERN_WEIGHT,
     }
     if reasons:
+        guesses = (
+            [_guess(item) for item in _distinct_passing(results, TOP_GUESSES, require_passing=False)]
+            if always_guess and results
+            else []
+        )
         return {
             "status": "unknown",
             "predicted_structure": None,
             "predicted_formula": None,
-            "top_guesses": [],
+            "top_guesses": guesses,
+            "guesses_are_low_confidence": bool(guesses),
             "margin_to_next_structure": None,
             "reasons_for_unknown": reasons,
             "rules": rules,
@@ -621,6 +642,7 @@ def _decide(results: list[dict[str, Any]]) -> dict[str, Any]:
         "predicted_structure": top["predicted_structure"],
         "predicted_formula": top["formula"],
         "top_guesses": [_guess(item) for item in (distinct if ambiguous else distinct[:1])],
+        "guesses_are_low_confidence": False,
         "margin_to_next_structure": margin,
         "reasons_for_unknown": [],
         "rules": rules,
@@ -630,7 +652,7 @@ def _decide(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 def reconstruct_image(
     image: NDArray[np.generic],
-    possible_elements: list[str] | tuple[str, ...],
+    possible_elements: list[str] | tuple[str, ...] | None,
     *,
     database_path: str | Path = DEFAULT_DATABASE,
     space_group_model_path: str | Path = DEFAULT_SG_MODEL,
@@ -659,10 +681,17 @@ def reconstruct_image(
     ranked space groups. The top candidate is then accepted as a known
     structure or marked unknown by ``ACCEPTANCE_RULES``.
 
+    ``possible_elements`` may be None or empty when the elements are not known
+    at all (an exception; normally the user supplies them). Library structures
+    are then fitted to the image lattice with their own elements, unchanged,
+    and the decision always lists up to three guesses, flagged as low
+    confidence when none passes the acceptance rules.
+
     ``require_all_pool_elements`` treats the pool as the exact element set:
-    substituted candidates must use every pool element. Use it only when the
-    composition is genuinely known (for example a formula given with the image),
-    and report such runs separately; by default the pool is permissive.
+    substituted candidates must contain every pool element, in any
+    stoichiometry. The challenge allows this when the user knows all elements
+    present (the stoichiometry may not be supplied). By default the pool is
+    permissive: candidates may use any subset of it.
 
     ``exclude_formulas`` (reduced formulas) removes library structures from
     the search, for leave-one-out tests of unknown compounds; it never removes
@@ -676,6 +705,10 @@ def reconstruct_image(
     if not pixel_scales_angstrom_per_pixel or any(scale <= 0 for scale in pixel_scales_angstrom_per_pixel):
         raise ValueError("pixel scales must be a nonempty sequence of positive values")
 
+    if isinstance(possible_elements, str):
+        raise TypeError("possible_elements must be a list or tuple of element symbols, or None")
+    elements_supplied = bool(possible_elements)
+    pool = list(possible_elements) if elements_supplied else None
     features = image_feature_groups(values)
     sg_artifact = joblib.load(space_group_model_path)
     count_artifact = joblib.load(element_count_model_path)
@@ -724,7 +757,7 @@ def reconstruct_image(
     if allow_substitution:
         shortlist, element_filtered, substitution_summary = _substitution_shortlist(
             target_columns,
-            possible_elements,
+            pool,
             all_ranked_groups,
             count_probability,
             count_rank,
@@ -760,9 +793,7 @@ def reconstruct_image(
             for row in query_by_space_groups(database_path, ranked_groups, source_names=library_sources)
             if row["formula"] not in exclude_formulas
         ]
-        top_five_element_filtered = filter_candidates_by_allowed_elements(
-            top_five_retrieved, possible_elements
-        )
+        top_five_element_filtered = _filter_by_pool(top_five_retrieved, pool)
         preferred_element_count = int(count_suggestions[0]["element_count"])
         preferred_top_five = [
             candidate
@@ -789,9 +820,7 @@ def reconstruct_image(
                 )
                 if row["formula"] not in exclude_formulas
             ]
-            all_groups_element_filtered = filter_candidates_by_allowed_elements(
-                retrieved, possible_elements
-            )
+            all_groups_element_filtered = _filter_by_pool(retrieved, pool)
             candidate_pool_before_count_tiering = len(all_groups_element_filtered)
             preferred_all_groups = [
                 candidate
@@ -1059,11 +1088,12 @@ def reconstruct_image(
         for item in results
     )
     return {
-        "decision": _decide(results),
+        "decision": _decide(results, always_guess=not elements_supplied),
         "substitution": {**substitution_summary, "require_all_pool_elements": require_all_pool_elements},
         "suggested_space_groups": sg_suggestions,
         "suggested_element_counts": count_suggestions,
-        "possible_elements_input": sorted({str(symbol).capitalize() for symbol in possible_elements}),
+        "possible_elements_input": sorted({str(symbol).capitalize() for symbol in pool or []}),
+        "elements_supplied": elements_supplied,
         "candidate_counts": {
             "retrieval_mode": retrieval_mode,
             "preferred_element_count": preferred_element_count,

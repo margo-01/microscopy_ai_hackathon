@@ -546,12 +546,15 @@ def _brightness_error(
 
 def screen_framework(
     structure: Structure,
-    pool: list[str] | tuple[str, ...],
+    pool: list[str] | tuple[str, ...] | None,
     image: ImageColumns,
     *,
     max_assignments: int = 24,
 ) -> list[dict]:
     """Screen every element assignment of one framework against the image, without rendering.
+
+    With ``pool=None`` (no elements supplied) only the framework's own elements
+    are tried: the structure is fitted to the image lattice but not substituted.
 
     Steps: fit the framework cell to the measured image lattice (smallest strain,
     at most 20%); project its columns; for each assignment of pool elements to the
@@ -562,7 +565,10 @@ def screen_framework(
     if image.lattice_basis is None:
         return []
     elements = sorted({site.specie.symbol for site in structure})
-    assignments = element_assignments(elements, pool)[:max_assignments]
+    if pool is None:
+        assignments = [({element: element for element in elements}, 0.0)]
+    else:
+        assignments = element_assignments(elements, pool)[:max_assignments]
     if not assignments:
         return []
     fractional, compositions, cell = projected_cell_columns(structure)

@@ -134,3 +134,16 @@ def test_folded_pattern_prefers_the_matching_render() -> None:
     assert with_light > heavy_only > 0.9
     # A render on a different lattice cannot be compared.
     assert folded_pattern_correlation(observed, basis, picture(0.1, 3), 1.3 * basis) is None
+
+
+def test_without_a_pool_only_the_framework_elements_are_tried() -> None:
+    framework = Structure(
+        Lattice.from_parameters(3.0, 3.0, 20.0, 90, 90, 90),
+        ["Ir", "Pt", "Pt"],
+        [[0, 0, 0.5], [0.5, 0, 0.5], [0, 0.5, 0.5]],
+    )
+    cell = np.asarray([[3.1, 0.0], [0.0, 3.1]])
+    points, _ = tile_columns(np.asarray([[0.1, 0.1]]), cell, np.zeros(2), np.full(2, FIELD))
+    image = ImageColumns(points, points, np.ones(len(points)), FIELD, measure_translation_lattice(points, FIELD))
+    results = screen_framework(framework, None, image)
+    assert [item["mapping"] for item in results] == [{"Ir": "Ir", "Pt": "Pt"}]

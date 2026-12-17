@@ -328,3 +328,20 @@ def test_accepted_renders_are_ordered_by_agreement_plus_priors() -> None:
     plausible = item(0.95, 0.02, 0.05)
     implausible_but_sharper = item(1.0, 0.01, 0.40)
     assert reconstruction._final_score(plausible) < reconstruction._final_score(implausible_but_sharper)
+
+
+def test_unknown_still_lists_low_confidence_guesses_when_no_elements_were_given() -> None:
+    failing = [{**_ranked(name, 0.5, size), "passes_acceptance_rules": False, "forward_fit": _fit(0.4, 0.5)}
+               for name, size in (("MoS", 3.2), ("WS", 4.4), ("CrS", 2.4), ("VS", 5.6))]
+    without = reconstruction._decide(failing, always_guess=True)
+    assert without["status"] == "unknown" and without["guesses_are_low_confidence"]
+    assert [guess["formula"] for guess in without["top_guesses"]] == ["MoS", "WS", "CrS"]
+    with_elements = reconstruction._decide(failing)
+    assert with_elements["top_guesses"] == [] and not with_elements["guesses_are_low_confidence"]
+
+
+def test_a_single_string_is_not_accepted_as_an_element_list() -> None:
+    import pytest
+
+    with pytest.raises(TypeError):
+        reconstruction.reconstruct_image(np.zeros((64, 64)), "MoS")
