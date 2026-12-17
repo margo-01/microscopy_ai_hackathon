@@ -12,7 +12,17 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.ndimage import maximum_filter
+from scipy.ndimage import gaussian_filter1d, maximum_filter
+from scipy.spatial.distance import pdist
+
+from symmetrystem.pics import merge_periodic_points
+
+PAIR_PROFILE_MAX_ANGSTROM = 6.0
+PAIR_PROFILE_BIN_ANGSTROM = 0.05
+PAIR_PROFILE_SMOOTHING_ANGSTROM = 0.15
+# Columns whose Z^1.7 weight is below this fraction of the brightest column are
+# assumed too dim for the peak detector (e.g. isolated H) and are left out.
+VISIBLE_COLUMN_RELATIVE_WEIGHT = 0.15
 
 
 def estimate_reciprocal_peaks(
@@ -24,6 +34,11 @@ def estimate_reciprocal_peaks(
     from each conjugate pair. Radial-median whitening suppresses smooth spectral
     background; local-max and distance suppression reduce duplicate detections.
     This is exploratory, not a calibrated pixel-to-angstrom measurement.
+
+    Limitation: at the dataset's 0.05 Å/pixel the 256-pixel field holds only a
+    few unit cells, so fundamental spots of cells larger than about 3 Å lie
+    within a few frequency bins of the origin and are not detected; harmonics
+    are returned instead. Use ``pair_distance_profile_error`` for screening.
     """
     values = np.asarray(image, dtype=np.float64)
     if values.ndim != 2 or min(values.shape) < 32 or not np.isfinite(values).all():
@@ -231,3 +246,86 @@ def score_candidate_lattice(
         "projected_b_angstrom": projected_b,
         "projected_gamma_degree": projected_gamma,
     }
+
+
+def pair_distance_profile(points_angstrom: NDArray[np.floating]) -> NDArray[np.float64]:
+    """Smoothed histogram of column pair distances, per column (shape (bins,)).
+
+    Points are projected column centres in Å, shape (N, 2). Counting pairs per
+    column keeps column density in the profile while staying independent of
+    rotation, reflection and translation.
+    """
+    points = np.asarray(points_angstrom, dtype=np.float64)
+    edges = np.arange(0.0, PAIR_PROFILE_MAX_ANGSTROM + PAIR_PROFILE_BIN_ANGSTROM, PAIR_PROFILE_BIN_ANGSTROM)
+    if len(points) < 2:
+        return np.zeros(len(edges) - 1, dtype=np.float64)
+    counts, _ = np.histogram(pdist(points), bins=edges)
+    profile = counts.astype(np.float64) / len(points)
+    return gaussian_filter1d(
+        profile, PAIR_PROFILE_SMOOTHING_ANGSTROM / PAIR_PROFILE_BIN_ANGSTROM, mode="constant"
+    )
+
+
+def tiled_projected_columns(
+    lattice_matrix_angstrom: NDArray[np.floating],
+    cartesian_coordinates_angstrom: NDArray[np.floating],
+    atomic_numbers: NDArray[np.integer],
+    field_angstrom: float,
+    *,
+    merge_tolerance_angstrom: float = 0.1,
+    minimum_relative_weight: float = VISIBLE_COLUMN_RELATIVE_WEIGHT,
+) -> NDArray[np.float64]:
+    """Tile a candidate's visible projected columns over a square field.
+
+    The projection is along the normal of the plane spanned by lattice rows 0
+    and 1 (the layer plane). Co-projected sites within the merge tolerance form
+    one column weighted by sum(Z^1.7); dim columns are dropped. Returns column
+    centres in Å, shape (M, 2), inside ``[0, field_angstrom)^2``.
+    """
+    lattice = np.asarray(lattice_matrix_angstrom, dtype=np.float64)
+    normal = np.cross(lattice[0], lattice[1])
+    normal_length = float(np.linalg.norm(normal))
+    if normal_length <= 1e-10:
+        raise ValueError("lattice rows 0 and 1 do not span a plane")
+    normal /= normal_length
+    e1 = lattice[0] / np.linalg.norm(lattice[0])
+    e2 = np.cross(normal, e1)
+    basis = np.asarray([[lattice[0] @ e1, lattice[0] @ e2], [lattice[1] @ e1, lattice[1] @ e2]])
+    cartesian = np.asarray(cartesian_coordinates_angstrom, dtype=np.float64)
+    in_plane = np.column_stack((cartesian @ e1, cartesian @ e2))
+    fractional = np.mod(in_plane @ np.linalg.inv(basis), 1.0)
+
+    labels = merge_periodic_points(fractional, basis, merge_tolerance_angstrom)
+    numbers = np.asarray(atomic_numbers, dtype=np.float64)
+    unique_labels = np.unique(labels)
+    weights = np.asarray([np.sum(numbers[labels == label] ** 1.7) for label in unique_labels])
+    first = np.asarray([np.flatnonzero(labels == label)[0] for label in unique_labels])
+    visible = fractional[first][weights >= minimum_relative_weight * weights.max()]
+
+    corners = np.asarray([[0, 0], [field_angstrom, 0], [0, field_angstrom], [field_angstrom, field_angstrom]])
+    corner_fractional = corners @ np.linalg.inv(basis)
+    low = np.floor(corner_fractional.min(axis=0)).astype(int) - 1
+    high = np.ceil(corner_fractional.max(axis=0)).astype(int) + 1
+    shifts = np.stack(
+        np.meshgrid(np.arange(low[0], high[0] + 1), np.arange(low[1], high[1] + 1), indexing="ij"),
+        axis=-1,
+    ).reshape(-1, 2)
+    tiled = ((visible[:, None, :] + shifts[None, :, :]).reshape(-1, 2)) @ basis
+    inside = np.all((tiled >= 0) & (tiled < field_angstrom), axis=1)
+    return tiled[inside]
+
+
+def pair_distance_profile_error(
+    image_columns_angstrom: NDArray[np.floating],
+    candidate_columns_angstrom: NDArray[np.floating],
+) -> float:
+    """Normalized L1 difference of two pair-distance profiles, in [0, 1].
+
+    0 means identical profiles. Both inputs are column centres in Å over the
+    same square field, so cropping affects them alike. This is a cheap
+    screening score for ordering candidates, not a structural fit.
+    """
+    observed = pair_distance_profile(image_columns_angstrom)
+    predicted = pair_distance_profile(candidate_columns_angstrom)
+    total = float(observed.sum() + predicted.sum())
+    return float(np.abs(observed - predicted).sum() / total) if total > 0 else 1.0

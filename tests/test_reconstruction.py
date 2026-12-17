@@ -1,9 +1,15 @@
 """Synthetic checks for matching relative column integrals."""
 
+from types import SimpleNamespace
+
 import numpy as np
 
+from symmetrystem import reconstruction
 from symmetrystem.pics import align_projected_sites_to_peaks, detect_and_integrate_columns
-from symmetrystem.reconstruction import _compare_matched_pics
+from symmetrystem.reconstruction import (
+    PIXEL_SCALES_ANGSTROM_PER_PIXEL,
+    _compare_matched_pics,
+)
 
 
 def _periodic_column_image(weights: np.ndarray, gain: float = 1.0, background: float = 0.0) -> np.ndarray:
@@ -62,3 +68,229 @@ def test_relative_pics_distinguishes_changed_column_weight_pattern() -> None:
     assert different_score["median_absolute_log_ratio_error"] > same_score[
         "median_absolute_log_ratio_error"
     ]
+
+
+def test_column_detection_lowers_threshold_only_after_failure(monkeypatch) -> None:
+    thresholds = []
+
+    def fake_detector(image, *, threshold_fraction, **kwargs):
+        thresholds.append(threshold_fraction)
+        if threshold_fraction > 0.1:
+            raise ValueError("synthetic threshold too strict")
+        return SimpleNamespace(integrated_signal=np.asarray([2.0, 3.0]))
+
+    monkeypatch.setattr(reconstruction, "detect_and_integrate_columns", fake_detector)
+    measurements, used_threshold = reconstruction._detect_columns_with_threshold_fallback(
+        np.zeros((32, 32))
+    )
+
+    assert thresholds == [0.15, 0.12, 0.1]
+    assert used_threshold == 0.1
+    assert len(measurements.integrated_signal) == 2
+
+
+def test_reconstruction_uses_known_dataset_pixel_scale() -> None:
+    assert PIXEL_SCALES_ANGSTROM_PER_PIXEL == (0.05,)
+
+
+def test_retrieval_searches_every_library_source_by_default(monkeypatch) -> None:
+    class FakeModel:
+        def __init__(self, classes: list[int]) -> None:
+            self.classes_ = np.asarray(classes)
+
+        def predict_proba(self, features: np.ndarray) -> np.ndarray:
+            return np.full((1, len(self.classes_)), 1.0 / len(self.classes_))
+
+    def fake_load(path):
+        target = "space_group" if "space_group" in str(path) else "element_count"
+        return {"target": target, "model": FakeModel([1, 2]), "feature_groups": ["intensity"]}
+
+    requested_sources = []
+
+    def fake_query(database_path, ranked_groups, *, source_names=None):
+        requested_sources.append(source_names)
+        return []
+
+    monkeypatch.setattr(reconstruction.joblib, "load", fake_load)
+    monkeypatch.setattr(reconstruction, "image_feature_groups", lambda image: {"intensity": np.zeros(2)})
+    monkeypatch.setattr(reconstruction, "query_by_space_groups", fake_query)
+    centers = np.asarray([[10.0, 10.0], [10.0, 40.0], [40.0, 10.0], [40.0, 40.0]])
+    monkeypatch.setattr(
+        reconstruction,
+        "_detect_columns_with_threshold_fallback",
+        lambda image: (
+            SimpleNamespace(
+                detected_centers_pixel=centers,
+                centers_pixel=centers,
+                integrated_signal=np.ones(4),
+            ),
+            0.15,
+        ),
+    )
+
+    try:
+        reconstruction.reconstruct_image(np.zeros((64, 64)), ["C"])
+    except ValueError as error:
+        assert "no library prototype" in str(error)
+    else:
+        raise AssertionError("an empty library query should raise")
+    assert requested_sources and all(sources is None for sources in requested_sources)
+
+
+def _stub_reconstruction(monkeypatch, matches_by_candidate, columns_by_candidate, prescreen_by_candidate):
+    """Stub models, library and rendering so only the ranking logic runs."""
+
+    class FakeModel:
+        def __init__(self, classes: list[int], probabilities: list[float]) -> None:
+            self.classes_ = np.asarray(classes)
+            self._probabilities = np.asarray(probabilities)
+
+        def predict_proba(self, features: np.ndarray) -> np.ndarray:
+            return self._probabilities[None, :]
+
+    def fake_load(path):
+        if "space_group" in str(path):
+            return {"target": "space_group", "model": FakeModel([1, 2], [0.9, 0.1]), "feature_groups": ["intensity"]}
+        return {"target": "element_count", "model": FakeModel([1, 2], [0.8, 0.2]), "feature_groups": ["intensity"]}
+
+    def candidate(prototype_id: str) -> dict:
+        return {
+            "prototype_id": prototype_id,
+            "source_record_id": prototype_id,
+            "source_name": "test",
+            "formula": prototype_id,
+            "species_counts_json": '{"C": 1}',
+            "species_count": 1,
+            "space_group_number": 1,
+            "classifier_rank": 1,
+            "classifier_score": 0.9,
+            "full_structure": {},
+            "lattice_geometry": {"lengths_angstrom": [1, 1, 1], "angles_degree": [90, 90, 90]},
+        }
+
+    rng = np.random.default_rng(0)
+
+    def measurements(count: int) -> SimpleNamespace:
+        centers = rng.uniform(0, 60, (count, 2))
+        return SimpleNamespace(
+            integrated_signal=rng.uniform(1, 3, count),
+            centers_pixel=centers,
+            detected_centers_pixel=centers,
+        )
+
+    target = measurements(12)
+    simulations = {name: measurements(count) for name, count in columns_by_candidate.items()}
+    state = {"calls": 0, "current": None}
+
+    def fake_detect(image):
+        state["calls"] += 1
+        return (target, 0.15) if state["calls"] == 1 else (simulations[state["current"]], 0.15)
+
+    def fake_render(candidate_row, scale, shape):
+        state["current"] = candidate_row["prototype_id"]
+        return np.zeros(shape), np.zeros((2, 2)), np.ones(2, dtype=np.int64)
+
+    def fake_align(simulated_centers, target_centers, shape, **kwargs):
+        count = matches_by_candidate[state["current"]]
+        return SimpleNamespace(
+            candidate_indices=np.arange(count),
+            peak_indices=np.arange(count),
+            match_distances_pixel=np.ones(count),
+            f1_score=0.3,
+            peak_recall=0.3,
+            rotation_degree=0,
+            reflected=False,
+            translation_pixel=(0.0, 0.0),
+        )
+
+    monkeypatch.setattr(reconstruction.joblib, "load", fake_load)
+    monkeypatch.setattr(reconstruction, "image_feature_groups", lambda image: {"intensity": np.zeros(2)})
+    monkeypatch.setattr(
+        reconstruction,
+        "query_by_space_groups",
+        lambda *args, **kwargs: [candidate(name) for name in sorted(matches_by_candidate)],
+    )
+    monkeypatch.setattr(reconstruction, "_detect_columns_with_threshold_fallback", fake_detect)
+    monkeypatch.setattr(reconstruction, "_render_candidate", fake_render)
+    monkeypatch.setattr(reconstruction, "align_projected_sites_to_peaks", fake_align)
+    monkeypatch.setattr(reconstruction, "_projected_species_by_peak", lambda a, n, p, s: ["C"] * len(p))
+    monkeypatch.setattr(
+        reconstruction,
+        "_prescreen_error",
+        lambda row, columns, field: prescreen_by_candidate[row["prototype_id"]],
+    )
+
+
+def test_ranking_never_places_geometry_only_ahead_of_pics_distribution(monkeypatch) -> None:
+    _stub_reconstruction(
+        monkeypatch,
+        matches_by_candidate={"a_two_matches": 2, "b_distribution": 4, "c_geometry_only": 4},
+        columns_by_candidate={"a_two_matches": 3, "b_distribution": 12, "c_geometry_only": 4},
+        prescreen_by_candidate={"a_two_matches": 0.1, "b_distribution": 0.2, "c_geometry_only": 0.3},
+    )
+    ranked = reconstruction.reconstruct_image(
+        np.zeros((64, 64)), ["C"], allow_substitution=False
+    )["ranked_candidates"]
+
+    assert [item["prototype_id"] for item in ranked] == [
+        "b_distribution",
+        "a_two_matches",
+        "c_geometry_only",
+    ]
+    # Fewer than three matched columns still yields a geometry-only fit, not no fit.
+    assert ranked[1]["forward_fit"]["pics_score_mode"] == "geometry_fallback"
+
+
+def test_render_budget_follows_prescreen_not_prototype_id(monkeypatch) -> None:
+    names = ["a", "b", "c", "d"]
+    _stub_reconstruction(
+        monkeypatch,
+        matches_by_candidate=dict.fromkeys(names, 6),
+        columns_by_candidate=dict.fromkeys(names, 12),
+        prescreen_by_candidate={"a": 0.9, "b": 0.8, "c": 0.1, "d": 0.2},
+    )
+    result = reconstruction.reconstruct_image(
+        np.zeros((64, 64)), ["C"], forward_candidate_budget=2, allow_substitution=False
+    )
+
+    assert result["candidate_prototype_ids_after_count_tiering"][:2] == ["c", "d"]
+    assert {item["prototype_id"] for item in result["ranked_candidates"]} == {"c", "d"}
+
+
+def _fit(f1: float, matched_error: float | None) -> dict:
+    matched = (
+        None
+        if matched_error is None
+        else {"mean_absolute_log_ratio_error": matched_error, "median_absolute_log_ratio_error": matched_error}
+    )
+    return {"geometry_f1": f1, "pics_score_mode": "matched_pics", "pics_comparison": {"matched_columns": matched}}
+
+
+def test_acceptance_needs_matching_positions_and_brightness() -> None:
+    good = {"forward_fit": _fit(0.9, 0.03), "formula": "AuClO", "predicted_structure": {"x": 1}}
+    assert reconstruction._acceptance_failures(good) == []
+    assert reconstruction._decide(good)["status"] == "accepted"
+
+    poor_geometry = {"forward_fit": _fit(0.5, 0.03)}
+    poor_brightness = {"forward_fit": _fit(0.9, 0.4)}
+    no_brightness = {"forward_fit": _fit(0.9, None)}
+    screen_brightness = {"forward_fit": _fit(0.9, None), "substitution": {"screen_brightness_error": 0.02}}
+    assert reconstruction._acceptance_failures(poor_geometry)
+    assert reconstruction._acceptance_failures(poor_brightness)
+    assert reconstruction._acceptance_failures(no_brightness)
+    assert reconstruction._acceptance_failures(screen_brightness) == []
+    decision = reconstruction._decide({**poor_brightness, "formula": "X", "predicted_structure": {}})
+    assert decision["status"] == "unknown" and decision["predicted_structure"] is None
+
+
+def test_accepted_renders_are_ordered_by_agreement_plus_priors() -> None:
+    def item(f1: float, brightness: float, prior: float) -> dict:
+        return {
+            "forward_fit": _fit(0.9, brightness),
+            "shortlist_score": 0.0,
+            "substitution": {"screen_geometry_f1": f1, "prior_penalty": prior},
+        }
+
+    plausible = item(0.95, 0.02, 0.05)
+    implausible_but_sharper = item(1.0, 0.01, 0.40)
+    assert reconstruction._final_score(plausible) < reconstruction._final_score(implausible_but_sharper)

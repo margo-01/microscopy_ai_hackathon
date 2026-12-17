@@ -1,0 +1,34 @@
+{
+  "dataset": "knc6/microscopygpt-c2db-stem",
+  "revision": "0db756fb10712364f3f870e17dea2ae18442ee37",
+  "split": "test",
+  "rows": [
+    {
+      "row_number_1based": 7,
+      "file": "test_row_0007.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 8,
+      "file": "test_row_0008.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 9,
+      "file": "test_row_0009.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    }
+  ]
+}

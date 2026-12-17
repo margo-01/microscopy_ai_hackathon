@@ -16,6 +16,10 @@ from skimage.registration import phase_cross_correlation
 
 from symmetrystem.parsing import ParsedStructure
 
+# Atoms this close in projection appear as one column at 0.05 Å/pixel.
+COLUMN_MERGE_TOLERANCE_ANGSTROM = 0.1
+COLUMN_MERGE_TOLERANCE_PIXEL = 2.0
+
 
 @dataclass(frozen=True)
 class ColumnMeasurements:
@@ -29,6 +33,8 @@ class ColumnMeasurements:
     discarded_edge_count: int
     background_level: float
     threshold_level: float
+    # Index into detected_centers_pixel of each interior (integrated) column.
+    interior_index: NDArray[np.int64] | None = None
 
 
 @dataclass(frozen=True)
@@ -48,7 +54,7 @@ class ProjectedPeakMatch:
     candidate_indices: NDArray[np.int64]
     peak_indices: NDArray[np.int64]
     match_distances_pixel: NDArray[np.float64]
-    rotation_degree: int
+    rotation_degree: float
     reflected: bool
     translation_pixel: tuple[float, float]
     f1_score: float
@@ -61,22 +67,33 @@ def group_projected_atoms(
     image_shape: tuple[int, int],
     *,
     interior_only: bool = True,
+    merge_tolerance_pixel: float = COLUMN_MERGE_TOLERANCE_PIXEL,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], tuple[tuple[tuple[int, int], ...], ...]]:
-    """Group projected atoms into columns, optionally dropping edge sites."""
+    """Group projected atoms into columns, optionally dropping edge sites.
+
+    Atoms closer than ``merge_tolerance_pixel`` in projection (periodic in the
+    image frame) form one column, because the image cannot separate them.
+    """
     positions = np.asarray(atom_pixels, dtype=np.float64).copy()
     positions[:, 0] %= image_shape[0]
     positions[:, 1] %= image_shape[1]
-    positions = np.round(positions, decimals=2)
-    positions[:, 0] %= image_shape[0]
-    positions[:, 1] %= image_shape[1]
-    grouped: dict[tuple[float, float], dict[int, int]] = {}
-    for position, atomic_number in zip(positions, atomic_numbers, strict=True):
-        key = (float(position[0]), float(position[1]))
-        composition = grouped.setdefault(key, {})
+    labels = _cluster_labels(
+        cKDTree(positions, boxsize=np.asarray(image_shape, dtype=np.float64)).query_pairs(
+            merge_tolerance_pixel
+        ),
+        len(positions),
+    )
+    grouped: dict[int, dict[int, int]] = {}
+    first_member: dict[int, int] = {}
+    for index, (label, atomic_number) in enumerate(zip(labels, atomic_numbers, strict=True)):
+        first_member.setdefault(int(label), index)
+        composition = grouped.setdefault(int(label), {})
         number = int(atomic_number)
         composition[number] = composition.get(number, 0) + 1
 
-    all_centers = np.asarray(list(grouped), dtype=np.float64)
+    all_centers = np.asarray(
+        [positions[first_member[label]] for label in grouped], dtype=np.float64
+    ).reshape(-1, 2)
     all_compositions = [tuple(sorted(value.items())) for value in grouped.values()]
     keep = (
         _interior_site_mask(all_centers, image_shape)
@@ -101,10 +118,13 @@ def align_projected_sites_to_peaks(
     *,
     max_match_distance_pixel: float = 5.0,
     angle_step_degree: int = 10,
+    extra_poses: list[tuple[float, bool]] | None = None,
 ) -> ProjectedPeakMatch:
     """Fit scale-specific point geometry to detected peaks, without pixel intensities.
 
-    Candidate points are searched over in-plane rotation and reflection. Translation
+    Candidate points are searched over in-plane rotation and reflection: a grid in
+    ``angle_step_degree`` steps plus any ``extra_poses`` (angle in degrees,
+    reflected). Translation
     comes from phase correlation of binary point maps. A one-to-one nearest assignment
     then reports geometric agreement; no raw image values enter this fitting step.
     """
@@ -119,8 +139,13 @@ def align_projected_sites_to_peaks(
 
     target_map = _point_map(peaks, image_shape)
     best: tuple[tuple[float, float, float], ProjectedPeakMatch] | None = None
-    for reflected in (False, True):
-        for angle in range(0, 360, angle_step_degree):
+    poses = [
+        (float(angle), reflected)
+        for reflected in (False, True)
+        for angle in range(0, 360, angle_step_degree)
+    ] + list(extra_poses or [])
+    for angle, reflected in poses:
+        if True:
             posed_points = _transform_points(candidates, angle, reflected, (0.0, 0.0), image_shape)
             candidate_map = _point_map(posed_points, image_shape)
             translation, _, _ = phase_cross_correlation(
@@ -169,6 +194,7 @@ def detect_and_integrate_columns(
     *,
     threshold_fraction: float = 0.35,
     min_distance_pixel: int = 8,
+    exclude_border: bool | int | None = None,
     smoothing_sigma_pixel: float = 1.5,
     background_percentile: float = 5.0,
 ) -> ColumnMeasurements:
@@ -184,6 +210,7 @@ def detect_and_integrate_columns(
         raise ValueError("image must be a finite two-dimensional array")
     if not 0 < threshold_fraction < 1 or min_distance_pixel < 2:
         raise ValueError("threshold_fraction must be in (0, 1) and minimum spacing at least 2")
+    border_exclusion = min_distance_pixel if exclude_border is None else exclude_border
 
     smooth = gaussian_filter(values, sigma=smoothing_sigma_pixel, mode="reflect")
     median = float(np.median(smooth))
@@ -193,7 +220,7 @@ def detect_and_integrate_columns(
         smooth,
         min_distance=min_distance_pixel,
         threshold_abs=threshold,
-        exclude_border=min_distance_pixel,
+        exclude_border=border_exclusion,
     )
     if len(integer_peaks) < 2:
         raise ValueError("fewer than two candidate atomic columns were detected")
@@ -237,11 +264,20 @@ def detect_and_integrate_columns(
         discarded_edge_count=int((~keep).sum()),
         background_level=background,
         threshold_level=threshold,
+        interior_index=np.flatnonzero(positive).astype(np.int64),
     )
 
 
-def projected_columns(structure: ParsedStructure, z_exponent: float = 1.7) -> ProjectedColumns:
-    """Project a cell onto x-y and sum model weights for co-projected atoms."""
+def projected_columns(
+    structure: ParsedStructure,
+    z_exponent: float = 1.7,
+    merge_tolerance_angstrom: float = COLUMN_MERGE_TOLERANCE_ANGSTROM,
+) -> ProjectedColumns:
+    """Project a cell onto x-y and sum model weights for co-projected atoms.
+
+    Sites closer than ``merge_tolerance_angstrom`` in projection (with periodic
+    wrapping) are one column.
+    """
     from pymatgen.core import Lattice
 
     lattice = Lattice.from_parameters(
@@ -256,13 +292,19 @@ def projected_columns(structure: ParsedStructure, z_exponent: float = 1.7) -> Pr
     cartesian_xy = (fractional @ matrix)[:, :2]
     projected_fractional_xy = np.mod(cartesian_xy @ np.linalg.inv(in_plane_basis), 1.0)
 
-    grouped: dict[tuple[float, float], dict[str, int]] = {}
-    for xy, species in zip(projected_fractional_xy, structure.species, strict=True):
-        key = tuple(np.round(xy, 4))
-        column = grouped.setdefault(key, {})
+    labels = merge_periodic_points(
+        projected_fractional_xy, in_plane_basis, merge_tolerance_angstrom
+    )
+    grouped: dict[int, dict[str, int]] = {}
+    first_member: dict[int, int] = {}
+    for index, (label, species) in enumerate(zip(labels, structure.species, strict=True)):
+        first_member.setdefault(int(label), index)
+        column = grouped.setdefault(int(label), {})
         column[species] = column.get(species, 0) + 1
 
-    coordinates = np.asarray(list(grouped), dtype=np.float64)
+    coordinates = np.asarray(
+        [projected_fractional_xy[first_member[label]] for label in grouped], dtype=np.float64
+    )
     compositions = tuple(tuple(sorted(items.items())) for items in grouped.values())
     weights = np.asarray(
         [
@@ -327,6 +369,9 @@ def _refine_peak_centers(
             after = [row, column]
             before[axis] -= 1
             after[axis] += 1
+            if before[axis] < 0 or after[axis] >= image.shape[axis]:
+                # A symmetric three-pixel fit is unavailable at the frame edge.
+                continue
             f_before = float(image[tuple(before)])
             f_center = float(image[tuple(center)])
             f_after = float(image[tuple(after)])
@@ -335,6 +380,44 @@ def _refine_peak_centers(
                 offset = 0.5 * (f_before - f_after) / denominator
                 refined[index, axis] += float(np.clip(offset, -0.5, 0.5))
     return refined
+
+
+def merge_periodic_points(
+    fractional_xy: NDArray[np.float64],
+    basis_angstrom: NDArray[np.float64],
+    tolerance_angstrom: float,
+) -> NDArray[np.int64]:
+    """Label points closer than a tolerance under periodic minimum-image distance.
+
+    ``fractional_xy`` has shape (N, 2); ``basis_angstrom`` rows are the two
+    in-plane cell vectors (shape (2, 2), Å). Returns one cluster label per point.
+    """
+    points = np.asarray(fractional_xy, dtype=np.float64)
+    basis = np.asarray(basis_angstrom, dtype=np.float64)
+    if len(points) < 2:
+        return np.zeros(len(points), dtype=np.int64)
+    delta = points[:, None, :] - points[None, :, :]
+    delta -= np.round(delta)
+    distance = np.linalg.norm(delta @ basis, axis=-1)
+    left, right = np.nonzero(np.triu(distance < tolerance_angstrom, k=1))
+    return _cluster_labels(zip(left.tolist(), right.tolist(), strict=True), len(points))
+
+
+def _cluster_labels(pairs, count: int) -> NDArray[np.int64]:
+    """Union-find over index pairs; returns a root label for each index."""
+    parent = list(range(count))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    for left, right in pairs:
+        root_left, root_right = find(left), find(right)
+        if root_left != root_right:
+            parent[max(root_left, root_right)] = min(root_left, root_right)
+    return np.asarray([find(index) for index in range(count)], dtype=np.int64)
 
 
 def _atomic_number(symbol: str) -> int:

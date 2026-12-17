@@ -1,0 +1,289 @@
+{
+  "dataset": "knc6/microscopygpt-c2db-stem",
+  "revision": "0db756fb10712364f3f870e17dea2ae18442ee37",
+  "split": "train",
+  "sample_selection": "first streamed training record; known structure used for a bounded calibration diagnostic",
+  "target_record_id": "MoSSe-de7ac5fc6945_1x1x1_001",
+  "image_shape_pixels": [
+    256,
+    256
+  ],
+  "paper_stated_minimum_field_of_view_angstrom": 25.0,
+  "scale_needed_for_25_angstrom_field_of_view": 0.09803921568627451,
+  "fitting_objective": "peak-center geometry F1; no pixel intensities used for alignment or scale selection",
+  "threshold_fraction": 0.35,
+  "peak_match_tolerance_pixel": 5.0,
+  "angle_step_degree": 10,
+  "best_scale_record": {
+    "pixel_scale_angstrom_per_pixel": 0.05,
+    "field_of_view_angstrom": 12.75,
+    "target_detected_columns": 15,
+    "simulation_detected_columns": 14,
+    "matched_columns": 13,
+    "geometry_f1": 0.896551724137931,
+    "target_peak_recall": 0.8666666666666667,
+    "rotation_degree": 60,
+    "reflected": false,
+    "translation_pixel": [
+      16.0,
+      -6.0
+    ]
+  },
+  "scale_sweep": [
+    {
+      "pixel_scale_angstrom_per_pixel": 0.04,
+      "field_of_view_angstrom": 10.200000000000001,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 8,
+      "matched_columns": 2,
+      "geometry_f1": 0.1739130434782609,
+      "target_peak_recall": 0.13333333333333333,
+      "rotation_degree": 10,
+      "reflected": true,
+      "translation_pixel": [
+        122.0,
+        -44.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.045,
+      "field_of_view_angstrom": 11.475,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 12,
+      "matched_columns": 4,
+      "geometry_f1": 0.2962962962962963,
+      "target_peak_recall": 0.26666666666666666,
+      "rotation_degree": 330,
+      "reflected": true,
+      "translation_pixel": [
+        -114.0,
+        -29.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.05,
+      "field_of_view_angstrom": 12.75,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 14,
+      "matched_columns": 13,
+      "geometry_f1": 0.896551724137931,
+      "target_peak_recall": 0.8666666666666667,
+      "rotation_degree": 60,
+      "reflected": false,
+      "translation_pixel": [
+        16.0,
+        -6.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.055,
+      "field_of_view_angstrom": 14.025,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 21,
+      "matched_columns": 5,
+      "geometry_f1": 0.2777777777777778,
+      "target_peak_recall": 0.3333333333333333,
+      "rotation_degree": 60,
+      "reflected": false,
+      "translation_pixel": [
+        -63.0,
+        19.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.06,
+      "field_of_view_angstrom": 15.299999999999999,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 28,
+      "matched_columns": 4,
+      "geometry_f1": 0.18604651162790697,
+      "target_peak_recall": 0.26666666666666666,
+      "rotation_degree": 90,
+      "reflected": false,
+      "translation_pixel": [
+        -57.0,
+        -12.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.065,
+      "field_of_view_angstrom": 16.575,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 31,
+      "matched_columns": 5,
+      "geometry_f1": 0.21739130434782605,
+      "target_peak_recall": 0.3333333333333333,
+      "rotation_degree": 260,
+      "reflected": true,
+      "translation_pixel": [
+        2.0,
+        -20.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.07,
+      "field_of_view_angstrom": 17.85,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 46,
+      "matched_columns": 3,
+      "geometry_f1": 0.09836065573770492,
+      "target_peak_recall": 0.2,
+      "rotation_degree": 90,
+      "reflected": false,
+      "translation_pixel": [
+        124.0,
+        -8.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.075,
+      "field_of_view_angstrom": 19.125,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 46,
+      "matched_columns": 6,
+      "geometry_f1": 0.19672131147540983,
+      "target_peak_recall": 0.4,
+      "rotation_degree": 230,
+      "reflected": true,
+      "translation_pixel": [
+        -18.0,
+        -21.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.08,
+      "field_of_view_angstrom": 20.400000000000002,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 60,
+      "matched_columns": 8,
+      "geometry_f1": 0.21333333333333335,
+      "target_peak_recall": 0.5333333333333333,
+      "rotation_degree": 150,
+      "reflected": true,
+      "translation_pixel": [
+        -114.0,
+        -9.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.085,
+      "field_of_view_angstrom": 21.675,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 60,
+      "matched_columns": 15,
+      "geometry_f1": 0.4,
+      "target_peak_recall": 1.0,
+      "rotation_degree": 90,
+      "reflected": true,
+      "translation_pixel": [
+        7.0,
+        -28.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.09,
+      "field_of_view_angstrom": 22.95,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 78,
+      "matched_columns": 15,
+      "geometry_f1": 0.32258064516129037,
+      "target_peak_recall": 1.0,
+      "rotation_degree": 90,
+      "reflected": false,
+      "translation_pixel": [
+        39.0,
+        19.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.095,
+      "field_of_view_angstrom": 24.225,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 84,
+      "matched_columns": 11,
+      "geometry_f1": 0.2222222222222222,
+      "target_peak_recall": 0.7333333333333333,
+      "rotation_degree": 60,
+      "reflected": false,
+      "translation_pixel": [
+        9.0,
+        -22.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.1,
+      "field_of_view_angstrom": 25.5,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 90,
+      "matched_columns": 15,
+      "geometry_f1": 0.2857142857142857,
+      "target_peak_recall": 1.0,
+      "rotation_degree": 120,
+      "reflected": false,
+      "translation_pixel": [
+        -11.0,
+        -25.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.105,
+      "field_of_view_angstrom": 26.775,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 112,
+      "matched_columns": 12,
+      "geometry_f1": 0.1889763779527559,
+      "target_peak_recall": 0.8,
+      "rotation_degree": 240,
+      "reflected": true,
+      "translation_pixel": [
+        4.0,
+        55.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.11,
+      "field_of_view_angstrom": 28.05,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 112,
+      "matched_columns": 6,
+      "geometry_f1": 0.09448818897637795,
+      "target_peak_recall": 0.4,
+      "rotation_degree": 60,
+      "reflected": false,
+      "translation_pixel": [
+        106.0,
+        14.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.115,
+      "field_of_view_angstrom": 29.325000000000003,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 134,
+      "matched_columns": 6,
+      "geometry_f1": 0.08053691275167785,
+      "target_peak_recall": 0.4,
+      "rotation_degree": 150,
+      "reflected": false,
+      "translation_pixel": [
+        -15.0,
+        -24.0
+      ]
+    },
+    {
+      "pixel_scale_angstrom_per_pixel": 0.12,
+      "field_of_view_angstrom": 30.599999999999998,
+      "target_detected_columns": 15,
+      "simulation_detected_columns": 144,
+      "matched_columns": 7,
+      "geometry_f1": 0.0880503144654088,
+      "target_peak_recall": 0.4666666666666667,
+      "rotation_degree": 250,
+      "reflected": true,
+      "translation_pixel": [
+        -126.0,
+        -15.0
+      ]
+    }
+  ]
+}

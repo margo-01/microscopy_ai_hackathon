@@ -86,3 +86,57 @@ def test_relative_distribution_score_ignores_global_gain() -> None:
 
     assert result["log_relative_wasserstein"] == pytest.approx(0.0, abs=1e-12)
     assert result["quantile_correlation"] == pytest.approx(1.0)
+
+
+def test_co_projected_atoms_merge_within_tolerance_and_across_cell_edge() -> None:
+    from symmetrystem.parsing import ParsedStructure
+    from symmetrystem.pics import group_projected_atoms, projected_columns
+
+    # Two atoms 0.5 px apart are one visible column; a third far away is separate.
+    centers, _weights, compositions = group_projected_atoms(
+        np.asarray([[100.0, 100.0], [100.5, 100.0], [140.0, 100.0]]),
+        np.asarray([42, 16, 16]),
+        (256, 256),
+        interior_only=False,
+    )
+    assert len(centers) == 2
+    assert sorted(compositions) == [((16, 1),), ((16, 1), (42, 1))]
+
+    # Fractional 0.99995 and 0.0 are the same projected position after wrapping.
+    structure = ParsedStructure(
+        lattice_lengths_angstrom=(3.2, 3.2, 20.0),
+        lattice_angles_deg=(90.0, 90.0, 120.0),
+        species=("Mo", "S", "S"),
+        atomic_numbers=(42, 16, 16),
+        fractional_coordinates=((0.0, 0.0, 0.5), (0.99995, 0.0, 0.42), (1 / 3, 2 / 3, 0.58)),
+        raw_answer="",
+    )
+    columns = projected_columns(structure)
+    assert len(columns.fractional_xy) == 2
+
+
+def test_pair_distance_screen_is_pose_invariant_and_scale_sensitive() -> None:
+    from symmetrystem.lattice_matching import pair_distance_profile_error, tiled_projected_columns
+
+    def hexagonal(a: float, rotation_degree: float = 0.0) -> np.ndarray:
+        angle = np.radians(rotation_degree)
+        rotation = np.asarray(
+            [[np.cos(angle), -np.sin(angle), 0], [np.sin(angle), np.cos(angle), 0], [0, 0, 1]]
+        )
+        lattice = np.asarray([[a, 0, 0], [-a / 2, a * np.sqrt(3) / 2, 0], [0, 0, 20.0]]) @ rotation.T
+        fractional = np.asarray([[0, 0, 0.5], [1 / 3, 2 / 3, 0.45], [1 / 3, 2 / 3, 0.55]])
+        return tiled_projected_columns(lattice, fractional @ lattice, np.asarray([42, 16, 16]), 12.75)
+
+    reference = hexagonal(3.19)
+    assert pair_distance_profile_error(reference, hexagonal(3.19, rotation_degree=37)) < 0.15
+    assert pair_distance_profile_error(reference, hexagonal(3.60)) > 0.4
+
+
+def test_tiled_columns_drop_columns_too_dim_to_detect() -> None:
+    from symmetrystem.lattice_matching import tiled_projected_columns
+
+    lattice = np.asarray([[4.0, 0, 0], [0, 4.0, 0], [0, 0, 20.0]])
+    fractional = np.asarray([[0, 0, 0.5], [0.5, 0.5, 0.5]])
+    with_hydrogen = tiled_projected_columns(lattice, fractional @ lattice, np.asarray([50, 1]), 12.0)
+    tin_only = tiled_projected_columns(lattice, fractional[:1] @ lattice, np.asarray([50]), 12.0)
+    assert len(with_hydrogen) == len(tin_only)

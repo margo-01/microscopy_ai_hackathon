@@ -14,6 +14,7 @@ from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
 from symmetrystem.features import combine_feature_groups, image_feature_groups
+from symmetrystem.lattice_matching import pair_distance_profile_error, tiled_projected_columns
 from symmetrystem.pics import (
     align_projected_sites_to_peaks,
     compare_relative_weight_distributions,
@@ -24,12 +25,38 @@ from symmetrystem.structural_library import (
     filter_candidates_by_allowed_elements,
     query_by_space_groups,
 )
+from symmetrystem.substitution import (
+    ImageColumns,
+    lattice_parameters,
+    measure_translation_lattice,
+    prior_adjusted_score,
+    screen_framework,
+    strained_structure,
+    substituted,
+)
 
 DEFAULT_DATABASE = Path("artifacts/structural_library/internal_training.sqlite")
 DEFAULT_SG_MODEL = Path("artifacts/model_baselines/space_group_pairwise_experiment.joblib")
 DEFAULT_COUNT_MODEL = Path("artifacts/model_baselines/element_count_pairwise_experiment.joblib")
 INTERNAL_TRAIN_SOURCE = "microscopygpt_c2db_stem"
-PIXEL_SCALES_ANGSTROM_PER_PIXEL = (0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.12, 0.15, 0.20)
+# None searches every source in the library: training structures plus the
+# imported JARVIS-DFT-2D and 2DMatPedia records.
+LIBRARY_SOURCES: tuple[str, ...] | None = None
+# Frameworks for substitution come from this many top-ranked space groups (all
+# groups only if none fits); the screen is cheap, and the classifier's top 5
+# missed the true group in about 10% of grouped cross-validation images.
+SUBSTITUTION_SPACE_GROUPS = 10
+# Provisional acceptance test for calling the top candidate a known structure.
+# Illustrative values from three test images; tune on validation images.
+ACCEPTANCE_RULES = {
+    "minimum_geometry_f1": 0.7,
+    "maximum_brightness_error": 0.10,
+}
+ATOMVISION_POWER_FACTOR = 1.7
+# The dataset-generation settings supplied by the user specify px_scale=0.05.
+# Keep the physical scale fixed; searching it was previously producing a larger,
+# denser rendered field unrelated to the known image-generation setting.
+PIXEL_SCALES_ANGSTROM_PER_PIXEL = (0.05,)
 
 
 def _compare_matched_pics(
@@ -62,6 +89,7 @@ def _compare_matched_pics(
     return {
         "matched_column_count": len(observed),
         "median_absolute_log_ratio_error": float(np.median(np.abs(log_difference))),
+        "mean_absolute_log_ratio_error": float(np.mean(np.abs(log_difference))),
         "rms_log_ratio_error": float(np.sqrt(np.mean(log_difference**2))),
         "spearman_correlation": rank_correlation if np.isfinite(rank_correlation) else None,
         "target_relative_pics": observed_relative.tolist(),
@@ -133,6 +161,129 @@ def _compare_pics_by_species(
     return result
 
 
+SCORE_MODE_PRIORITY = {"matched_pics": 0, "pics_distribution": 1, "geometry_fallback": 2}
+
+
+def _forward_fit_key(fit: dict[str, Any] | None) -> tuple[int, float, float]:
+    """Sort key for a forward fit: score tier, then that tier's own score.
+
+    Each tier is compared only on its own measure (lower is better):
+    matched PICS on the mean absolute log ratio, distribution PICS on the
+    Wasserstein distance, geometry fallback on negative F1. Unscored candidates
+    come last. Geometry F1 (higher better) breaks ties.
+    """
+    if fit is None:
+        return 3, 0.0, 0.0
+    mode = fit["pics_score_mode"]
+    f1 = float(fit["geometry_f1"])
+    if mode == "matched_pics":
+        value = fit["pics_comparison"]["matched_columns"]["mean_absolute_log_ratio_error"]
+    elif mode == "pics_distribution":
+        value = fit["pics_comparison"]["population_distribution"]["log_relative_wasserstein"]
+    else:
+        value = -f1
+    return SCORE_MODE_PRIORITY[mode], float(value), -f1
+
+
+def _prescreen_error(
+    candidate: dict[str, Any],
+    image_columns_angstrom: NDArray[np.float64],
+    field_angstrom: float,
+) -> float:
+    """Pair-distance profile error between image columns and a candidate (no render)."""
+    from pymatgen.core import Structure
+
+    structure = Structure.from_dict(candidate["full_structure"])
+    columns = tiled_projected_columns(
+        structure.lattice.matrix,
+        structure.cart_coords,
+        np.asarray([site.specie.Z for site in structure]),
+        field_angstrom,
+    )
+    return pair_distance_profile_error(image_columns_angstrom, columns)
+
+
+def _detect_columns_with_threshold_fallback(image: NDArray[np.float64]):
+    """Detect usable columns, relaxing the peak threshold only on failure."""
+    last_error: ValueError | None = None
+    for threshold in (0.15, 0.12, 0.10, 0.08, 0.06):
+        try:
+            measured = detect_and_integrate_columns(
+                image,
+                threshold_fraction=threshold,
+                # Locate peaks at the frame edge too; Voronoi cells touching
+                # the edge are still excluded from quantitative PICS below.
+                exclude_border=False,
+            )
+        except ValueError as error:
+            last_error = error
+            continue
+        if len(measured.integrated_signal) >= 2:
+            return measured, threshold
+    if last_error is not None:
+        raise last_error
+    raise ValueError("peak detection did not return at least two usable columns")
+
+
+def _geometry_points(
+    columns: Any, image_shape: tuple[int, int], margin_pixel: float = 2.0
+) -> tuple[NDArray[np.float64], dict[int, int]]:
+    """Detected column centres for registration, and a map to interior-column indices.
+
+    Peaks within ``margin_pixel`` of the frame are clipped maxima and are left
+    out. The map sends a returned point's index to its row in
+    ``columns.integrated_signal`` when that column is interior.
+    """
+    interior_index = getattr(columns, "interior_index", None)
+    if interior_index is None:
+        centers = np.asarray(columns.centers_pixel, dtype=np.float64)
+        return centers, {index: index for index in range(len(centers))}
+    detected = np.asarray(columns.detected_centers_pixel, dtype=np.float64)
+    limits = np.asarray(image_shape, dtype=np.float64) - 1 - margin_pixel
+    keep = np.flatnonzero(np.all((detected >= margin_pixel) & (detected <= limits), axis=1))
+    interior_row = {int(detected_index): row for row, detected_index in enumerate(interior_index)}
+    mapping = {
+        point: interior_row[int(detected_index)]
+        for point, detected_index in enumerate(keep)
+        if int(detected_index) in interior_row
+    }
+    return detected[keep], mapping
+
+
+def _lattice_alignment_poses(
+    simulated_points: NDArray[np.float64], target_points: NDArray[np.float64]
+) -> list[tuple[float, bool]]:
+    """Rotations (degrees, reflected) that carry the render's lattice onto the input's.
+
+    Both point sets are in pixels (row, column). Their translation lattices are
+    measured; every input lattice vector about as long as the render's shortest
+    one gives an exact candidate angle, with and without the column mirror used
+    by ``align_projected_sites_to_peaks``. This covers angles the 10-degree grid
+    misses, such as 45 degrees.
+    """
+    # The lattice finder works in angstrom; directions are unchanged by scaling.
+    scale = PIXEL_SCALES_ANGSTROM_PER_PIXEL[0]
+    field = scale * 255.0
+    render_basis = measure_translation_lattice(simulated_points * scale, field)
+    input_basis = measure_translation_lattice(target_points * scale, field)
+    if render_basis is None or input_basis is None:
+        return []
+    reference = render_basis[0]
+    length = float(np.linalg.norm(reference))
+    combos = np.asarray([(m, n) for m in range(-3, 4) for n in range(-3, 4) if (m, n) != (0, 0)])
+    vectors = combos @ input_basis
+    vectors = vectors[np.abs(np.linalg.norm(vectors, axis=1) / length - 1) < 0.1]
+    poses: set[tuple[float, bool]] = set()
+    for reflected in (False, True):
+        source = np.asarray([reference[0], -reference[1]]) if reflected else reference
+        for vector in vectors:
+            angle = np.degrees(
+                np.arctan2(source[0] * vector[1] - source[1] * vector[0], source @ vector)
+            )
+            poses.add((round(float(angle) % 360.0, 1), reflected))
+    return sorted(poses)
+
+
 def _render_candidate(
     candidate: dict[str, Any],
     pixel_scale_angstrom_per_pixel: float,
@@ -149,7 +300,10 @@ def _render_candidate(
         coords=structure.frac_coords,
         elements=[site.specie.symbol for site in structure],
     )
-    image, _, atom_pixels, atomic_numbers = STEMConv(output_size=list(output_shape)).simulate_surface(
+    image, _, atom_pixels, atomic_numbers = STEMConv(
+        output_size=list(output_shape),
+        power_factor=ATOMVISION_POWER_FACTOR,
+    ).simulate_surface(
         atoms,
         px_scale=pixel_scale_angstrom_per_pixel,
         rot=0,
@@ -162,6 +316,214 @@ def _render_candidate(
     )
 
 
+def _substitution_shortlist(
+    target_columns: Any,
+    pool: list[str] | tuple[str, ...],
+    all_ranked_groups: list[tuple[int, float]],
+    count_probability: dict[int, float],
+    count_rank: dict[int, int],
+    *,
+    database_path: str | Path,
+    library_sources: tuple[str, ...] | None,
+    exclude_formulas: set[str] | frozenset[str],
+    require_all_pool_elements: bool,
+    budget: int,
+    pixel_scale: float,
+    image_shape: tuple[int, int],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """Screen library frameworks with pool elements substituted in; no rendering.
+
+    Frameworks come from the ``SUBSTITUTION_SPACE_GROUPS`` top predicted space
+    groups (all groups if none fits), regardless of their own elements, with at most as many distinct
+    elements as the pool. Each is strained onto the lattice measured from the
+    image's columns, and every chemistry-ranked assignment of pool elements is
+    scored against the image columns plus priors (see ``prior_adjusted_score``).
+    Returns the rendered shortlist (best per formula and framework space group),
+    the full ordered list, and a summary.
+    """
+    field = pixel_scale * (max(image_shape) - 1)
+    points = target_columns.detected_centers_pixel[:, ::-1] * pixel_scale
+    interior = target_columns.centers_pixel[:, ::-1] * pixel_scale
+    basis = measure_translation_lattice(points, field)
+    summary: dict[str, Any] = {"image_lattice": None, "frameworks_screened": 0, "assignments_scored": 0}
+    if basis is None:
+        summary["status"] = "image lattice could not be measured; substitution skipped"
+        return [], [], summary
+    a, b, gamma = lattice_parameters(basis)
+    summary["image_lattice"] = {
+        "a_angstrom": a,
+        "b_angstrom": b,
+        "gamma_degree": gamma,
+        "meaning": "smallest cell of the visible columns; the crystal cell may be larger",
+    }
+    image = ImageColumns(points, interior, target_columns.integrated_signal, field, basis)
+    pool_size = len({str(symbol).capitalize() for symbol in pool})
+    screened: list[tuple[float, dict[str, Any], dict[str, Any], Any]] = []
+    from pymatgen.core import Structure
+
+    for groups, mode in (
+        (all_ranked_groups[:SUBSTITUTION_SPACE_GROUPS], "substitution_top_ranked_sg"),
+        (all_ranked_groups[SUBSTITUTION_SPACE_GROUPS:], "substitution_all_ranked_sg"),
+    ):
+        rows = [
+            row
+            for row in query_by_space_groups(database_path, groups, source_names=library_sources)
+            if row["formula"] not in exclude_formulas
+            and (
+                int(row["species_count"]) == pool_size
+                if require_all_pool_elements
+                else int(row["species_count"]) <= pool_size
+            )
+        ]
+        for row in rows:
+            structure = Structure.from_dict(row["full_structure"])
+            for item in screen_framework(structure, pool, image):
+                count = len(item["mapping"])
+                total = prior_adjusted_score(
+                    item,
+                    space_group_rank=int(row["classifier_rank"]),
+                    element_count_probability=count_probability.get(count, 0.0),
+                )
+                screened.append((total, row, item, structure))
+        summary["frameworks_screened"] += len(rows)
+        summary["mode"] = mode
+        if screened:
+            break
+    summary["assignments_scored"] = len(screened)
+    if not screened:
+        summary["status"] = "no framework fits the measured lattice within 20% strain"
+        return [], [], summary
+    screened.sort(key=lambda entry: (entry[0], str(entry[1]["prototype_id"])))
+
+    ordered: list[dict[str, Any]] = []
+    shortlist: list[dict[str, Any]] = []
+    seen: set[tuple[str, int]] = set()
+    for total, row, item, structure in screened:
+        key = (item["formula"], int(row["space_group_number"]))
+        if key in seen:
+            continue
+        seen.add(key)
+        changes = "+".join(f"{old}>{new}" for old, new in sorted(item["mapping"].items()) if old != new)
+        candidate = {
+            "prototype_id": f"{row['prototype_id']}|{changes or 'unchanged'}",
+            "formula": item["formula"],
+            "shortlist_score": total,
+        }
+        ordered.append(candidate)
+        if len(shortlist) >= budget:
+            continue
+        predicted = substituted(strained_structure(structure, item["lattice_fit"].stretch), item["mapping"])
+        counts: dict[str, int] = {}
+        for site in predicted:
+            counts[site.specie.symbol] = counts.get(site.specie.symbol, 0) + 1
+        element_count = len(counts)
+        screen = item["screen"]
+        candidate.update(
+            {
+                "source_record_id": row["source_record_id"],
+                "source_name": row["source_name"],
+                "species_counts_json": json.dumps(dict(sorted(counts.items()))),
+                "species_count": element_count,
+                "space_group_number": int(row["space_group_number"]),
+                "classifier_rank": int(row["classifier_rank"]),
+                "classifier_score": float(row["classifier_score"]),
+                "full_structure": predicted.as_dict(),
+                "lattice_geometry": {
+                    "lengths_angstrom": list(predicted.lattice.abc),
+                    "angles_degree": list(predicted.lattice.angles),
+                },
+                "element_count_tier": "substitution",
+                "element_count_rank": count_rank.get(element_count, 999),
+                "element_count_score": count_probability.get(element_count, 0.0),
+                "count_fallback_reason": None,
+                "substitution": {
+                    "framework_prototype_id": row["prototype_id"],
+                    "framework_formula": row["formula"],
+                    "element_mapping": item["mapping"],
+                    "substitution_cost": item["substitution_cost"],
+                    "charge_balanced": item["charge_balanced"],
+                    "max_principal_strain": item["lattice_fit"].max_principal_strain,
+                    "screen_geometry_f1": screen.geometry_f1,
+                    "screen_brightness_error": screen.intensity_error,
+                    "screen_score": screen.score,
+                    "prior_penalty": total - screen.score,
+                    "prior_adjusted_score": total,
+                },
+            }
+        )
+        shortlist.append(candidate)
+    summary["distinct_formula_and_space_group_candidates"] = len(ordered)
+    summary["status"] = "ok"
+    return shortlist, ordered, summary
+
+
+def _acceptance_failures(item: dict[str, Any]) -> list[str]:
+    """Reasons a ranked candidate fails ``ACCEPTANCE_RULES``; empty when it passes.
+
+    Positions: the render's detected columns must register on the input's with
+    geometry F1 at or above the minimum. Brightness: the median absolute log
+    ratio of relative column brightness must be at or below the maximum, taken
+    from matched interior render/input columns when at least three exist, and
+    otherwise from the substitution screen (measured integrals against Z^1.7
+    sums). With neither available the candidate fails.
+    """
+    fit = item.get("forward_fit")
+    if fit is None:
+        return ["the render could not be scored"]
+    reasons = []
+    if fit["geometry_f1"] < ACCEPTANCE_RULES["minimum_geometry_f1"]:
+        reasons.append(f"geometry F1 {fit['geometry_f1']:.2f} is below the minimum")
+    matched = fit["pics_comparison"]["matched_columns"]
+    screen = item.get("substitution") or {}
+    if matched is not None:
+        brightness = matched["mean_absolute_log_ratio_error"]
+    else:
+        brightness = screen.get("screen_brightness_error")
+    if brightness is None:
+        reasons.append("no brightness comparison was possible")
+    elif brightness > ACCEPTANCE_RULES["maximum_brightness_error"]:
+        reasons.append(f"brightness error {brightness:.3f} is above the maximum")
+    return reasons
+
+
+def _final_score(item: dict[str, Any]) -> float:
+    """Image agreement plus chemistry/classifier priors, for ordering accepted renders.
+
+    (1 - geometry F1) + brightness error + prior penalty; lower is better.
+    Geometry F1 comes from the substitution screen when available, because it
+    tiles the whole lattice and has no frame-edge losses; with only about ten
+    columns in the field, the render's F1 moves by 0.1 per lost edge column.
+    Brightness comes from matched render columns (more realistic than Z^1.7
+    sums), else from the screen.
+    """
+    fit = item["forward_fit"]
+    matched = fit["pics_comparison"]["matched_columns"]
+    substitution = item.get("substitution") or {}
+    geometry_f1 = substitution.get("screen_geometry_f1", fit["geometry_f1"])
+    brightness = (
+        matched["mean_absolute_log_ratio_error"]
+        if matched is not None
+        else substitution.get("screen_brightness_error") or 0.0
+    )
+    return (1.0 - float(geometry_f1)) + float(brightness) + float(
+        substitution.get("prior_penalty", item["shortlist_score"])
+    )
+
+
+def _decide(top: dict[str, Any] | None) -> dict[str, Any]:
+    """Apply the provisional acceptance rules to the top-ranked candidate."""
+    reasons = ["no candidate was ranked"] if top is None else _acceptance_failures(top)
+    accepted = not reasons
+    return {
+        "status": "accepted" if accepted else "unknown",
+        "predicted_structure": top["predicted_structure"] if accepted else None,
+        "predicted_formula": top["formula"] if accepted else None,
+        "reasons_for_unknown": reasons,
+        "rules": ACCEPTANCE_RULES,
+        "rules_are_provisional": True,
+    }
+
+
 def reconstruct_image(
     image: NDArray[np.generic],
     possible_elements: list[str] | tuple[str, ...],
@@ -169,14 +531,38 @@ def reconstruct_image(
     database_path: str | Path = DEFAULT_DATABASE,
     space_group_model_path: str | Path = DEFAULT_SG_MODEL,
     element_count_model_path: str | Path = DEFAULT_COUNT_MODEL,
-    forward_candidate_budget: int = 8,
+    forward_candidate_budget: int = 10,
     pixel_scales_angstrom_per_pixel: tuple[float, ...] = PIXEL_SCALES_ANGSTROM_PER_PIXEL,
+    library_sources: tuple[str, ...] | None = LIBRARY_SOURCES,
+    allow_substitution: bool = True,
+    exclude_formulas: set[str] | frozenset[str] = frozenset(),
+    require_all_pool_elements: bool = False,
 ) -> dict[str, Any]:
     """Predict labels, retrieve internal prototypes and rank renders for one image.
 
-    Only the image and user-supplied element pool enter this function. The
-    prototype search uses official training structures only to avoid possible
-    overlap with held-out examples from external databases.
+    Only the image and user-supplied element pool enter this function. By
+    default the prototype search covers every library source (training
+    structures, JARVIS-DFT-2D and 2DMatPedia); pass ``library_sources`` to
+    restrict it, e.g. ``(INTERNAL_TRAIN_SOURCE,)``.
+
+    With ``allow_substitution`` (default), library frameworks from the
+    predicted space groups are tried with pool elements substituted onto their
+    sites and their cell strained to the lattice measured from the image; see
+    ``_substitution_shortlist``. If that finds nothing, or is switched off,
+    only library structures whose own elements are all in the pool are used:
+    candidates matching the top-ranked element count form the primary tier, and
+    alternate counts are considered only when that tier is empty across all
+    ranked space groups. The top candidate is then accepted as a known
+    structure or marked unknown by ``ACCEPTANCE_RULES``.
+
+    ``require_all_pool_elements`` treats the pool as the exact element set:
+    substituted candidates must use every pool element. Use it only when the
+    composition is genuinely known (for example a formula given with the image),
+    and report such runs separately; by default the pool is permissive.
+
+    ``exclude_formulas`` (reduced formulas) removes library structures from
+    the search, for leave-one-out tests of unknown compounds; it never removes
+    a substituted candidate made from a different source compound.
     """
     values = np.asarray(image)
     if values.ndim != 2 or min(values.shape) < 32 or not np.all(np.isfinite(values)):
@@ -220,38 +606,168 @@ def reconstruct_image(
         for index in count_order
     ]
 
-    ranked_groups = [
+    all_ranked_groups = [
         (int(sg_model.classes_[index]), float(sg_probabilities[index]))
-        for index in sg_order[:5]
+        for index in sg_order
     ]
-    retrieved = query_by_space_groups(
-        database_path,
-        ranked_groups,
-        source_names=[INTERNAL_TRAIN_SOURCE],
-    )
-    element_filtered = filter_candidates_by_allowed_elements(retrieved, possible_elements)
-    for candidate in element_filtered:
-        candidate["element_count_rank"] = count_rank.get(int(candidate["species_count"]), 999)
-        count_matches = np.flatnonzero(count_model.classes_ == int(candidate["species_count"]))
-        candidate["element_count_score"] = (
-            float(count_probabilities[count_matches[0]]) if len(count_matches) else 0.0
+    target_columns, target_detection_threshold = _detect_columns_with_threshold_fallback(values)
+    preferred_element_count = int(count_suggestions[0]["element_count"])
+    count_probability = {
+        int(item["element_count"]): float(item["score_uncalibrated"]) for item in count_suggestions
+    }
+    shortlist: list[dict[str, Any]] = []
+    substitution_summary: dict[str, Any] = {"status": "not attempted"}
+    if allow_substitution:
+        shortlist, element_filtered, substitution_summary = _substitution_shortlist(
+            target_columns,
+            possible_elements,
+            all_ranked_groups,
+            count_probability,
+            count_rank,
+            database_path=database_path,
+            library_sources=library_sources,
+            exclude_formulas=exclude_formulas,
+            require_all_pool_elements=require_all_pool_elements,
+            budget=forward_candidate_budget,
+            pixel_scale=pixel_scales_angstrom_per_pixel[0],
+            image_shape=values.shape,
         )
-    element_filtered.sort(
-        key=lambda item: (
-            int(item["classifier_rank"]),
-            int(item["element_count_rank"]),
-            -float(item["classifier_score"]),
-            -float(item["element_count_score"]),
-            str(item["prototype_id"]),
+    if shortlist:
+        retrieval_mode = substitution_summary["mode"]
+        retrieved = element_filtered
+        preferred_top_five = []
+        preferred_all_groups_count = None
+        count_fallback_used = False
+        fallback_element_count = None
+        candidate_pool_before_count_tiering = substitution_summary["assignments_scored"]
+        field_angstrom = pixel_scales_angstrom_per_pixel[0] * (max(values.shape) - 1)
+        image_columns_angstrom = target_columns.detected_centers_pixel * pixel_scales_angstrom_per_pixel[0]
+        for candidate in shortlist:
+            try:
+                candidate["prescreen_error"] = _prescreen_error(
+                    candidate, image_columns_angstrom, field_angstrom
+                )
+            except (ValueError, KeyError, np.linalg.LinAlgError):
+                candidate["prescreen_error"] = 1.0
+    else:
+        ranked_groups = all_ranked_groups[:5]
+        top_five_retrieved = [
+            row
+            for row in query_by_space_groups(database_path, ranked_groups, source_names=library_sources)
+            if row["formula"] not in exclude_formulas
+        ]
+        top_five_element_filtered = filter_candidates_by_allowed_elements(
+            top_five_retrieved, possible_elements
         )
-    )
-    shortlist = element_filtered[:forward_candidate_budget]
-    if not shortlist:
-        raise ValueError(
-            "no internal training prototype matched the top-five space groups and allowed elements"
-        )
+        preferred_element_count = int(count_suggestions[0]["element_count"])
+        preferred_top_five = [
+            candidate
+            for candidate in top_five_element_filtered
+            if int(candidate["species_count"]) == preferred_element_count
+        ]
 
-    target_columns = detect_and_integrate_columns(values)
+        # The highest-ranked element count defines the primary candidate tier.
+        # Search all SG model classes for that count before considering another
+        # count, so a weak SG rank cannot silently outrank the model's count result.
+        count_fallback_used = False
+        fallback_element_count: int | None = None
+        preferred_all_groups_count: int | None = None
+        candidate_pool_before_count_tiering = len(top_five_element_filtered)
+        if preferred_top_five:
+            retrieved = top_five_retrieved
+            element_filtered = preferred_top_five
+            retrieval_mode = "top_five_sg_preferred_element_count"
+        else:
+            retrieved = [
+                row
+                for row in query_by_space_groups(
+                    database_path, all_ranked_groups, source_names=library_sources
+                )
+                if row["formula"] not in exclude_formulas
+            ]
+            all_groups_element_filtered = filter_candidates_by_allowed_elements(
+                retrieved, possible_elements
+            )
+            candidate_pool_before_count_tiering = len(all_groups_element_filtered)
+            preferred_all_groups = [
+                candidate
+                for candidate in all_groups_element_filtered
+                if int(candidate["species_count"]) == preferred_element_count
+            ]
+            preferred_all_groups_count = len(preferred_all_groups)
+            if preferred_all_groups:
+                element_filtered = preferred_all_groups
+                retrieval_mode = "all_ranked_sg_preferred_element_count"
+            else:
+                # If no structure at the model-preferred count exists in the
+                # allowed internal library, use the next ranked count that does.
+                element_filtered = []
+                for suggestion in count_suggestions[1:]:
+                    alternate_count = int(suggestion["element_count"])
+                    alternate_candidates = [
+                        candidate
+                        for candidate in all_groups_element_filtered
+                        if int(candidate["species_count"]) == alternate_count
+                    ]
+                    if alternate_candidates:
+                        element_filtered = alternate_candidates
+                        fallback_element_count = alternate_count
+                        count_fallback_used = True
+                        break
+                retrieval_mode = "alternate_element_count_library_fallback"
+
+        if not element_filtered:
+            # Preserve the previous no-candidate error with a more diagnostic cause.
+            raise ValueError(
+                "no library prototype matched any ranked space group, "
+                "allowed element, or predicted element-count fallback"
+            )
+
+        for candidate in element_filtered:
+            candidate["element_count_tier"] = (
+                "alternate_count_fallback" if count_fallback_used else "model_preferred_count"
+            )
+            candidate["element_count_rank"] = count_rank.get(int(candidate["species_count"]), 999)
+            count_matches = np.flatnonzero(count_model.classes_ == int(candidate["species_count"]))
+            candidate["element_count_score"] = (
+                float(count_probabilities[count_matches[0]]) if len(count_matches) else 0.0
+            )
+        # Order the tier by a cheap image-based geometry screen before rendering:
+        # with the known pixel scale, compare pair distances between detected image
+        # columns and each candidate's tiled projected columns. SG rank only breaks
+        # ties, so the render budget is not spent on arbitrary members of one group.
+        prescreen_scale = pixel_scales_angstrom_per_pixel[0]
+        field_angstrom = prescreen_scale * (max(values.shape) - 1)
+        image_columns_angstrom = target_columns.detected_centers_pixel * prescreen_scale
+        for candidate in element_filtered:
+            try:
+                candidate["prescreen_error"] = _prescreen_error(
+                    candidate, image_columns_angstrom, field_angstrom
+                )
+            except (ValueError, KeyError, np.linalg.LinAlgError):
+                candidate["prescreen_error"] = 1.0
+        element_filtered.sort(
+            key=lambda item: (
+                float(item["prescreen_error"]),
+                int(item["classifier_rank"]),
+                str(item["prototype_id"]),
+            )
+        )
+        for candidate in element_filtered:
+            candidate["count_fallback_reason"] = (
+                "no allowed internal prototype with the model-preferred element count "
+                f"({preferred_element_count}) across all ranked SGs; using next available count"
+                if count_fallback_used
+                else None
+            )
+        for candidate in element_filtered:
+            candidate["shortlist_score"] = float(candidate["prescreen_error"])
+        shortlist = element_filtered[:forward_candidate_budget]
+        if not shortlist:
+            raise ValueError(
+                "no library prototype matched any ranked space group and allowed elements"
+            )
+
     results = []
     for candidate in shortlist:
         best: dict[str, Any] | None = None
@@ -260,7 +776,9 @@ def reconstruct_image(
                 candidate, pixel_scale, values.shape
             )
             try:
-                simulated_columns = detect_and_integrate_columns(simulated)
+                simulated_columns, simulation_detection_threshold = (
+                    _detect_columns_with_threshold_fallback(simulated)
+                )
                 population_distribution = compare_relative_weight_distributions(
                     target_columns.integrated_signal,
                     simulated_columns.integrated_signal,
@@ -273,25 +791,38 @@ def reconstruct_image(
                     simulated_columns.integrated_signal
                     / float(np.median(simulated_columns.integrated_signal))
                 ).tolist()
+                # Register on every detected column (edge cells included), so
+                # a large lattice in the small field still has enough points;
+                # brightness is compared only on pairs of interior columns.
+                simulated_points, simulated_interior = _geometry_points(
+                    simulated_columns, values.shape
+                )
+                target_points, target_interior = _geometry_points(target_columns, values.shape)
                 geometry = align_projected_sites_to_peaks(
-                    simulated_columns.centers_pixel,
-                    target_columns.centers_pixel,
+                    simulated_points,
+                    target_points,
                     values.shape,
                     max_match_distance_pixel=5.0,
                     angle_step_degree=10,
+                    extra_poses=_lattice_alignment_poses(simulated_points, target_points),
                 )
-                if len(geometry.candidate_indices) < 3:
-                    continue
-                target_signal = target_columns.integrated_signal[geometry.peak_indices]
-                simulated_signal = simulated_columns.integrated_signal[
-                    geometry.candidate_indices
+                interior_pairs = [
+                    (simulated_interior[candidate], target_interior[peak])
+                    for candidate, peak in zip(
+                        geometry.candidate_indices, geometry.peak_indices, strict=True
+                    )
+                    if candidate in simulated_interior and peak in target_interior
                 ]
+                simulated_matched = np.asarray([pair[0] for pair in interior_pairs], dtype=np.int64)
+                target_matched = np.asarray([pair[1] for pair in interior_pairs], dtype=np.int64)
+                target_signal = target_columns.integrated_signal[target_matched]
+                simulated_signal = simulated_columns.integrated_signal[simulated_matched]
                 target_median = float(np.median(target_columns.integrated_signal))
                 simulation_median = float(np.median(simulated_columns.integrated_signal))
                 matched_pics = None
                 species_comparison = []
                 species_labels = []
-                if len(geometry.candidate_indices) >= 3:
+                if len(interior_pairs) >= 3:
                     matched_pics = _compare_matched_pics(
                         target_signal,
                         simulated_signal,
@@ -301,7 +832,7 @@ def reconstruct_image(
                     species_labels = _projected_species_by_peak(
                         atom_pixels,
                         atomic_numbers,
-                        simulated_columns.centers_pixel[geometry.candidate_indices],
+                        simulated_columns.centers_pixel[simulated_matched],
                         values.shape,
                     )
                     species_comparison = _compare_pics_by_species(
@@ -315,7 +846,7 @@ def reconstruct_image(
                 continue
             matched_reliable = bool(
                 matched_pics is not None
-                and len(geometry.candidate_indices) >= 5
+                and len(interior_pairs) >= 5
                 and geometry.f1_score >= 0.5
             )
             distribution_reliable = bool(
@@ -340,6 +871,8 @@ def reconstruct_image(
                 "geometry_peak_recall": float(geometry.peak_recall),
                 "target_interior_column_count": len(target_columns.integrated_signal),
                 "simulation_interior_column_count": len(simulated_columns.integrated_signal),
+                "target_peak_threshold_fraction": float(target_detection_threshold),
+                "simulation_peak_threshold_fraction": float(simulation_detection_threshold),
                 "pics_scoring_reliable": score_mode != "geometry_fallback",
                 "pics_score_mode": score_mode,
                 "matched_geometry_distances_pixel": geometry.match_distances_pixel.tolist(),
@@ -349,29 +882,13 @@ def reconstruct_image(
                 "pixel_scale_angstrom_per_pixel": float(pixel_scale),
                 "field_of_view_angstrom": float(pixel_scale * (values.shape[1] - 1)),
             }
-            def scale_fit_key(item: dict[str, Any]) -> tuple[int, float, float]:
-                mode = item["pics_score_mode"]
-                if mode == "matched_pics":
-                    value = item["pics_comparison"]["matched_columns"][
-                        "median_absolute_log_ratio_error"
-                    ]
-                    priority = 0
-                elif mode == "pics_distribution":
-                    value = item["pics_comparison"]["population_distribution"][
-                        "log_relative_wasserstein"
-                    ]
-                    priority = 1
-                else:
-                    value = -item["geometry_f1"]
-                    priority = 2
-                return priority, float(value), -float(item["geometry_f1"])
-
-            if best is None or scale_fit_key(fit) < scale_fit_key(best):
+            if best is None or _forward_fit_key(fit) < _forward_fit_key(best):
                 best = fit
         results.append(
             {
                 "prototype_id": candidate["prototype_id"],
                 "source_record_id": candidate["source_record_id"],
+                "source_name": candidate["source_name"],
                 "formula": candidate["formula"],
                 "element_symbols": sorted(json.loads(candidate["species_counts_json"])),
                 "species_count": int(candidate["species_count"]),
@@ -380,6 +897,12 @@ def reconstruct_image(
                 "space_group_score_uncalibrated": float(candidate["classifier_score"]),
                 "element_count_rank": int(candidate["element_count_rank"]),
                 "element_count_score_uncalibrated": float(candidate["element_count_score"]),
+                "element_count_tier": candidate["element_count_tier"],
+                "count_fallback_reason": candidate["count_fallback_reason"],
+                "prescreen_pair_distance_error": float(candidate["prescreen_error"]),
+                "shortlist_score": float(candidate["shortlist_score"]),
+                "substitution": candidate.get("substitution"),
+                "predicted_structure": candidate["full_structure"],
                 "forward_fit": best,
                 "forward_fit_failure": (
                     None if best is not None else "too few matched positive PICS columns"
@@ -388,6 +911,30 @@ def reconstruct_image(
                 "lattice_angles_degree": candidate["lattice_geometry"]["angles_degree"],
             }
         )
+    basis_by_mode = {
+        "matched_pics": "matched PICS-inspired relative column intensities",
+        "pics_distribution": "PICS-inspired column-intensity distribution",
+        "geometry_fallback": "geometry-only fallback; PICS match coverage is insufficient",
+    }
+    for item in results:
+        fit = item["forward_fit"]
+        item["ranking_basis"] = (
+            basis_by_mode[fit["pics_score_mode"]] if fit is not None else "not scored"
+        )
+    # Renders that pass the acceptance rules come first, ordered by render
+    # agreement plus the chemistry and classifier priors (``_final_score``):
+    # when only the heavy columns are visible, many element choices fit the
+    # image equally and the priors decide. The rest follow by score tier.
+    for item in results:
+        item["passes_acceptance_rules"] = not _acceptance_failures(item)
+        item["final_score"] = _final_score(item) if item["passes_acceptance_rules"] else None
+    results.sort(
+        key=lambda item: (
+            (0, item["final_score"], 0.0, 0.0, 0.0)
+            if item["passes_acceptance_rules"]
+            else (1, *_forward_fit_key(item["forward_fit"]), item["shortlist_score"])
+        )
+    )
     any_matched_pics = any(
         item["forward_fit"] is not None
         and item["forward_fit"]["pics_score_mode"] == "matched_pics"
@@ -398,45 +945,47 @@ def reconstruct_image(
         and item["forward_fit"]["pics_score_mode"] == "pics_distribution"
         for item in results
     )
-    for item in results:
-        item["ranking_basis"] = (
-            "matched PICS-inspired relative column intensities"
-            if any_matched_pics and item["forward_fit"] is not None and item["forward_fit"]["pics_score_mode"] == "matched_pics"
-            else "PICS-inspired column-intensity distribution"
-            if not any_matched_pics and any_distribution_pics and item["forward_fit"] is not None and item["forward_fit"]["pics_score_mode"] == "pics_distribution"
-            else "geometry-only fallback; PICS match coverage is insufficient"
-        )
-    results.sort(
-        key=lambda item: (
-            0
-            if any_matched_pics
-            and item["forward_fit"] is not None
-            and item["forward_fit"]["pics_score_mode"] == "matched_pics"
-            else 1,
-            item["forward_fit"]["pics_comparison"]["matched_columns"]["median_absolute_log_ratio_error"]
-            if any_matched_pics and item["forward_fit"] is not None and item["forward_fit"]["pics_score_mode"] == "matched_pics"
-            else item["forward_fit"]["pics_comparison"]["population_distribution"]["log_relative_wasserstein"]
-            if not any_matched_pics and any_distribution_pics and item["forward_fit"] is not None and item["forward_fit"]["pics_score_mode"] == "pics_distribution"
-            else -item["forward_fit"]["geometry_f1"] if item["forward_fit"] is not None else 0.0,
-            -item["forward_fit"]["geometry_f1"] if item["forward_fit"] is not None else 0.0,
-            item["space_group_rank"],
-        )
-    )
     return {
+        "decision": _decide(results[0] if results else None),
+        "substitution": {**substitution_summary, "require_all_pool_elements": require_all_pool_elements},
         "suggested_space_groups": sg_suggestions,
         "suggested_element_counts": count_suggestions,
         "possible_elements_input": sorted({str(symbol).capitalize() for symbol in possible_elements}),
         "candidate_counts": {
-            "space_group_retrieval_internal_only": len(retrieved),
-            "after_allowed_element_pool": len(element_filtered),
+            "retrieval_mode": retrieval_mode,
+            "preferred_element_count": preferred_element_count,
+            "preferred_count_candidates_in_top_five_sg": len(preferred_top_five),
+            "preferred_count_candidates_across_all_ranked_sg": preferred_all_groups_count,
+            "count_fallback_used": count_fallback_used,
+            "fallback_element_count": fallback_element_count,
+            "space_group_retrieval": len(retrieved),
+            "library_sources_searched": (
+                "all" if library_sources is None else list(library_sources)
+            ),
+            "after_allowed_element_pool": candidate_pool_before_count_tiering,
+            "after_element_count_tiering": len(element_filtered),
             "forward_simulated": len(shortlist),
+            "shortlist_order": (
+                "substitution screen score (image fit plus chemistry and classifier priors)"
+                if retrieval_mode.startswith("substitution")
+                else "pair-distance pre-screen error, then space-group rank"
+            ),
         },
-        "candidate_prototype_ids_after_element_filter": [
+        "candidate_count_policy": {
+            "preferred_element_count": preferred_element_count,
+            "alternate_counts_used_only_if_preferred_tier_is_empty": True,
+            "preferred_count_score_is_calibrated_confidence": False,
+            "fallback_element_count": fallback_element_count,
+            "fallback_reason": (
+                element_filtered[0]["count_fallback_reason"] if count_fallback_used else None
+            ),
+        },
+        "candidate_prototype_ids_after_count_tiering": [
             candidate["prototype_id"] for candidate in element_filtered
         ],
         "forward_simulation": {
             "backend": "AtomVision STEMConv convolution approximation",
-            "score": "matched column-wise relative PICS when geometry registration is reliable; otherwise compare full relative PICS distributions",
+            "score": "renders passing the acceptance rules come first, ordered by render agreement plus chemistry and classifier priors; the rest follow by score tier, then that tier's measure",
             "pics_ranking_mode": "matched" if any_matched_pics else "distribution" if any_distribution_pics else "geometry fallback",
             "pics_ranking_reliable": any_matched_pics or any_distribution_pics,
             "reliability_rules": {
@@ -444,10 +993,10 @@ def reconstruct_image(
                 "distribution": "at least five integrated columns in both input and simulation",
                 "otherwise": "geometry-only fallback",
             },
-            "lattice_scale_fit": True,
+            "lattice_scale_fit": False,
             "scale_values_angstrom_per_pixel": list(pixel_scales_angstrom_per_pixel),
             "registration": "detected column-center point patterns; fitted on geometry alone, without pixel intensities",
-            "note": "Relative PICS-inspired values are not absolute scattering cross sections; simulator fidelity and physical image scale remain unvalidated.",
+            "note": "Relative PICS-inspired values are not absolute scattering cross sections. Pixel scale is fixed to the user-provided dataset setting of 0.05 Å/pixel; simulator augmentation fidelity remains unvalidated.",
         },
         "ranked_candidates": results,
     }

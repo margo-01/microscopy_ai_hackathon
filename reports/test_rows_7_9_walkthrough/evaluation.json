@@ -1,0 +1,165 @@
+{
+ "7": {
+  "true_formula": "AuClO",
+  "true_space_group": 59,
+  "true_element_count": 3,
+  "true_lattice_abc": [
+   4.19,
+   3.64,
+   21.34
+  ],
+  "true_lattice_angles": [
+   90.0,
+   90.0,
+   90.0
+  ],
+  "sg_rank": 1,
+  "count_rank": 1,
+  "exact_in_library": [],
+  "framework_in_library": [
+   [
+    "HgNCl",
+    59,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "AgBrO",
+    59,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "InBrO",
+    59,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "InClO",
+    59,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "AuBrO",
+    59,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "ZrBrN",
+    59,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "HfBrN",
+    59,
+    "microscopygpt_c2db_stem"
+   ]
+  ],
+  "framework_count": 7,
+  "exact_rank_after_forward": [],
+  "exact_in_count_tier": [],
+  "top_prediction": {
+   "formula": "AuClO2",
+   "space_group": 17,
+   "source_name": "2dmatpedia",
+   "lattice_lengths_angstrom": [
+    4.03054376,
+    7.29785697,
+    22.803907
+   ],
+   "lattice_angles_degree": [
+    90.0,
+    90.0,
+    90.0
+   ]
+  }
+ },
+ "8": {
+  "true_formula": "CdS",
+  "true_space_group": 123,
+  "true_element_count": 2,
+  "true_lattice_abc": [
+   5.19,
+   5.19,
+   15.0
+  ],
+  "true_lattice_angles": [
+   90.0,
+   90.0,
+   90.0
+  ],
+  "sg_rank": 1,
+  "count_rank": 1,
+  "exact_in_library": [],
+  "framework_in_library": [
+   [
+    "GaSe",
+    123,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "AlSe",
+    123,
+    "microscopygpt_c2db_stem"
+   ],
+   [
+    "SiSe",
+    123,
+    "microscopygpt_c2db_stem"
+   ]
+  ],
+  "framework_count": 3,
+  "exact_rank_after_forward": [],
+  "exact_in_count_tier": [],
+  "top_prediction": {
+   "formula": "CdS2",
+   "space_group": 115,
+   "source_name": "microscopygpt_c2db_stem",
+   "lattice_lengths_angstrom": [
+    3.09,
+    3.09,
+    18.52
+   ],
+   "lattice_angles_degree": [
+    90.0,
+    90.0,
+    90.0
+   ]
+  }
+ },
+ "9": {
+  "true_formula": "Y4H2N3O2",
+  "true_space_group": 164,
+  "true_element_count": 4,
+  "true_lattice_abc": [
+   3.48,
+   3.48,
+   27.74
+  ],
+  "true_lattice_angles": [
+   90.0,
+   90.0,
+   120.0
+  ],
+  "sg_rank": 1,
+  "count_rank": 3,
+  "exact_in_library": [],
+  "framework_in_library": [],
+  "framework_count": 0,
+  "exact_rank_after_forward": [],
+  "exact_in_count_tier": [],
+  "top_prediction": {
+   "formula": "Y4N3O2",
+   "space_group": 164,
+   "source_name": "microscopygpt_c2db_stem",
+   "lattice_lengths_angstrom": [
+    3.51,
+    3.5099999999999993,
+    25.15
+   ],
+   "lattice_angles_degree": [
+    90.0,
+    90.0,
+    119.99999999999999
+   ]
+  }
+ }
+}

@@ -1,0 +1,1074 @@
+{
+ "7": {
+  "suggested_space_groups": [
+   {
+    "space_group": 59,
+    "score_uncalibrated": 0.7701163971551283
+   },
+   {
+    "space_group": 25,
+    "score_uncalibrated": 0.026169156421853003
+   },
+   {
+    "space_group": 10,
+    "score_uncalibrated": 0.02515182937130264
+   },
+   {
+    "space_group": 187,
+    "score_uncalibrated": 0.025122414881284232
+   },
+   {
+    "space_group": 6,
+    "score_uncalibrated": 0.01845396950591222
+   }
+  ],
+  "suggested_element_counts": [
+   {
+    "element_count": 3,
+    "score_uncalibrated": 0.98238386445524
+   },
+   {
+    "element_count": 2,
+    "score_uncalibrated": 0.017232573725975246
+   },
+   {
+    "element_count": 4,
+    "score_uncalibrated": 0.0003708656448451194
+   },
+   {
+    "element_count": 1,
+    "score_uncalibrated": 1.2696173939864338e-05
+   }
+  ],
+  "possible_elements_input": [
+   "Au",
+   "Cl",
+   "O"
+  ],
+  "candidate_counts": {
+   "retrieval_mode": "all_ranked_sg_preferred_element_count",
+   "preferred_element_count": 3,
+   "preferred_count_candidates_in_top_five_sg": 0,
+   "preferred_count_candidates_across_all_ranked_sg": 1,
+   "count_fallback_used": false,
+   "fallback_element_count": null,
+   "space_group_retrieval": 8865,
+   "library_sources_searched": "all",
+   "after_allowed_element_pool": 24,
+   "after_element_count_tiering": 1,
+   "forward_simulated": 1,
+   "shortlist_order": "pair-distance pre-screen error, then space-group rank"
+  },
+  "candidate_count_policy": {
+   "preferred_element_count": 3,
+   "alternate_counts_used_only_if_preferred_tier_is_empty": true,
+   "preferred_count_score_is_calibrated_confidence": false,
+   "fallback_element_count": null,
+   "fallback_reason": null
+  },
+  "candidate_prototype_ids_after_count_tiering": [
+   "2dmatpedia-6b150380ff85eaeeb433"
+  ],
+  "forward_simulation": {
+   "backend": "AtomVision STEMConv convolution approximation",
+   "score": "candidates are ordered by score tier (matched PICS, then PICS distribution, then geometry-only, then unscored) and within a tier by that tier's own measure",
+   "pics_ranking_mode": "geometry fallback",
+   "pics_ranking_reliable": false,
+   "reliability_rules": {
+    "matched": "at least five matched columns and geometry F1 at least 0.5",
+    "distribution": "at least five integrated columns in both input and simulation",
+    "otherwise": "geometry-only fallback"
+   },
+   "lattice_scale_fit": false,
+   "scale_values_angstrom_per_pixel": [
+    0.05
+   ],
+   "registration": "detected column-center point patterns; fitted on geometry alone, without pixel intensities",
+   "note": "Relative PICS-inspired values are not absolute scattering cross sections. Pixel scale is fixed to the user-provided dataset setting of 0.05 \u00c5/pixel; simulator augmentation fidelity remains unvalidated."
+  },
+  "ranked_candidates": [
+   {
+    "prototype_id": "2dmatpedia-6b150380ff85eaeeb433",
+    "source_record_id": "2dm-3945",
+    "source_name": "2dmatpedia",
+    "formula": "AuClO2",
+    "element_symbols": [
+     "Au",
+     "Cl",
+     "O"
+    ],
+    "species_count": 3,
+    "space_group": 17,
+    "space_group_rank": 29,
+    "space_group_score_uncalibrated": 0.0,
+    "element_count_rank": 1,
+    "element_count_score_uncalibrated": 0.98238386445524,
+    "element_count_tier": "model_preferred_count",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.7246097911844946,
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.010704791984479425,
+       "quantile_correlation": 0.9026829505640321,
+       "observed_column_count": 8,
+       "predicted_column_count": 3,
+       "target_relative_pics": [
+        0.9916316013427261,
+        1.0060646176196268,
+        0.9736225667387315,
+        1.013465944012963,
+        0.9940643253488982,
+        1.0020931741890562,
+        1.0216839092069578,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        0.9999922255233807,
+        1.0,
+        1.000183901862365
+       ]
+      },
+      "matched_columns": null,
+      "by_projected_species": [],
+      "matched_projected_species_signatures": []
+     },
+     "geometry_f1": 0.36363636363636365,
+     "geometry_peak_recall": 0.25,
+     "target_interior_column_count": 8,
+     "simulation_interior_column_count": 3,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": false,
+     "pics_score_mode": "geometry_fallback",
+     "matched_geometry_distances_pixel": [
+      1.6586236382086288,
+      1.7434877985236783
+     ],
+     "rotation_degree": 270,
+     "reflected": false,
+     "translation_pixel": [
+      -16.0,
+      26.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     4.03054376,
+     7.29785697,
+     22.803907
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     90.0
+    ],
+    "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient"
+   }
+  ],
+  "runtime_seconds": 8.926070396
+ },
+ "8": {
+  "suggested_space_groups": [
+   {
+    "space_group": 123,
+    "score_uncalibrated": 0.5952849288062539
+   },
+   {
+    "space_group": 115,
+    "score_uncalibrated": 0.13086008323970705
+   },
+   {
+    "space_group": 38,
+    "score_uncalibrated": 0.06261187886341696
+   },
+   {
+    "space_group": 111,
+    "score_uncalibrated": 0.03895889141988345
+   },
+   {
+    "space_group": 8,
+    "score_uncalibrated": 0.03138618233016041
+   }
+  ],
+  "suggested_element_counts": [
+   {
+    "element_count": 2,
+    "score_uncalibrated": 0.971113436113027
+   },
+   {
+    "element_count": 3,
+    "score_uncalibrated": 0.024673814723852543
+   },
+   {
+    "element_count": 4,
+    "score_uncalibrated": 0.00408119162268486
+   },
+   {
+    "element_count": 1,
+    "score_uncalibrated": 0.00013155754043539509
+   }
+  ],
+  "possible_elements_input": [
+   "Cd",
+   "S"
+  ],
+  "candidate_counts": {
+   "retrieval_mode": "top_five_sg_preferred_element_count",
+   "preferred_element_count": 2,
+   "preferred_count_candidates_in_top_five_sg": 1,
+   "preferred_count_candidates_across_all_ranked_sg": null,
+   "count_fallback_used": false,
+   "fallback_element_count": null,
+   "space_group_retrieval": 1021,
+   "library_sources_searched": "all",
+   "after_allowed_element_pool": 2,
+   "after_element_count_tiering": 1,
+   "forward_simulated": 1,
+   "shortlist_order": "pair-distance pre-screen error, then space-group rank"
+  },
+  "candidate_count_policy": {
+   "preferred_element_count": 2,
+   "alternate_counts_used_only_if_preferred_tier_is_empty": true,
+   "preferred_count_score_is_calibrated_confidence": false,
+   "fallback_element_count": null,
+   "fallback_reason": null
+  },
+  "candidate_prototype_ids_after_count_tiering": [
+   "internal-cb48fbe77d0e22955d29"
+  ],
+  "forward_simulation": {
+   "backend": "AtomVision STEMConv convolution approximation",
+   "score": "candidates are ordered by score tier (matched PICS, then PICS distribution, then geometry-only, then unscored) and within a tier by that tier's own measure",
+   "pics_ranking_mode": "distribution",
+   "pics_ranking_reliable": true,
+   "reliability_rules": {
+    "matched": "at least five matched columns and geometry F1 at least 0.5",
+    "distribution": "at least five integrated columns in both input and simulation",
+    "otherwise": "geometry-only fallback"
+   },
+   "lattice_scale_fit": false,
+   "scale_values_angstrom_per_pixel": [
+    0.05
+   ],
+   "registration": "detected column-center point patterns; fitted on geometry alone, without pixel intensities",
+   "note": "Relative PICS-inspired values are not absolute scattering cross sections. Pixel scale is fixed to the user-provided dataset setting of 0.05 \u00c5/pixel; simulator augmentation fidelity remains unvalidated."
+  },
+  "ranked_candidates": [
+   {
+    "prototype_id": "internal-cb48fbe77d0e22955d29",
+    "source_record_id": "CdS2-bdddd7401bf6_1x1x1_001",
+    "source_name": "microscopygpt_c2db_stem",
+    "formula": "CdS2",
+    "element_symbols": [
+     "Cd",
+     "S"
+    ],
+    "species_count": 2,
+    "space_group": 115,
+    "space_group_rank": 2,
+    "space_group_score_uncalibrated": 0.13086008323970705,
+    "element_count_rank": 1,
+    "element_count_score_uncalibrated": 0.971113436113027,
+    "element_count_tier": "model_preferred_count",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.6926829360218548,
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.016251234815387913,
+       "quantile_correlation": 0.8223531580850679,
+       "observed_column_count": 5,
+       "predicted_column_count": 9,
+       "target_relative_pics": [
+        1.0,
+        0.9360103931283731,
+        0.987699622005238,
+        1.0047888550282977,
+        1.000525184678428
+       ],
+       "simulation_relative_pics": [
+        1.005053911329821,
+        1.0102622974236746,
+        1.0102622974236717,
+        1.0154480500746568,
+        0.9947478420685762,
+        0.9947478420685723,
+        1.0,
+        0.9999999999999968,
+        0.98436039277702
+       ]
+      },
+      "matched_columns": null,
+      "by_projected_species": [],
+      "matched_projected_species_signatures": []
+     },
+     "geometry_f1": 0.14285714285714285,
+     "geometry_peak_recall": 0.2,
+     "target_interior_column_count": 5,
+     "simulation_interior_column_count": 9,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "pics_distribution",
+     "matched_geometry_distances_pixel": [
+      0.14339775952608058
+     ],
+     "rotation_degree": 190,
+     "reflected": false,
+     "translation_pixel": [
+      23.0,
+      41.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.09,
+     3.09,
+     18.52
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     90.0
+    ],
+    "ranking_basis": "PICS-inspired column-intensity distribution"
+   }
+  ],
+  "runtime_seconds": 1.2579554369999997
+ },
+ "9": {
+  "suggested_space_groups": [
+   {
+    "space_group": 164,
+    "score_uncalibrated": 0.6207921796881246
+   },
+   {
+    "space_group": 187,
+    "score_uncalibrated": 0.10488123486066296
+   },
+   {
+    "space_group": 12,
+    "score_uncalibrated": 0.08057814095426524
+   },
+   {
+    "space_group": 38,
+    "score_uncalibrated": 0.058757518757539616
+   },
+   {
+    "space_group": 156,
+    "score_uncalibrated": 0.048854001536312995
+   }
+  ],
+  "suggested_element_counts": [
+   {
+    "element_count": 3,
+    "score_uncalibrated": 0.6088916321171816
+   },
+   {
+    "element_count": 2,
+    "score_uncalibrated": 0.28620947454093204
+   },
+   {
+    "element_count": 4,
+    "score_uncalibrated": 0.1047923001322951
+   },
+   {
+    "element_count": 1,
+    "score_uncalibrated": 0.00010659320959135362
+   }
+  ],
+  "possible_elements_input": [
+   "H",
+   "N",
+   "O",
+   "Y"
+  ],
+  "candidate_counts": {
+   "retrieval_mode": "top_five_sg_preferred_element_count",
+   "preferred_element_count": 3,
+   "preferred_count_candidates_in_top_five_sg": 3,
+   "preferred_count_candidates_across_all_ranked_sg": null,
+   "count_fallback_used": false,
+   "fallback_element_count": null,
+   "space_group_retrieval": 3195,
+   "library_sources_searched": "all",
+   "after_allowed_element_pool": 10,
+   "after_element_count_tiering": 3,
+   "forward_simulated": 3,
+   "shortlist_order": "pair-distance pre-screen error, then space-group rank"
+  },
+  "candidate_count_policy": {
+   "preferred_element_count": 3,
+   "alternate_counts_used_only_if_preferred_tier_is_empty": true,
+   "preferred_count_score_is_calibrated_confidence": false,
+   "fallback_element_count": null,
+   "fallback_reason": null
+  },
+  "candidate_prototype_ids_after_count_tiering": [
+   "internal-d8ec82e67315b55ce623",
+   "internal-03acfddf149d97a842d5",
+   "internal-3c86bd02a8739de5ea52"
+  ],
+  "forward_simulation": {
+   "backend": "AtomVision STEMConv convolution approximation",
+   "score": "candidates are ordered by score tier (matched PICS, then PICS distribution, then geometry-only, then unscored) and within a tier by that tier's own measure",
+   "pics_ranking_mode": "matched",
+   "pics_ranking_reliable": true,
+   "reliability_rules": {
+    "matched": "at least five matched columns and geometry F1 at least 0.5",
+    "distribution": "at least five integrated columns in both input and simulation",
+    "otherwise": "geometry-only fallback"
+   },
+   "lattice_scale_fit": false,
+   "scale_values_angstrom_per_pixel": [
+    0.05
+   ],
+   "registration": "detected column-center point patterns; fitted on geometry alone, without pixel intensities",
+   "note": "Relative PICS-inspired values are not absolute scattering cross sections. Pixel scale is fixed to the user-provided dataset setting of 0.05 \u00c5/pixel; simulator augmentation fidelity remains unvalidated."
+  },
+  "ranked_candidates": [
+   {
+    "prototype_id": "internal-d8ec82e67315b55ce623",
+    "source_record_id": "O2N3Y4-e0c441636aa3_1x1x1_001",
+    "source_name": "microscopygpt_c2db_stem",
+    "formula": "Y4N3O2",
+    "element_symbols": [
+     "N",
+     "O",
+     "Y"
+    ],
+    "species_count": 3,
+    "space_group": 164,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.6207921796881246,
+    "element_count_rank": 1,
+    "element_count_score_uncalibrated": 0.6088916321171816,
+    "element_count_tier": "model_preferred_count",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.1974242171950818,
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.015384378145594301,
+       "quantile_correlation": 0.933787397594334,
+       "observed_column_count": 29,
+       "predicted_column_count": 30,
+       "target_relative_pics": [
+        1.022294363285748,
+        1.038789694926541,
+        1.0,
+        1.0056186789861405,
+        1.0184237177619622,
+        1.0125136998654292,
+        1.037513353033393,
+        1.0022058517501145,
+        0.9601836822463617,
+        1.020643442793524,
+        1.0140258875431807,
+        1.0066314285317906,
+        1.022835421262191,
+        0.9667457443709161,
+        0.9633051705719954,
+        1.0127356723685854,
+        1.0077274177661242,
+        1.001498314396304,
+        0.9975305559023876,
+        0.995213717900695,
+        0.8818828817580222,
+        0.9296763363438354,
+        0.9375424869244322,
+        0.8991273705969673,
+        0.9228645551532304,
+        0.9442294085820119,
+        0.8921074901846534,
+        0.9316879621536882,
+        0.8855315547786518
+       ],
+       "simulation_relative_pics": [
+        0.9935318155512796,
+        1.0058259580203004,
+        1.0057668392110808,
+        0.9870977918259453,
+        0.9911936121542825,
+        1.0057966182739322,
+        1.0060051653154845,
+        1.0058899257712404,
+        1.0057551415411818,
+        0.9999808016562852,
+        1.0036856212481193,
+        0.9994392309724048,
+        1.0040233147460518,
+        1.0059241633762865,
+        1.0055749819573105,
+        1.0002433475147534,
+        1.0037590208186857,
+        1.0000191983437148,
+        0.9994003487332194,
+        1.0038768152449662,
+        1.0037422776972773,
+        0.9028510490610672,
+        0.9131687564558776,
+        0.9007804980686168,
+        0.9113476860140931,
+        0.9131680223422058,
+        0.9114896525263563,
+        0.9116973733320137,
+        0.9113192531058567,
+        0.9114323278541501
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 25,
+       "median_absolute_log_ratio_error": 0.016681281321640564,
+       "rms_log_ratio_error": 0.02180752159945398,
+       "spearman_correlation": 0.586923076923077,
+       "target_relative_pics": [
+        1.022294363285748,
+        1.0077274177661242,
+        1.037513353033393,
+        1.0056186789861405,
+        1.0022058517501145,
+        1.0,
+        0.995213717900695,
+        0.9975305559023876,
+        0.9633051705719954,
+        1.001498314396304,
+        1.0127356723685854,
+        1.038789694926541,
+        1.0140258875431807,
+        0.9601836822463617,
+        1.0184237177619622,
+        1.020643442793524,
+        1.0125136998654292,
+        0.9228645551532304,
+        0.8855315547786518,
+        0.9442294085820119,
+        0.8921074901846534,
+        0.8991273705969673,
+        0.9316879621536882,
+        0.9375424869244322,
+        0.9296763363438354
+       ],
+       "simulation_relative_pics": [
+        0.9935318155512796,
+        1.0058259580203004,
+        1.0057668392110808,
+        0.9911936121542825,
+        1.0057966182739322,
+        1.0060051653154845,
+        1.0058899257712404,
+        1.0057551415411818,
+        0.9999808016562852,
+        1.0036856212481193,
+        0.9994392309724048,
+        1.0040233147460518,
+        1.0059241633762865,
+        1.0055749819573105,
+        1.0002433475147534,
+        1.0037590208186857,
+        1.0038768152449662,
+        0.9131687564558776,
+        0.9007804980686168,
+        0.9113476860140931,
+        0.9131680223422058,
+        0.9114896525263563,
+        0.9116973733320137,
+        0.9113192531058567,
+        0.9114323278541501
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "N+O+Y",
+        "matched_columns": 15,
+        "target_median_relative_pics": 1.0077274177661242,
+        "simulation_median_relative_pics": 1.0055749819573105,
+        "absolute_log_ratio_error": 0.0021382149340115255
+       },
+       {
+        "projected_species_signature": "N+Y2",
+        "matched_columns": 7,
+        "target_median_relative_pics": 0.9296763363438354,
+        "simulation_median_relative_pics": 0.9114896525263563,
+        "absolute_log_ratio_error": 0.019756258219219423
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "unassigned",
+       "N+O+Y",
+       "N+O+Y",
+       "unassigned",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+O+Y",
+       "N+Y2",
+       "unassigned",
+       "N+Y2",
+       "N+Y2",
+       "N+Y2",
+       "N+Y2",
+       "N+Y2",
+       "N+Y2"
+      ]
+     },
+     "geometry_f1": 0.847457627118644,
+     "geometry_peak_recall": 0.8620689655172413,
+     "target_interior_column_count": 29,
+     "simulation_interior_column_count": 30,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.4912194765160457,
+      0.16327028387167755,
+      0.5726246236603085,
+      0.6866059964280634,
+      0.5048703983217925,
+      1.1787166340205508,
+      1.2148452426641747,
+      0.5300804852884305,
+      1.3738239218030253,
+      0.9876569069653133,
+      0.39299160413097534,
+      0.3390736681208974,
+      1.0425761065553165,
+      1.3903043970203126,
+      0.7380815527979535,
+      1.0115653427946099,
+      0.9160001740318886,
+      0.6746416165312034,
+      0.055057643205162154,
+      0.5130956735711636,
+      0.5849300979602668,
+      0.20516283967298107,
+      0.486536101834381,
+      0.8779870248433981,
+      1.561539629984085
+     ],
+     "rotation_degree": 120,
+     "reflected": true,
+     "translation_pixel": [
+      -6.0,
+      1.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.51,
+     3.5099999999999993,
+     25.15
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     119.99999999999999
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities"
+   },
+   {
+    "prototype_id": "internal-3c86bd02a8739de5ea52",
+    "source_record_id": "NO2Y2-bbc0a39d5cb5_1x1x1_001",
+    "source_name": "microscopygpt_c2db_stem",
+    "formula": "Y2NO2",
+    "element_symbols": [
+     "N",
+     "O",
+     "Y"
+    ],
+    "species_count": 3,
+    "space_group": 12,
+    "space_group_rank": 3,
+    "space_group_score_uncalibrated": 0.08057814095426524,
+    "element_count_rank": 1,
+    "element_count_score_uncalibrated": 0.6088916321171816,
+    "element_count_tier": "model_preferred_count",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.32058705393355585,
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.03234503315281864,
+       "quantile_correlation": 0.7162707036462255,
+       "observed_column_count": 29,
+       "predicted_column_count": 15,
+       "target_relative_pics": [
+        1.022294363285748,
+        1.038789694926541,
+        1.0,
+        1.0056186789861405,
+        1.0184237177619622,
+        1.0125136998654292,
+        1.037513353033393,
+        1.0022058517501145,
+        0.9601836822463617,
+        1.020643442793524,
+        1.0140258875431807,
+        1.0066314285317906,
+        1.022835421262191,
+        0.9667457443709161,
+        0.9633051705719954,
+        1.0127356723685854,
+        1.0077274177661242,
+        1.001498314396304,
+        0.9975305559023876,
+        0.995213717900695,
+        0.8818828817580222,
+        0.9296763363438354,
+        0.9375424869244322,
+        0.8991273705969673,
+        0.9228645551532304,
+        0.9442294085820119,
+        0.8921074901846534,
+        0.9316879621536882,
+        0.8855315547786518
+       ],
+       "simulation_relative_pics": [
+        0.9992299854050237,
+        1.0008785388034689,
+        0.9509173247059197,
+        1.0,
+        1.0009950806080001,
+        0.9989625718432747,
+        1.001397181832122,
+        1.000786925027475,
+        0.9989951789477501,
+        0.9508719813775294,
+        1.0005322017077893,
+        0.999101293683956,
+        1.0005659930944775,
+        0.9988927020592409,
+        1.0007988754749355
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 15,
+       "median_absolute_log_ratio_error": 0.019155167624498835,
+       "rms_log_ratio_error": 0.05280906971701339,
+       "spearman_correlation": -0.2321428571428571,
+       "target_relative_pics": [
+        1.0022058517501145,
+        1.0077274177661242,
+        0.9375424869244322,
+        1.0127356723685854,
+        0.9442294085820119,
+        0.995213717900695,
+        0.9228645551532304,
+        0.8991273705969673,
+        1.0,
+        0.9296763363438354,
+        1.022294363285748,
+        1.0184237177619622,
+        0.8921074901846534,
+        1.0140258875431807,
+        0.9316879621536882
+       ],
+       "simulation_relative_pics": [
+        0.9992299854050237,
+        1.0008785388034689,
+        0.9509173247059197,
+        1.0,
+        1.0009950806080001,
+        0.9989625718432747,
+        1.001397181832122,
+        1.000786925027475,
+        0.9989951789477501,
+        0.9508719813775294,
+        1.0005322017077893,
+        0.999101293683956,
+        1.0005659930944775,
+        0.9988927020592409,
+        1.0007988754749355
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "O+Y",
+        "matched_columns": 13,
+        "target_median_relative_pics": 1.0,
+        "simulation_median_relative_pics": 1.0005322017077893,
+        "absolute_log_ratio_error": 0.0005320601386871387
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "O+Y",
+       "O+Y",
+       "unassigned",
+       "O+Y",
+       "O+Y",
+       "O+Y",
+       "O+Y",
+       "O+Y",
+       "O+Y",
+       "unassigned",
+       "O+Y",
+       "O+Y",
+       "O+Y",
+       "O+Y",
+       "O+Y"
+      ]
+     },
+     "geometry_f1": 0.6818181818181819,
+     "geometry_peak_recall": 0.5172413793103449,
+     "target_interior_column_count": 29,
+     "simulation_interior_column_count": 15,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      1.1026987773161656,
+      2.1677300240827444,
+      2.158495299871072,
+      1.7228673892182305,
+      1.3414656555347833,
+      2.2915746978895775,
+      1.1409327341167073,
+      0.6715332702337086,
+      0.7415054722846328,
+      2.384329783904067,
+      2.5651115435729595,
+      0.898216714401989,
+      0.8927103970912023,
+      1.8263116130283663,
+      0.4285466444562894
+     ],
+     "rotation_degree": 0,
+     "reflected": true,
+     "translation_pixel": [
+      -3.0,
+      -24.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.53,
+     3.53,
+     19.58
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     119.0
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities"
+   },
+   {
+    "prototype_id": "internal-03acfddf149d97a842d5",
+    "source_record_id": "N2O2Y3-325898b817e4_1x1x1_001",
+    "source_name": "microscopygpt_c2db_stem",
+    "formula": "Y3(NO)2",
+    "element_symbols": [
+     "N",
+     "O",
+     "Y"
+    ],
+    "species_count": 3,
+    "space_group": 187,
+    "space_group_rank": 2,
+    "space_group_score_uncalibrated": 0.10488123486066296,
+    "element_count_rank": 1,
+    "element_count_score_uncalibrated": 0.6088916321171816,
+    "element_count_tier": "model_preferred_count",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.29831235727672123,
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.0438801942201498,
+       "quantile_correlation": 0.9099312492904615,
+       "observed_column_count": 29,
+       "predicted_column_count": 15,
+       "target_relative_pics": [
+        1.022294363285748,
+        1.038789694926541,
+        1.0,
+        1.0056186789861405,
+        1.0184237177619622,
+        1.0125136998654292,
+        1.037513353033393,
+        1.0022058517501145,
+        0.9601836822463617,
+        1.020643442793524,
+        1.0140258875431807,
+        1.0066314285317906,
+        1.022835421262191,
+        0.9667457443709161,
+        0.9633051705719954,
+        1.0127356723685854,
+        1.0077274177661242,
+        1.001498314396304,
+        0.9975305559023876,
+        0.995213717900695,
+        0.8818828817580222,
+        0.9296763363438354,
+        0.9375424869244322,
+        0.8991273705969673,
+        0.9228645551532304,
+        0.9442294085820119,
+        0.8921074901846534,
+        0.9316879621536882,
+        0.8855315547786518
+       ],
+       "simulation_relative_pics": [
+        1.0609424113797217,
+        1.0615477506225024,
+        1.0615283572704637,
+        1.0595734284527907,
+        1.0603576092923916,
+        1.0595443850660515,
+        1.060771284421382,
+        0.9613504713572473,
+        0.9985003211632846,
+        1.0,
+        0.9607717194754115,
+        0.9988114803453788,
+        0.9998889774299232,
+        0.9609665837570053,
+        0.9994223276618922
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 15,
+       "median_absolute_log_ratio_error": 0.061865119989826155,
+       "rms_log_ratio_error": 0.09961596450901318,
+       "spearman_correlation": -0.7678571428571428,
+       "target_relative_pics": [
+        0.9316879621536882,
+        0.9442294085820119,
+        0.9228645551532304,
+        0.9296763363438354,
+        0.8921074901846534,
+        0.9375424869244322,
+        0.8991273705969673,
+        1.0077274177661242,
+        1.0022058517501145,
+        1.0140258875431807,
+        1.0127356723685854,
+        1.0,
+        0.995213717900695,
+        1.022294363285748,
+        1.0184237177619622
+       ],
+       "simulation_relative_pics": [
+        1.0609424113797217,
+        1.0615477506225024,
+        1.0615283572704637,
+        1.0595734284527907,
+        1.0603576092923916,
+        1.0595443850660515,
+        1.060771284421382,
+        0.9613504713572473,
+        0.9985003211632846,
+        1.0,
+        0.9607717194754115,
+        0.9988114803453788,
+        0.9998889774299232,
+        0.9609665837570053,
+        0.9994223276618922
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "O2+Y",
+        "matched_columns": 7,
+        "target_median_relative_pics": 0.9296763363438354,
+        "simulation_median_relative_pics": 1.060771284421382,
+        "absolute_log_ratio_error": 0.13191504919103147
+       },
+       {
+        "projected_species_signature": "Y2",
+        "matched_columns": 5,
+        "target_median_relative_pics": 1.0022058517501145,
+        "simulation_median_relative_pics": 0.9994223276618922,
+        "absolute_log_ratio_error": 0.00278126168602355
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "O2+Y",
+       "O2+Y",
+       "O2+Y",
+       "O2+Y",
+       "O2+Y",
+       "O2+Y",
+       "O2+Y",
+       "unassigned",
+       "Y2",
+       "Y2",
+       "unassigned",
+       "Y2",
+       "Y2",
+       "unassigned",
+       "Y2"
+      ]
+     },
+     "geometry_f1": 0.6818181818181819,
+     "geometry_peak_recall": 0.5172413793103449,
+     "target_interior_column_count": 29,
+     "simulation_interior_column_count": 15,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.8173008555148834,
+      0.6035816781200861,
+      0.6817381335708609,
+      1.9796226157964896,
+      0.4592673221751,
+      0.9818262435571136,
+      1.1676804699134204,
+      0.9651465827373318,
+      1.0608331585946025,
+      0.6756316026656645,
+      0.8202153490910845,
+      0.6629482301106541,
+      1.0988180342058826,
+      1.4227579238033978,
+      1.6735196664740593
+     ],
+     "rotation_degree": 180,
+     "reflected": false,
+     "translation_pixel": [
+      8.0,
+      24.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.53,
+     3.53,
+     22.27
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     119.99999999999999
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities"
+   }
+  ],
+  "runtime_seconds": 2.9721233289999986
+ }
+}
