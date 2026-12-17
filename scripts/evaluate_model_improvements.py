@@ -39,7 +39,7 @@ from symmetrystem.features import combine_feature_groups
 RESULT_PATH = Path("reports/model_improvements/results.json")
 REPORT_PATH = Path("reports/model_improvements/README.md")
 N_FOLDS = 4
-TOP_K = (1, 3, 5)
+TOP_K = (1, 3, 5, 10)
 
 
 def _model_factories(seed: int) -> dict[str, Any]:
@@ -151,6 +151,8 @@ def _classification_metrics(
             )
             for k in TOP_K
         },
+        # 1-based position of the true class in each image's ranking, averaged over images.
+        "mean_true_class_rank": float(np.mean(np.argmax(ranking == truth[:, None], axis=1) + 1)),
         "multiclass_log_loss": float(log_loss(truth, clipped, labels=classes)),
         "multiclass_brier_score": float(np.mean(np.sum((probabilities - one_hot) ** 2, axis=1))),
         "expected_calibration_error_10_bins": calibration_error,

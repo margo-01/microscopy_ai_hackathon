@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sqlite3
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -33,6 +34,8 @@ from PIL import Image
 from pymatgen.analysis.structure_matcher import FrameworkComparator, StructureMatcher
 from pymatgen.core import Element, Structure
 
+from symmetrystem import reconstruction as reconstruction_module
+from symmetrystem import substitution as substitution_module
 from symmetrystem.features import combine_feature_groups, image_feature_groups
 from symmetrystem.parsing import parse_structure_answer
 from symmetrystem.reconstruction import (
@@ -111,8 +114,18 @@ def main() -> None:
         action="store_true",
         help="treat the elements as possible only: candidates may use any subset",
     )
+    parser.add_argument(
+        "--all-space-groups",
+        action="store_true",
+        help="ablation: search frameworks from every classifier group, without the rank penalty",
+    )
     args = parser.parse_args()
     suffix = "_no_elements" if args.no_elements else ("_possible_elements" if args.possible_elements else "")
+    if args.all_space_groups:
+        # Both constants are read at call time, so overriding them here is enough.
+        reconstruction_module.SUBSTITUTION_SPACE_GROUPS = sys.maxsize
+        substitution_module.SPACE_GROUP_RANK_WEIGHT = 0.0
+        suffix += "_all_space_groups"
     output = Path("reports/substitution_evaluation") / (args.folder.name + suffix)
     output.mkdir(parents=True, exist_ok=True)
     images = sorted(args.folder.glob("*_row_*.png"))[: args.limit]

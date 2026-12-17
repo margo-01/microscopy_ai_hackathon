@@ -23,8 +23,8 @@ else:
 from symmetrystem.features import combine_feature_groups
 
 OUTPUT_DIR = Path("reports/model_improvements/pairwise_features")
+# One set: the 12 pair-distance features changed CV scores by less than run-to-run noise.
 FEATURE_SETS = {
-    "angular_68": ("intensity", "spectral", "angular", "geometry", "pics"),
     "angular_plus_pairwise": (
         "intensity",
         "spectral",
@@ -43,6 +43,14 @@ MODEL_NAMES = (
     "extra_trees",
     "hist_gradient_boosting",
 )
+
+
+def _retrieval_score(metrics: dict[str, Any]) -> tuple[float, float]:
+    """Selection key, higher is better: top-10 recall, then a lower mean true-class rank.
+
+    The pipeline searches the top 10 predicted space groups and penalizes lower ranks.
+    """
+    return metrics["top_k_accuracy"]["10"], -metrics["mean_true_class_rank"]
 
 
 def run() -> dict[str, object]:
@@ -86,9 +94,9 @@ def run() -> dict[str, object]:
                 for feature_name in FEATURE_SETS
                 for model_name in MODEL_NAMES
             ),
-            key=lambda pair: target_results[pair[0]]["material_grouped"]["models"][
-                pair[1]
-            ]["macro_f1"],
+            key=lambda pair: _retrieval_score(
+                target_results[pair[0]]["material_grouped"]["models"][pair[1]]
+            ),
         )
         feature_name, model_name = selected
         selected_models[target_name] = {"feature_set": feature_name, "model": model_name}
@@ -138,7 +146,7 @@ def run() -> dict[str, object]:
                         ]
                     )
                 )
-                for k in (1, 3, 5)
+                for k in (1, 3, 5, 10)
             },
             "top_feature_importance": (
                 _top_importance(
@@ -214,15 +222,16 @@ def _render_report(report: dict[str, Any]) -> str:
                     [
                         f"#### {grouping_name.replace('_', ' ').title()} ({grouping['record_count']} records; {grouping['group_count']} groups)",
                         "",
-                        "| Model | Balanced accuracy | Macro F1 | Top-1 | Top-3 | Top-5 | Log loss | Brier | ECE |",
-                        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+                        "| Model | Balanced accuracy | Macro F1 | Top-1 | Top-3 | Top-5 | Top-10 | Mean true rank | Log loss | Brier | ECE |",
+                        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
                     ]
                 )
                 for model_name, metrics in grouping["models"].items():
                     lines.append(
                         f"| {model_name} | {metrics['balanced_accuracy']:.3f} | {metrics['macro_f1']:.3f} | "
                         f"{metrics['top_k_accuracy']['1']:.3f} | {metrics['top_k_accuracy']['3']:.3f} | "
-                        f"{metrics['top_k_accuracy']['5']:.3f} | {metrics['multiclass_log_loss']:.3f} | "
+                        f"{metrics['top_k_accuracy']['5']:.3f} | {metrics['top_k_accuracy']['10']:.3f} | "
+                        f"{metrics['mean_true_class_rank']:.2f} | {metrics['multiclass_log_loss']:.3f} | "
                         f"{metrics['multiclass_brier_score']:.3f} | {metrics['expected_calibration_error_10_bins']:.3f} |"
                     )
                 lines.append("")
@@ -240,7 +249,7 @@ def _render_report(report: dict[str, Any]) -> str:
             )
         lines.extend(
             [
-                f"Selected on material-grouped CV: {selected['feature_set']} + {selected['model']}.",
+                f"Selected on material-grouped CV top-10 recall, then mean true-class rank: {selected['feature_set']} + {selected['model']}.",
                 f"Previously used validation: balanced accuracy {validation['balanced_accuracy']:.3f}, macro F1 {validation['macro_f1']:.3f}, top-k {json.dumps(validation['top_k_accuracy'], sort_keys=True)}.",
                 importance_note,
                 "",
