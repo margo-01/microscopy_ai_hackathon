@@ -148,3 +148,66 @@
 - `reconstruct_image(image, None)` (or an empty list) now runs without an element pool: library structures from the ranked space groups are fitted to the measured image lattice with their own elements, unchanged (no substitution), screened and rendered as usual. The decision always lists up to three distinct guesses; when none passes the acceptance rules the status stays `unknown` and `guesses_are_low_confidence` is true. With elements supplied, unknown still returns no guesses. A bare string is rejected as an element list.
 - Test rows 7–9 without elements (truth AuClO, CdS, Y4H2N3O2): row 7 ambiguous IrClO, HgClO, AlSeBr (right structure type and cell, heavy element off by 2 in Z, which relative contrast cannot fix); row 8 unknown, low-confidence guesses SiI4, TiI4, TiBr4 (wrong); row 9 ambiguous Hf3(Al2C3)2, GeSe2, Te3N2 (wrong). Without elements, relative column brightness fixes only ratios of Z, not which elements are present, so element identity is weak; lattice and structure type can still be right. `scripts/evaluate_substitution.py --no-elements` measures this mode on validation images.
 - Clarified by the user: a user may supply all elements present, just not their stoichiometry. `require_all_pool_elements=True` (candidates must contain every supplied element, any stoichiometry) is therefore allowed for challenge runs when the user knows the full element set; the permissive default (any subset) is for when they list only possible elements. `scripts/evaluate_substitution.py --all-elements-present` evaluates that setting.
+
+## 2026-12-17: decision rules retuned on 40 validation images
+
+Validation rows 7–46 with element pools; every rendered candidate's scores logged.
+
+- Where it fails: the correct structure was rendered for 32/40 images, but 14 of those were rejected. Of 58 correct-candidate renders, 24 broke the brightness limit (0.10), 17 the pattern limit (0.008) and 3 the F1 limit. Correct candidates have a median brightness error of 0.05 but a long tail (p75 0.22) from imperfect light-column intensities. Pattern error barely separates right (median 0.0041) from wrong (0.0037).
+- 8/40 never reach rendering: GeS (true space group outside the top 10), V3C2(SeF)2 (no framework), and six screened out. Rendering 25 candidates instead of 10 recovers only RuBr2 (rank 16) at 2–5× the time, so the budget stays at 10.
+- Only 9/40 compounds are in the library as they are; 39/40 have a framework with the same space group, so substitution does most of the work.
+- New settings: brightness ≤ 0.30, pattern error ≤ 0.03, F1 ≥ 0.7 (0.6 made no difference), ambiguity margin 0.05, pattern weight 50. On all 40 images: accepted-right 15, accepted-wrong 6, ambiguous with truth 7, ambiguous without 4, unknown 8 (previously 7 / 5 / 10 / 4 / 14). This is in-sample.
+- Held-out estimate: leave-one-image-out (settings chosen on 39 images, scored on the remaining one) gives 12 / 6 / 10 / 4 / 8. Tuning on half the images is unstable: settings chosen on one half score 0–3 utility on the other. 40 images are too few, so retune on ≥200 with `scripts/tune_validation_decision.py`.
+- `scripts/evaluate_substitution.py` now logs each candidate's scores and diagnostics for each stage (true space-group rank, whether the compound or a framework with the same space group is in the library), so retuning needs no rerun.
+
+## 2026-12-17: 240-image validation (rows 7–246): the 40-image tuning did not hold
+
+- Current settings, permissive pool: accepted-right 80, accepted-wrong 62, ambiguous with truth 25, ambiguous without 18, unknown 55. The correct structure was rendered for 177/240. About 43% of acceptances are wrong, against 6/21 on the first 40 images.
+- No threshold setting fixes precision. Tuning on half the images still does not transfer to the other half, so the scores themselves do not separate right from wrong well enough. Settings unchanged for now.
+- Analysis of the 60 wrong acceptances (replayed):
+  - 30: right elements, wrong stoichiometry (e.g. NiS2→NiS, PdCl2→PdCl3, WO→WO2). These are mostly frameworks whose projections put atoms on the same columns, so only column brightness tells them apart.
+  - 18: a subset or another set of elements (e.g. Y4C3F2→Y4C3), allowed because the permissive pool accepts any subset.
+  - 12: right formula, wrong structure.
+  - By where the truth was: 28 truth not rendered, 17 truth rendered but failing the rules, 15 truth passing but ranked lower.
+- Supplying all elements (replayed by keeping only candidates with exactly the true element set) raises utility from 22 to 44.5 at the current settings (84 right / 44 wrong accepted).
+
+## 2026-12-17: all-elements mode is the default; answers are top 3 when unsure
+
+- Per the user: the supplied elements are normally all the elements present (stoichiometry unknown). `reconstruct_image(..., require_all_pool_elements=True)` is now the default, and the non-substitution fallback enforces it too. Pass False when the list holds only possible elements. `scripts/evaluate_substitution.py` runs all-elements by default; `--possible-elements` gives the permissive mode (output folder suffix `_possible_elements`), and `--no-elements` gives the guess mode. Earlier results were renamed: the 240-image permissive run is `validation_examples_possible_elements`, and the 40-image all-elements run is `validation_examples_all_elements_rows7-46`.
+- Per the user: when the answer is unclear, give the top 3. Tuning now counts a top 3 that contains the truth as right (`--top3-weight 1`). New settings: F1 ≥ 0.6, brightness error ≤ 0.50, pattern error ≤ 0.06, ambiguity margin 0.20.
+- Replay on the 240 images, keeping candidates with exactly the true element set: single answers 43 right / 20 wrong, top 3 with truth 88 / without 30, unknown 59. So 131/240 answers contain the truth, against 109 at the previous settings. Both halves of a half-split choose margin 0.2 and brightness 0.5. This is an approximation until the all-elements run is repeated, because the real mode fills the shortlist with other candidates.
+
+## 2026-12-17: pattern comparison on the common cell of input and render
+
+- Diagnosis (20 validation images, 200 renders): 75 pattern comparisons were refused because the lattice measured on the render was not the input's. In almost all of them the cell areas differed by an integer factor (×2, ×3, ×4, ×1/2, ×1/4), meaning a sub- or supercell: extra or missing visible columns, or a period the detector halves. Another 4 renders had no measurable lattice. All of these were rejected outright.
+- Change: `common_cell_pattern_correlation` (substitution.py) compares the two on their common cell. When the render's cell is n times the input's (integer n ≤ 9, area within 6%), the input is folded on each of its index-n supercells (Hermite normal forms, Gauss-reduced); when it is 1/n, the render's supercells are used. The fit now records `pattern_status`: `compared`, `lattice_mismatch` (not related by an integer index), or `not_measured`. Acceptance fails only on `lattice_mismatch`; an unmeasured lattice is no evidence either way and the score uses MISSING_PATTERN_ERROR.
+- Check on validation rows 7–46, all-elements mode: lattice mismatch now hits 1 of 58 correct candidates but 101 of 342 wrong ones, so it separates them. Pattern error for correct candidates has median 0.0042, and 4% exceed 0.06; for wrong candidates the median is 0.0074 and 38% exceed 0.06. Unknowns 4/40 (12 accepted right, 8 accepted wrong, 11 top-3 with truth, 5 without). Too few images to compare with the previous replay; needs the 240-image run.
+
+## 2026-12-17: three element modes compared on 240 validation images (rows 7–246)
+
+Current settings (F1 ≥ 0.6, brightness ≤ 0.5, pattern ≤ 0.06, margin 0.2, common-cell pattern):
+
+| mode | single right | single wrong | top 3 with truth | top 3 without | unknown | answer contains truth | correct structure scored | median s |
+|---|---|---|---|---|---|---|---|---|
+| all elements (default) | 60 | 32 | 83 | 26 | 39 | 143 (60%) | 191 | 4.6 |
+| possible elements | 53 | 36 | 77 | 39 | 35 | 130 (54%) | 177 | 5.4 |
+| no elements | 0 | 35 | 4 | 166 | 35 | 4 (2%) | 8 | 7.3 |
+| before (possible elements, old rules, 13:14 run) | 80 | 62 | 25 | 18 | 55 | 105 (44%) | 177 | 5.3 |
+
+- All elements is best on every measure. Unknowns: 20 with the truth scored but failing a rule, 19 with the truth never scored.
+- Retuning on the new all-elements run gains nothing (utility 86 current vs 87 best on all 240). Settings chosen on either half do no better on the other half than the current ones. Settings unchanged.
+- No elements: element identity is almost never right (true element set in the top 3 for 5/240), but the structure type often is: the top candidate has the true space group for 150/240 and the top 3 contain it for 172/240. Its 35 confident answers were all wrong, so guess mode now never returns "accepted": it always gives three low-confidence guesses.
+
+## 2026-12-17: brightness error = the smaller of the render and screen estimates
+
+- On the 240-image all-elements run, the render-matched brightness error was unreliable for correct candidates: the quartiles for correct candidates were 0.013, 0.03 and 0.24, with 90th percentile 0.71. The screen estimate for the same candidates was 0.012, 0.03 and 0.08, with 90th percentile 0.20. Large render errors with small screen errors (e.g. TaSe2 0.98 vs 0.05, NiTe 1.29 vs 0.12, TlBr2 1.02 vs 0.08) come from pairing the render's peaks with the wrong input columns, not from wrong chemistry.
+- `_brightness_error` now takes the smaller of the two estimates, for both acceptance and the final score, so a candidate is rejected only when both disagree.
+- Replay on the same run (same settings): single right 41 / wrong 17, top 3 with truth 126 / without 31, unknown 25. Before: 41 / 27, 103 / 31, 38. Answers containing the truth rose from 144 to 167 and wrong answers fell from 58 to 48. Settings chosen on either half transfer to the other better than before. Possible-elements replay: 133 → 152 answers containing the truth.
+- Remaining 48 wrong answers: 32 with the truth never scored (shortlist recall), 16 with it scored but beaten, 14 of those by a different stoichiometry.
+
+## 2026-12-17: submission script for the JARVIS-Leaderboard AtomGen c2db STEM benchmark
+
+- Organisers' brief: predicted structures for every test image as csv.zip files in the JARVIS-Leaderboard AtomGen format; reproducible script and environment (Docker or conda); train only on the train split. Targets: lattice a MAE < 0.3 Å and structure RMSD < 0.1 Å. The format was copied from the MicroscopyGPT contribution (`jarvis_leaderboard/contributions/microscopygpt_qwen3vl_8b`): seven files, `AI-AtomGen-stem-c2db-test-rmse.csv.zip` (POSCAR strings) and `AI-AtomGen-stem_{a,b,c,alpha,beta,gamma}-c2db-test-mae.csv.zip`, each `id,target,prediction`, 352 test ids.
+- `scripts/make_submission.py` streams the test split, passes the image and the element set (all elements, no counts) to `reconstruct_image`, and submits one structure per image. Accepted or ambiguous: the top structure. Unknown: the best-ranked candidate anyway. The top 3 are kept in `predictions.jsonl`. The run is resumable, and the script also writes `summary.json` and `metadata.json` (team fields to fill in). `run.sh`, `Dockerfile`, `environment.yml` and `requirements.txt` reproduce it.
+- Cell convention: training answers use primitive cells (97.5%), c = layer thickness + 15.0 Å (IQR 14.82–15.24 over 2,516 structures), the layer at z = 0.5, and gamma = 120 for hexagonal cells. Predictions are rewritten to this convention: primitive cell, hexagonal 60° written as 120°, c from the thickness. On validation rows 7–46 this gave c MAE 0.96 Å (2.93 on the first six before the change). Lattice a MAE was 0.38 Å, mostly from wrong structures and from a/b swaps on rectangular cells (the dataset has no consistent a/b order). The top structure matched the target for 26 of 40.
+- Open question for the organisers: the default library includes JARVIS-DFT-2D and 2DMatPedia structures. These are not training data in the ML sense, but they may contain test compounds. `--library train-only` restricts the library to the training split.

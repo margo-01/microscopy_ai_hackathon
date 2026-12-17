@@ -1,0 +1,13 @@
+# Versions the validation runs used.
+numpy==2.4.6
+scipy==1.17.1
+scikit-image==0.26.0
+scikit-learn==1.9.1
+spglib==2.8.0
+pymatgen==2026.10.24
+datasets==3.6.0
+joblib==1.6.0
+pillow==13.0.0
+PyYAML>=6,<7
+xmltodict
+requests

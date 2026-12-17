@@ -748,3 +748,64 @@ def folded_pattern_correlation(
         value = float(correlation.max() / norm)
         best = value if best is None else max(best, value)
     return best
+
+
+# A render's visible lattice may be a sub- or supercell of the input's (extra or
+# missing visible columns, or a cell the detector halves). Up to this index the
+# two are compared on their common cell.
+MAX_SUPERCELL_INDEX = 9
+CELL_AREA_TOLERANCE = 0.06
+
+
+def sublattices(basis: NDArray[np.floating], index: int) -> list[NDArray[np.float64]]:
+    """Reduced bases of every sublattice of the given index (Hermite normal forms)."""
+    basis = np.asarray(basis, dtype=np.float64)
+    cells = []
+    for a in range(1, index + 1):
+        if index % a:
+            continue
+        d = index // a
+        for b in range(d):
+            cells.append(gauss_reduce(np.asarray([[a, 0], [b, d]], dtype=np.float64) @ basis))
+    return cells
+
+
+def common_cell_pattern_correlation(
+    image: NDArray[np.floating],
+    image_basis_pixel: NDArray[np.floating],
+    render: NDArray[np.floating],
+    render_basis_pixel: NDArray[np.floating],
+) -> tuple[float | None, str]:
+    """Cell-averaged pattern correlation on the cell common to input and render.
+
+    When the render's measured cell is n times the input's (n an integer up to
+    ``MAX_SUPERCELL_INDEX``), the input is folded on each of its index-n
+    supercells; when it is 1/n times, the render is compared on each of its own
+    index-n supercells. Folding on a supercell of the true period is still a
+    valid average, so both sides are then compared on the same cell. Returns the
+    best correlation and "compared", or None and "lattice_mismatch" when the
+    cells are not related by an integer index (the render's lattice is not the
+    input's).
+    """
+    image_basis = np.asarray(image_basis_pixel, dtype=np.float64)
+    render_basis = np.asarray(render_basis_pixel, dtype=np.float64)
+    ratio = abs(np.linalg.det(render_basis)) / abs(np.linalg.det(image_basis))
+    larger = max(ratio, 1.0 / ratio)
+    index = round(larger)
+    if index > MAX_SUPERCELL_INDEX or abs(larger - index) > CELL_AREA_TOLERANCE * index:
+        return None, "lattice_mismatch"
+    if ratio >= 1.0:
+        pairs = [(cell, render_basis) for cell in sublattices(image_basis, index)]
+    else:
+        reduced_image = gauss_reduce(image_basis)
+        pairs = [(reduced_image, cell) for cell in sublattices(render_basis, index)]
+    best: float | None = None
+    folds: dict[bytes, NDArray[np.float64]] = {}
+    for image_cell, render_cell in pairs:
+        key = np.round(image_cell, 3).tobytes()
+        if key not in folds:
+            folds[key] = fold_into_cell(image, image_cell)
+        value = folded_pattern_correlation(folds[key], image_cell, render, render_cell)
+        if value is not None:
+            best = value if best is None else max(best, value)
+    return best, ("compared" if best is not None else "lattice_mismatch")

@@ -1,0 +1,15 @@
+# Conda environment for SymmetrySTEM (CPU only).
+#   conda env create -f environment.yml && conda activate symmetrystem
+#   pip install --no-deps atomvision==2023.5.6 jarvis-tools==2026.6.12
+# AtomVision and jarvis-tools are installed without their dependencies: only the
+# STEMConv renderer and jarvis.core.atoms are used, and their full dependency
+# lists pull in a large ML stack (see EXTERNAL_TOOLS.md).
+name: symmetrystem
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements.txt
+      - -e .

@@ -27,8 +27,7 @@ from symmetrystem.structural_library import (
 )
 from symmetrystem.substitution import (
     ImageColumns,
-    fold_into_cell,
-    folded_pattern_correlation,
+    common_cell_pattern_correlation,
     lattice_parameters,
     measure_translation_lattice,
     prior_adjusted_score,
@@ -50,18 +49,22 @@ LIBRARY_SOURCES: tuple[str, ...] | None = None
 SUBSTITUTION_SPACE_GROUPS = 10
 # Provisional acceptance test for calling the top candidate a known structure.
 # Illustrative values from three test images; tune on validation images.
+# Tuned on 240 validation images with all elements supplied, counting a top-3
+# answer that contains the truth as right (the user wants top 3 when unsure);
+# see DECISIONS.md and scripts/tune_validation_decision.py.
 ACCEPTANCE_RULES = {
-    "minimum_geometry_f1": 0.7,
-    "maximum_brightness_error": 0.10,
-    "maximum_pattern_error": 0.008,
+    "minimum_geometry_f1": 0.6,
+    "maximum_brightness_error": 0.50,
+    "maximum_pattern_error": 0.06,
 }
 # Weight of the cell-averaged pattern error (1 - correlation) in the final score,
 # the penalty used when no pattern correlation exists, and the final-score
 # margin below which a different passing structure makes the answer ambiguous.
-# Provisional: tuned on leave-one-out renders only.
 PATTERN_WEIGHT = 50.0
 MISSING_PATTERN_ERROR = 0.02
-AMBIGUITY_MARGIN = 0.10
+# Wide on purpose: the scores separate close candidates poorly, so a runner-up
+# within 0.2 makes the answer a top 3 rather than a single structure.
+AMBIGUITY_MARGIN = 0.20
 TOP_GUESSES = 3
 ATOMVISION_POWER_FACTOR = 1.7
 # The dataset-generation settings supplied by the user specify px_scale=0.05.
@@ -244,19 +247,24 @@ def _lattice_basis_pixel(columns: Any, pixel_scale: float) -> NDArray[np.float64
 
 
 def _pattern_correlation(
-    observed_folded: NDArray[np.float64] | None,
+    image: NDArray[np.float64],
     image_basis_pixel: NDArray[np.float64] | None,
     render: NDArray[np.float64],
     render_columns: Any,
     pixel_scale: float,
-) -> float | None:
-    """Cell-averaged pattern correlation of a render with the input, or None."""
-    if observed_folded is None or image_basis_pixel is None:
-        return None
+) -> tuple[float | None, str]:
+    """Cell-averaged pattern correlation of a render with the input, and its status.
+
+    Status: "compared"; "lattice_mismatch" when the render's lattice is not a
+    sub- or supercell of the input's; "not_measured" when either lattice could
+    not be measured, which says nothing against the candidate.
+    """
+    if image_basis_pixel is None:
+        return None, "not_measured"
     render_basis = _lattice_basis_pixel(render_columns, pixel_scale)
     if render_basis is None:
-        return None
-    return folded_pattern_correlation(observed_folded, image_basis_pixel, render, render_basis)
+        return None, "not_measured"
+    return common_cell_pattern_correlation(image, image_basis_pixel, render, render_basis)
 
 
 def _geometry_points(
@@ -494,17 +502,39 @@ def _substitution_shortlist(
     return shortlist, ordered, summary
 
 
+def _brightness_error(item: dict[str, Any]) -> float | None:
+    """Relative column-brightness error: the smaller of the two estimates.
+
+    One estimate pairs the render's measured columns with the input's; the other
+    (from the substitution screen) pairs the candidate's tiled columns, weighted
+    by Z^1.7 sums, with the input's measured integrals. Pairing errors in the
+    render (wrong pose, edge or spurious peaks) inflate the first: on 240
+    validation images it exceeded 0.7 for a tenth of correct candidates whose
+    screen error was small. Requiring both to disagree before rejecting raised
+    answers containing the truth from 144 to 166 and cut wrong answers from 58
+    to 48 (DECISIONS.md).
+    """
+    fit = item.get("forward_fit") or {}
+    matched = (fit.get("pics_comparison") or {}).get("matched_columns")
+    estimates = [
+        matched["mean_absolute_log_ratio_error"] if matched is not None else None,
+        (item.get("substitution") or {}).get("screen_brightness_error"),
+    ]
+    available = [float(value) for value in estimates if value is not None]
+    return min(available) if available else None
+
+
 def _acceptance_failures(item: dict[str, Any]) -> list[str]:
     """Reasons a ranked candidate fails ``ACCEPTANCE_RULES``; empty when it passes.
 
     Positions: the render's detected columns must register on the input's with
-    geometry F1 at or above the minimum. Brightness: the median absolute log
-    ratio of relative column brightness must be at or below the maximum, taken
-    from matched interior render/input columns when at least three exist, and
-    otherwise from the substitution screen (measured integrals against Z^1.7
-    sums). With neither available the candidate fails. Pattern: 1 - the
-    cell-averaged correlation of render and input must not exceed the maximum;
-    a render whose lattice cannot be matched to the input's fails.
+    geometry F1 at or above the minimum. Brightness: the mean absolute log
+    ratio of relative column brightness must be at or below the maximum, as
+    the smaller of the render-matched and screen estimates (see
+    ``_brightness_error``). With neither available the candidate fails. Pattern: 1 - the
+    cell-averaged correlation of render and input, on their common cell, must
+    not exceed the maximum. A render whose lattice is not a sub- or supercell of
+    the input's fails; a lattice that could not be measured does not count.
     """
     fit = item.get("forward_fit")
     if fit is None:
@@ -512,19 +542,17 @@ def _acceptance_failures(item: dict[str, Any]) -> list[str]:
     reasons = []
     if fit["geometry_f1"] < ACCEPTANCE_RULES["minimum_geometry_f1"]:
         reasons.append(f"geometry F1 {fit['geometry_f1']:.2f} is below the minimum")
-    matched = fit["pics_comparison"]["matched_columns"]
-    screen = item.get("substitution") or {}
-    if matched is not None:
-        brightness = matched["mean_absolute_log_ratio_error"]
-    else:
-        brightness = screen.get("screen_brightness_error")
+    brightness = _brightness_error(item)
     if brightness is None:
         reasons.append("no brightness comparison was possible")
     elif brightness > ACCEPTANCE_RULES["maximum_brightness_error"]:
         reasons.append(f"brightness error {brightness:.3f} is above the maximum")
     correlation = fit.get("pattern_correlation")
     if correlation is None:
-        reasons.append("no cell-averaged pattern comparison was possible")
+        # Only a lattice that is not the input's counts against the candidate;
+        # a lattice that could not be measured is no evidence either way.
+        if fit.get("pattern_status", "lattice_mismatch") == "lattice_mismatch":
+            reasons.append("the render's lattice is not a sub- or supercell of the input's")
     elif 1.0 - correlation > ACCEPTANCE_RULES["maximum_pattern_error"]:
         reasons.append(f"cell-averaged pattern error {1.0 - correlation:.4f} is above the maximum")
     return reasons
@@ -541,14 +569,9 @@ def _final_score(item: dict[str, Any]) -> float:
     input, which is the only term that sees light columns.
     """
     fit = item["forward_fit"]
-    matched = fit["pics_comparison"]["matched_columns"]
     substitution = item.get("substitution") or {}
     geometry_f1 = substitution.get("screen_geometry_f1", fit["geometry_f1"])
-    brightness = (
-        matched["mean_absolute_log_ratio_error"]
-        if matched is not None
-        else substitution.get("screen_brightness_error") or 0.0
-    )
+    brightness = _brightness_error(item) or 0.0
     correlation = fit.get("pattern_correlation")
     pattern_error = MISSING_PATTERN_ERROR if correlation is None else max(0.0, 1.0 - correlation)
     return (
@@ -559,9 +582,19 @@ def _final_score(item: dict[str, Any]) -> float:
     )
 
 
-def _filter_by_pool(rows: list[dict[str, Any]], pool: list[str] | None) -> list[dict[str, Any]]:
-    """Library rows whose elements are all in the pool; every row when no pool is given."""
-    return list(rows) if pool is None else filter_candidates_by_allowed_elements(rows, pool)
+def _filter_by_pool(
+    rows: list[dict[str, Any]], pool: list[str] | None, require_all: bool = False
+) -> list[dict[str, Any]]:
+    """Library rows whose elements are all in the pool; every row when no pool is given.
+
+    With ``require_all`` a row must also contain every pool element.
+    """
+    if pool is None:
+        return list(rows)
+    kept = filter_candidates_by_allowed_elements(rows, pool)
+    if require_all:
+        kept = [row for row in kept if int(row["species_count"]) == len(set(pool))]
+    return kept
 
 
 def _distinct_passing(
@@ -604,9 +637,12 @@ def _decide(results: list[dict[str, Any]], *, always_guess: bool = False) -> dic
     best ``TOP_GUESSES`` distinct passing structures are returned. Accepted:
     the top render passes and no different structure comes that close.
 
-    With ``always_guess`` (used when no elements were supplied) an unknown
-    decision still lists the best three distinct ranked structures, marked
-    ``guesses_are_low_confidence``.
+    With ``always_guess`` (used when no elements were supplied) the decision
+    is never accepted: it lists the best three distinct ranked structures,
+    marked ``guesses_are_low_confidence``, as "ambiguous" when the top one
+    passes the rules and "unknown" otherwise. On 240 validation images the 35
+    no-element answers that would have been accepted were all wrong, because
+    relative brightness fixes ratios of Z, not which elements are present.
     """
     top = results[0] if results else None
     reasons = ["no candidate was ranked"] if top is None else _acceptance_failures(top)
@@ -629,6 +665,19 @@ def _decide(results: list[dict[str, Any]], *, always_guess: bool = False) -> dic
             "guesses_are_low_confidence": bool(guesses),
             "margin_to_next_structure": None,
             "reasons_for_unknown": reasons,
+            "rules": rules,
+            "rules_are_provisional": True,
+        }
+    if always_guess:
+        guesses = _distinct_passing(results, TOP_GUESSES, require_passing=False)
+        return {
+            "status": "ambiguous",
+            "predicted_structure": top["predicted_structure"],
+            "predicted_formula": top["formula"],
+            "top_guesses": [_guess(item) for item in guesses],
+            "guesses_are_low_confidence": True,
+            "margin_to_next_structure": None,
+            "reasons_for_unknown": [],
             "rules": rules,
             "rules_are_provisional": True,
         }
@@ -662,7 +711,7 @@ def reconstruct_image(
     library_sources: tuple[str, ...] | None = LIBRARY_SOURCES,
     allow_substitution: bool = True,
     exclude_formulas: set[str] | frozenset[str] = frozenset(),
-    require_all_pool_elements: bool = False,
+    require_all_pool_elements: bool = True,
 ) -> dict[str, Any]:
     """Predict labels, retrieve internal prototypes and rank renders for one image.
 
@@ -687,11 +736,11 @@ def reconstruct_image(
     and the decision always lists up to three guesses, flagged as low
     confidence when none passes the acceptance rules.
 
-    ``require_all_pool_elements`` treats the pool as the exact element set:
-    substituted candidates must contain every pool element, in any
-    stoichiometry. The challenge allows this when the user knows all elements
-    present (the stoichiometry may not be supplied). By default the pool is
-    permissive: candidates may use any subset of it.
+    ``require_all_pool_elements`` (default True, the normal mode) treats the
+    pool as the exact element set: candidates must contain every pool element,
+    in any stoichiometry. The challenge allows this: the user may supply all
+    elements present, just not the stoichiometry. Pass False when the list
+    holds only possible elements; candidates may then use any subset of it.
 
     ``exclude_formulas`` (reduced formulas) removes library structures from
     the search, for leave-one-out tests of unknown compounds; it never removes
@@ -793,7 +842,7 @@ def reconstruct_image(
             for row in query_by_space_groups(database_path, ranked_groups, source_names=library_sources)
             if row["formula"] not in exclude_formulas
         ]
-        top_five_element_filtered = _filter_by_pool(top_five_retrieved, pool)
+        top_five_element_filtered = _filter_by_pool(top_five_retrieved, pool, require_all_pool_elements)
         preferred_element_count = int(count_suggestions[0]["element_count"])
         preferred_top_five = [
             candidate
@@ -820,7 +869,7 @@ def reconstruct_image(
                 )
                 if row["formula"] not in exclude_formulas
             ]
-            all_groups_element_filtered = _filter_by_pool(retrieved, pool)
+            all_groups_element_filtered = _filter_by_pool(retrieved, pool, require_all_pool_elements)
             candidate_pool_before_count_tiering = len(all_groups_element_filtered)
             preferred_all_groups = [
                 candidate
@@ -901,12 +950,9 @@ def reconstruct_image(
                 "no library prototype matched any ranked space group and allowed elements"
             )
 
-    # Cell-averaged input pattern, for comparing light columns that single
-    # peaks cannot show (see ``folded_pattern_correlation``).
+    # Input lattice, for the cell-averaged pattern that compares light columns
+    # single peaks cannot show (see ``common_cell_pattern_correlation``).
     image_basis_pixel = _lattice_basis_pixel(target_columns, pixel_scales_angstrom_per_pixel[0])
-    observed_folded = (
-        None if image_basis_pixel is None else fold_into_cell(values, image_basis_pixel)
-    )
     results = []
     for candidate in shortlist:
         best: dict[str, Any] | None = None
@@ -1020,10 +1066,10 @@ def reconstruct_image(
                 "translation_pixel": list(geometry.translation_pixel),
                 "pixel_scale_angstrom_per_pixel": float(pixel_scale),
                 "field_of_view_angstrom": float(pixel_scale * (values.shape[1] - 1)),
-                "pattern_correlation": _pattern_correlation(
-                    observed_folded, image_basis_pixel, simulated, simulated_columns, pixel_scale
-                ),
             }
+            fit["pattern_correlation"], fit["pattern_status"] = _pattern_correlation(
+                values, image_basis_pixel, simulated, simulated_columns, pixel_scale
+            )
             if best is None or _forward_fit_key(fit) < _forward_fit_key(best):
                 best = fit
         results.append(

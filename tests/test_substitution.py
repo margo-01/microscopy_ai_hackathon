@@ -147,3 +147,33 @@ def test_without_a_pool_only_the_framework_elements_are_tried() -> None:
     image = ImageColumns(points, points, np.ones(len(points)), FIELD, measure_translation_lattice(points, FIELD))
     results = screen_framework(framework, None, image)
     assert [item["mapping"] for item in results] == [{"Ir": "Ir", "Pt": "Pt"}]
+
+
+def test_pattern_is_compared_on_the_common_cell_of_sub_and_supercells():
+    import numpy as np
+
+    from symmetrystem.substitution import common_cell_pattern_correlation
+
+    rows, columns = np.indices((256, 256)).astype(float)
+
+    def picture(spots, cell):
+        image = np.zeros((256, 256))
+        for fx, fy, height in spots:
+            for i in range(-1, 256 // cell + 2):
+                for j in range(-1, 256 // cell + 2):
+                    x, y = (i + fx) * cell, (j + fy) * cell
+                    image += height * np.exp(-((columns - x) ** 2 + (rows - y) ** 2) / 8.0)
+        return image
+
+    small = np.asarray([[16.0, 0.0], [0.0, 16.0]])
+    observed = picture([(0, 0, 1.0)], 16)
+    # The render shows a 2x2 supercell (an extra faint column in one cell of four).
+    render = picture([(0, 0, 1.0), (0.25, 0.25, 0.0)], 16) + picture([(0.5, 0.5, 0.3)], 32)
+    value, status = common_cell_pattern_correlation(observed, small, render, 2 * small)
+    assert status == "compared" and value is not None and value > 0.8
+    # Same comparison the other way round: the input has the larger cell.
+    value, status = common_cell_pattern_correlation(render, 2 * small, observed, small)
+    assert status == "compared" and value > 0.8
+    # A cell 1.5 times larger is not a sub- or supercell.
+    _, status = common_cell_pattern_correlation(observed, small, observed, np.diag([24.0, 16.0]))
+    assert status == "lattice_mismatch"

@@ -2,13 +2,19 @@
 
 Usage, from the repository root, after scripts/export_test_examples.py:
     .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples
-    .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples --all-elements-present
+    .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples --possible-elements
     .venv/bin/python scripts/evaluate_substitution.py data_exports/validation_examples --no-elements
 
 For each <split>_row_NNNN.png the element pool is read from the matching answer
-file (element symbols only) before inference; the rest of the answer is read
+file (element symbols only) before inference. By default the pool is the
+exact element set (all elements present, stoichiometry unknown: the normal
+mode); --possible-elements treats it as possible elements only (any subset),
+and --no-elements runs without it; the rest of the answer is read
 afterwards, for scoring. Writes results.jsonl and summary.json to
-reports/substitution_evaluation/<folder name>/.
+reports/substitution_evaluation/<folder name>/. Each result also stores stage
+diagnostics (true space-group rank, whether the compound or a same-group
+framework is in the library) and every rendered candidate's scores, so
+scripts/tune_validation_decision.py can re-tune the decision rules offline.
 """
 
 from __future__ import annotations
@@ -16,21 +22,71 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sqlite3
 import time
 from collections import Counter
 from pathlib import Path
 
+import joblib
 import numpy as np
 from PIL import Image
-from pymatgen.analysis.structure_matcher import StructureMatcher
+from pymatgen.analysis.structure_matcher import FrameworkComparator, StructureMatcher
 from pymatgen.core import Element, Structure
 
+from symmetrystem.features import combine_feature_groups, image_feature_groups
 from symmetrystem.parsing import parse_structure_answer
-from symmetrystem.reconstruction import reconstruct_image
+from symmetrystem.reconstruction import (
+    DEFAULT_DATABASE,
+    DEFAULT_SG_MODEL,
+    reconstruct_image,
+)
 from symmetrystem.structural_library import parsed_to_pymatgen
+from symmetrystem.symmetry import determine_symmetry
 
 # Loose enough for a substituted, strained framework; species must agree.
 MATCHER = StructureMatcher(ltol=0.2, stol=0.3, angle_tol=5)
+FRAMEWORK_MATCHER = StructureMatcher(ltol=0.2, stol=0.3, angle_tol=5, comparator=FrameworkComparator())
+
+
+def candidate_record(item: dict, truth: Structure) -> dict:
+    """Every score of one rendered candidate, for offline re-tuning."""
+    fit = item["forward_fit"] or {}
+    substitution = item.get("substitution") or {}
+    matched = (fit.get("pics_comparison") or {}).get("matched_columns")
+    return {
+        "formula": item["formula"],
+        "framework": substitution.get("framework_formula"),
+        "space_group": item["space_group"],
+        "final_score": item.get("final_score"),
+        "passes": item.get("passes_acceptance_rules"),
+        "correct": bool(MATCHER.fit(truth, Structure.from_dict(item["predicted_structure"]))),
+        "screen_f1": substitution.get("screen_geometry_f1"),
+        "screen_brightness": substitution.get("screen_brightness_error"),
+        "prior_penalty": substitution.get("prior_penalty"),
+        "render_f1": fit.get("geometry_f1"),
+        "render_brightness": None if matched is None else matched["mean_absolute_log_ratio_error"],
+        "pattern_correlation": fit.get("pattern_correlation"),
+        "pattern_status": fit.get("pattern_status"),
+    }
+
+
+def library_diagnostics(truth: Structure, true_space_group: int, connection) -> dict:
+    """Is the compound itself, or a same-space-group framework, in the library?"""
+    formula = truth.composition.reduced_formula
+    exact = any(
+        MATCHER.fit(truth, Structure.from_dict(json.loads(raw)))
+        for (raw,) in connection.execute(
+            "SELECT full_structure_json FROM prototypes WHERE formula=?", (formula,)
+        )
+    )
+    framework = any(
+        FRAMEWORK_MATCHER.fit(truth, Structure.from_dict(json.loads(raw)))
+        for (raw,) in connection.execute(
+            "SELECT full_structure_json FROM prototypes WHERE space_group_number=?",
+            (true_space_group,),
+        )
+    )
+    return {"exact_compound_in_library": exact, "framework_in_library_same_sg": framework}
 
 
 def element_pool(answer: str) -> list[str]:
@@ -51,15 +107,17 @@ def main() -> None:
         "--no-elements", action="store_true", help="run without the element pool (guess mode)"
     )
     parser.add_argument(
-        "--all-elements-present",
+        "--possible-elements",
         action="store_true",
-        help="the supplied elements are all present (stoichiometry still unknown)",
+        help="treat the elements as possible only: candidates may use any subset",
     )
     args = parser.parse_args()
-    suffix = "_no_elements" if args.no_elements else ("_all_elements" if args.all_elements_present else "")
+    suffix = "_no_elements" if args.no_elements else ("_possible_elements" if args.possible_elements else "")
     output = Path("reports/substitution_evaluation") / (args.folder.name + suffix)
     output.mkdir(parents=True, exist_ok=True)
     images = sorted(args.folder.glob("*_row_*.png"))[: args.limit]
+    connection = sqlite3.connect(DEFAULT_DATABASE)
+    space_group_model = joblib.load(DEFAULT_SG_MODEL)
     records = []
     with (output / "results.jsonl").open("w", encoding="utf-8") as handle:
         for path in images:
@@ -70,12 +128,20 @@ def main() -> None:
                 result = reconstruct_image(
                     np.asarray(Image.open(path)),
                     pool,
-                    require_all_pool_elements=args.all_elements_present and pool is not None,
+                    require_all_pool_elements=not args.possible_elements,
                 )
             except ValueError as error:
                 record = {"image": path.name, "status": "error", "error": str(error)}
             else:
-                truth = parsed_to_pymatgen(parse_structure_answer(answer))
+                parsed = parse_structure_answer(answer)
+                truth = parsed_to_pymatgen(parsed)
+                true_space_group = determine_symmetry(parsed).space_group_number
+                features = combine_feature_groups(
+                    image_feature_groups(np.asarray(Image.open(path))),
+                    tuple(space_group_model["feature_groups"]),
+                )
+                probabilities = space_group_model["model"].predict_proba(features[None])[0]
+                order = list(space_group_model["model"].classes_[np.argsort(probabilities)[::-1]])
                 ranked = result["ranked_candidates"]
                 correct = [
                     rank
@@ -101,6 +167,12 @@ def main() -> None:
                     "margin_to_next_structure": decision["margin_to_next_structure"],
                     "retrieval_mode": result["candidate_counts"]["retrieval_mode"],
                     "image_lattice": result["substitution"].get("image_lattice"),
+                    "true_space_group": true_space_group,
+                    "true_space_group_rank": order.index(true_space_group) + 1
+                    if true_space_group in order
+                    else None,
+                    **library_diagnostics(truth, true_space_group, connection),
+                    "ranked": [candidate_record(item, truth) for item in ranked],
                 }
             record["seconds"] = round(time.perf_counter() - started, 1)
             handle.write(json.dumps(record) + "\n")

@@ -275,15 +275,15 @@ def test_acceptance_needs_matching_positions_and_brightness() -> None:
     good = {"forward_fit": _fit(0.9, 0.03), "formula": "AuClO", "predicted_structure": {"x": 1}}
     assert reconstruction._acceptance_failures(good) == []
 
-    poor_geometry = {"forward_fit": _fit(0.5, 0.03)}
-    poor_brightness = {"forward_fit": _fit(0.9, 0.4)}
+    poor_geometry = {"forward_fit": _fit(0.4, 0.03)}
+    poor_brightness = {"forward_fit": _fit(0.9, 0.7)}
     no_brightness = {"forward_fit": _fit(0.9, None)}
     screen_brightness = {"forward_fit": _fit(0.9, None), "substitution": {"screen_brightness_error": 0.02}}
     assert reconstruction._acceptance_failures(poor_geometry)
     assert reconstruction._acceptance_failures(poor_brightness)
     assert reconstruction._acceptance_failures(no_brightness)
     assert reconstruction._acceptance_failures(screen_brightness) == []
-    blurred_pattern = {"forward_fit": {**_fit(0.9, 0.03), "pattern_correlation": 0.98}}
+    blurred_pattern = {"forward_fit": {**_fit(0.9, 0.03), "pattern_correlation": 0.9}}
     assert reconstruction._acceptance_failures(blurred_pattern)
     decision = reconstruction._decide([{**poor_brightness, "formula": "X", "predicted_structure": {}}])
     assert decision["status"] == "unknown" and decision["predicted_structure"] is None
@@ -345,3 +345,33 @@ def test_a_single_string_is_not_accepted_as_an_element_list() -> None:
 
     with pytest.raises(TypeError):
         reconstruction.reconstruct_image(np.zeros((64, 64)), "MoS")
+
+
+def test_filter_by_pool_can_require_every_pool_element():
+    from symmetrystem.reconstruction import _filter_by_pool
+
+    rows = [
+        {"formula": "MoS2", "species_counts": {"Mo": 1, "S": 2}, "species_count": 2},
+        {"formula": "Mo", "species_counts": {"Mo": 1}, "species_count": 1},
+    ]
+    assert [r["formula"] for r in _filter_by_pool(rows, ["Mo", "S"])] == ["MoS2", "Mo"]
+    assert [r["formula"] for r in _filter_by_pool(rows, ["Mo", "S"], require_all=True)] == ["MoS2"]
+
+
+def test_guess_mode_never_accepts() -> None:
+    passing = [_ranked("MoS", 0.10, 3.2), _ranked("WS", 0.60, 4.4)]
+    for item in passing:
+        item["passes_acceptance_rules"] = True
+    with_elements = reconstruction._decide(passing)
+    assert with_elements["status"] == "accepted"
+    guess = reconstruction._decide(passing, always_guess=True)
+    assert guess["status"] == "ambiguous" and guess["guesses_are_low_confidence"]
+    assert [g["formula"] for g in guess["top_guesses"]] == ["MoS", "WS"]
+
+
+def test_brightness_uses_the_smaller_of_render_and_screen_estimates() -> None:
+    mispaired_render = {"forward_fit": _fit(0.9, 1.2), "substitution": {"screen_brightness_error": 0.05}}
+    assert reconstruction._brightness_error(mispaired_render) == 0.05
+    assert not any("brightness" in reason for reason in reconstruction._acceptance_failures(mispaired_render))
+    both_bad = {"forward_fit": _fit(0.9, 1.2), "substitution": {"screen_brightness_error": 0.8}}
+    assert any("brightness" in reason for reason in reconstruction._acceptance_failures(both_bad))

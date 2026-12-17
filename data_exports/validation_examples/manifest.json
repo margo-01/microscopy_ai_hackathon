@@ -1,0 +1,1807 @@
+{
+  "dataset": "knc6/microscopygpt-c2db-stem",
+  "revision": "0db756fb10712364f3f870e17dea2ae18442ee37",
+  "split": "validation",
+  "rows": [
+    {
+      "row_number_1based": 47,
+      "file": "validation_row_0047.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 48,
+      "file": "validation_row_0048.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 49,
+      "file": "validation_row_0049.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 50,
+      "file": "validation_row_0050.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 51,
+      "file": "validation_row_0051.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 52,
+      "file": "validation_row_0052.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 53,
+      "file": "validation_row_0053.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 54,
+      "file": "validation_row_0054.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 55,
+      "file": "validation_row_0055.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 56,
+      "file": "validation_row_0056.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 57,
+      "file": "validation_row_0057.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 58,
+      "file": "validation_row_0058.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 59,
+      "file": "validation_row_0059.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 60,
+      "file": "validation_row_0060.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 61,
+      "file": "validation_row_0061.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 62,
+      "file": "validation_row_0062.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 63,
+      "file": "validation_row_0063.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 64,
+      "file": "validation_row_0064.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 65,
+      "file": "validation_row_0065.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 66,
+      "file": "validation_row_0066.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 67,
+      "file": "validation_row_0067.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 68,
+      "file": "validation_row_0068.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 69,
+      "file": "validation_row_0069.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 70,
+      "file": "validation_row_0070.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 71,
+      "file": "validation_row_0071.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 72,
+      "file": "validation_row_0072.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 73,
+      "file": "validation_row_0073.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 74,
+      "file": "validation_row_0074.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 75,
+      "file": "validation_row_0075.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 76,
+      "file": "validation_row_0076.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 77,
+      "file": "validation_row_0077.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 78,
+      "file": "validation_row_0078.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 79,
+      "file": "validation_row_0079.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 80,
+      "file": "validation_row_0080.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 81,
+      "file": "validation_row_0081.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 82,
+      "file": "validation_row_0082.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 83,
+      "file": "validation_row_0083.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 84,
+      "file": "validation_row_0084.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 85,
+      "file": "validation_row_0085.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 86,
+      "file": "validation_row_0086.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 87,
+      "file": "validation_row_0087.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 88,
+      "file": "validation_row_0088.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 89,
+      "file": "validation_row_0089.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 90,
+      "file": "validation_row_0090.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 91,
+      "file": "validation_row_0091.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 92,
+      "file": "validation_row_0092.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 93,
+      "file": "validation_row_0093.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 94,
+      "file": "validation_row_0094.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 95,
+      "file": "validation_row_0095.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 96,
+      "file": "validation_row_0096.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 97,
+      "file": "validation_row_0097.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 98,
+      "file": "validation_row_0098.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 99,
+      "file": "validation_row_0099.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 100,
+      "file": "validation_row_0100.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 101,
+      "file": "validation_row_0101.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 102,
+      "file": "validation_row_0102.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 103,
+      "file": "validation_row_0103.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 104,
+      "file": "validation_row_0104.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 105,
+      "file": "validation_row_0105.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 106,
+      "file": "validation_row_0106.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 107,
+      "file": "validation_row_0107.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 108,
+      "file": "validation_row_0108.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 109,
+      "file": "validation_row_0109.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 110,
+      "file": "validation_row_0110.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 111,
+      "file": "validation_row_0111.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 112,
+      "file": "validation_row_0112.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 113,
+      "file": "validation_row_0113.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 114,
+      "file": "validation_row_0114.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 115,
+      "file": "validation_row_0115.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 116,
+      "file": "validation_row_0116.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 117,
+      "file": "validation_row_0117.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 118,
+      "file": "validation_row_0118.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 119,
+      "file": "validation_row_0119.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 120,
+      "file": "validation_row_0120.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 121,
+      "file": "validation_row_0121.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 122,
+      "file": "validation_row_0122.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 123,
+      "file": "validation_row_0123.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 124,
+      "file": "validation_row_0124.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 125,
+      "file": "validation_row_0125.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 126,
+      "file": "validation_row_0126.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 127,
+      "file": "validation_row_0127.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 128,
+      "file": "validation_row_0128.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 129,
+      "file": "validation_row_0129.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 130,
+      "file": "validation_row_0130.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 131,
+      "file": "validation_row_0131.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 132,
+      "file": "validation_row_0132.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 133,
+      "file": "validation_row_0133.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 134,
+      "file": "validation_row_0134.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 135,
+      "file": "validation_row_0135.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 136,
+      "file": "validation_row_0136.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 137,
+      "file": "validation_row_0137.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 138,
+      "file": "validation_row_0138.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 139,
+      "file": "validation_row_0139.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 140,
+      "file": "validation_row_0140.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 141,
+      "file": "validation_row_0141.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 142,
+      "file": "validation_row_0142.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 143,
+      "file": "validation_row_0143.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 144,
+      "file": "validation_row_0144.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 145,
+      "file": "validation_row_0145.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 146,
+      "file": "validation_row_0146.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 147,
+      "file": "validation_row_0147.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 148,
+      "file": "validation_row_0148.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 149,
+      "file": "validation_row_0149.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 150,
+      "file": "validation_row_0150.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 151,
+      "file": "validation_row_0151.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 152,
+      "file": "validation_row_0152.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 153,
+      "file": "validation_row_0153.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 154,
+      "file": "validation_row_0154.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 155,
+      "file": "validation_row_0155.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 156,
+      "file": "validation_row_0156.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 157,
+      "file": "validation_row_0157.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 158,
+      "file": "validation_row_0158.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 159,
+      "file": "validation_row_0159.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 160,
+      "file": "validation_row_0160.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 161,
+      "file": "validation_row_0161.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 162,
+      "file": "validation_row_0162.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 163,
+      "file": "validation_row_0163.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 164,
+      "file": "validation_row_0164.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 165,
+      "file": "validation_row_0165.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 166,
+      "file": "validation_row_0166.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 167,
+      "file": "validation_row_0167.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 168,
+      "file": "validation_row_0168.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 169,
+      "file": "validation_row_0169.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 170,
+      "file": "validation_row_0170.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 171,
+      "file": "validation_row_0171.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 172,
+      "file": "validation_row_0172.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 173,
+      "file": "validation_row_0173.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 174,
+      "file": "validation_row_0174.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 175,
+      "file": "validation_row_0175.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 176,
+      "file": "validation_row_0176.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 177,
+      "file": "validation_row_0177.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 178,
+      "file": "validation_row_0178.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 179,
+      "file": "validation_row_0179.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 180,
+      "file": "validation_row_0180.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 181,
+      "file": "validation_row_0181.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 182,
+      "file": "validation_row_0182.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 183,
+      "file": "validation_row_0183.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 184,
+      "file": "validation_row_0184.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 185,
+      "file": "validation_row_0185.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 186,
+      "file": "validation_row_0186.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 187,
+      "file": "validation_row_0187.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 188,
+      "file": "validation_row_0188.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 189,
+      "file": "validation_row_0189.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 190,
+      "file": "validation_row_0190.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 191,
+      "file": "validation_row_0191.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 192,
+      "file": "validation_row_0192.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 193,
+      "file": "validation_row_0193.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 194,
+      "file": "validation_row_0194.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 195,
+      "file": "validation_row_0195.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 196,
+      "file": "validation_row_0196.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 197,
+      "file": "validation_row_0197.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 198,
+      "file": "validation_row_0198.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 199,
+      "file": "validation_row_0199.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 200,
+      "file": "validation_row_0200.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 201,
+      "file": "validation_row_0201.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 202,
+      "file": "validation_row_0202.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 203,
+      "file": "validation_row_0203.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 204,
+      "file": "validation_row_0204.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 205,
+      "file": "validation_row_0205.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 206,
+      "file": "validation_row_0206.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 207,
+      "file": "validation_row_0207.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 208,
+      "file": "validation_row_0208.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 209,
+      "file": "validation_row_0209.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 210,
+      "file": "validation_row_0210.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 211,
+      "file": "validation_row_0211.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 212,
+      "file": "validation_row_0212.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 213,
+      "file": "validation_row_0213.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 214,
+      "file": "validation_row_0214.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 215,
+      "file": "validation_row_0215.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 216,
+      "file": "validation_row_0216.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 217,
+      "file": "validation_row_0217.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 218,
+      "file": "validation_row_0218.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 219,
+      "file": "validation_row_0219.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 220,
+      "file": "validation_row_0220.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 221,
+      "file": "validation_row_0221.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 222,
+      "file": "validation_row_0222.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 223,
+      "file": "validation_row_0223.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 224,
+      "file": "validation_row_0224.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 225,
+      "file": "validation_row_0225.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 226,
+      "file": "validation_row_0226.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 227,
+      "file": "validation_row_0227.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 228,
+      "file": "validation_row_0228.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 229,
+      "file": "validation_row_0229.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 230,
+      "file": "validation_row_0230.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 231,
+      "file": "validation_row_0231.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 232,
+      "file": "validation_row_0232.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 233,
+      "file": "validation_row_0233.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 234,
+      "file": "validation_row_0234.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 235,
+      "file": "validation_row_0235.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 236,
+      "file": "validation_row_0236.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 237,
+      "file": "validation_row_0237.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 238,
+      "file": "validation_row_0238.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 239,
+      "file": "validation_row_0239.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 240,
+      "file": "validation_row_0240.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 241,
+      "file": "validation_row_0241.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 242,
+      "file": "validation_row_0242.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 243,
+      "file": "validation_row_0243.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 244,
+      "file": "validation_row_0244.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 245,
+      "file": "validation_row_0245.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    },
+    {
+      "row_number_1based": 246,
+      "file": "validation_row_0246.png",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "uint8"
+    }
+  ]
+}
