@@ -63,19 +63,36 @@ def lattice_matrix(a: float, b: float, c: float, alpha: float, beta: float, gamm
     return np.array([[a, 0.0, 0.0], [bx, by, 0.0], [cx, cy, cz]])
 
 
+def _number(value: float, digits: int) -> str:
+    """Python's repr of the rounded float, as in the benchmark file (3.73, 0.0, -0.0, 2.98779)."""
+    return str(round(float(value), digits))
+
+
+def canonical_poscar(poscar: str) -> str:
+    """Rewrite a POSCAR string in the benchmark's number format (lattice to 5, coordinates to 3 places)."""
+    lines = poscar.split("\\n")
+    for index in (2, 3, 4):
+        lines[index] = " ".join(_number(v, 5) for v in lines[index].split())
+    for index in range(8, len(lines)):
+        parts = lines[index].split()
+        if len(parts) == 4:
+            lines[index] = " ".join(_number(v, 3) for v in parts[:3]) + f" {parts[3]}"
+    return "\\n".join(lines)
+
+
 def poscar_string(lattice_parameters: tuple[float, ...], species: list[str], fractional: np.ndarray) -> str:
     """POSCAR text in the leaderboard's style: species grouped in order of first appearance."""
     matrix = lattice_matrix(*lattice_parameters)
     order = list(dict.fromkeys(species))
     lines = ["System", "1.0"]
-    lines += [" ".join(f"{round(float(v), 5):g}" for v in row) for row in matrix]
+    lines += [" ".join(_number(v, 5) for v in row) for row in matrix]
     lines.append(" ".join(order) + " ")
     lines.append(" ".join(str(species.count(element)) for element in order) + " ")
     lines.append("direct")
     for element in order:
         for symbol, coords in zip(species, fractional):
             if symbol == element:
-                lines.append(" ".join(f"{round(float(v), 3):g}" for v in coords) + f" {element}")
+                lines.append(" ".join(_number(v, 3) for v in coords) + f" {element}")
     return "\\n".join(lines) + "\\n"
 
 
@@ -103,6 +120,7 @@ def answer_structure(answer: str) -> tuple[tuple[float, ...], list[str], np.ndar
 # gamma = 120, not 60. External library structures and strained supercells
 # follow other conventions, so predictions are rewritten to this one.
 VACUUM_ANGSTROM = 15.0
+SNAP_DEGREES = 2.0
 
 
 def submission_cell(structure: Structure) -> Structure:
@@ -159,8 +177,14 @@ def submission_cell(structure: Structure) -> Structure:
 
     a, b = float(np.linalg.norm(u)), float(np.linalg.norm(v))
     gamma = float(np.degrees(np.arccos(np.clip(u @ v / (a * b), -1.0, 1.0))))
+    # The measured lattice carries ~0.1-1 degree of noise; dataset cells are
+    # exactly rectangular or hexagonal (90 or 120 degrees, a = b when hexagonal).
+    if abs(gamma - 90.0) < SNAP_DEGREES:
+        gamma = 90.0
+    elif abs(gamma - 120.0) < SNAP_DEGREES and abs(a - b) < 0.02 * max(a, b):
+        gamma, a, b = 120.0, (a + b) / 2.0, (a + b) / 2.0
     lattice = Lattice.from_parameters(a, b, c, 90.0, 90.0, gamma)
-    frac = np.column_stack((frac_xy, frac_z))
+    frac = np.column_stack((np.mod(np.round(frac_xy, 3), 1.0), frac_z))
     return Structure(lattice, [site.specie for site in structure], frac)
 
 
@@ -233,6 +257,8 @@ def write_leaderboard_files(records: list[dict], output: Path) -> None:
         for record in records:
             target = record[target_key]
             prediction = record[prediction_key]
+            if isinstance(target, str):
+                target, prediction = canonical_poscar(target), canonical_poscar(prediction)
             if isinstance(target, float):
                 target, prediction = round(target, 2), round(prediction, 2)
             writer.writerow([record["id"], target, prediction])
@@ -283,6 +309,11 @@ def main() -> None:
         default="all",
         help="all: training structures plus JARVIS-DFT-2D and 2DMatPedia; train-only: training split only",
     )
+    parser.add_argument(
+        "--rewrite-only",
+        action="store_true",
+        help="no inference: re-apply the cell convention to predictions.jsonl and rewrite the files",
+    )
     args = parser.parse_args()
     output = args.output or Path("submissions") / ("symmetrystem" if args.split == "test" else "symmetrystem_validation")
     output.mkdir(parents=True, exist_ok=True)
@@ -294,8 +325,25 @@ def main() -> None:
                 record = json.loads(line)
                 done[record["id"]] = record
 
+    if args.rewrite_only:
+        for record in done.values():
+            old = Structure(
+                lattice_matrix(*(record[f"prediction_{n}"] for n in PARAMETERS)),
+                *_sites(record["prediction_poscar"]),
+            )
+            structure = submission_cell(old)
+            record["prediction_poscar"] = structure_poscar(structure)
+            for name, value in zip(PARAMETERS, structure_parameters(structure)):
+                record[f"prediction_{name}"] = float(value)
+        log_path.write_text("".join(json.dumps(r) + "\n" for r in done.values()), encoding="utf-8")
+
     with log_path.open("a", encoding="utf-8") as log:
-        source = folder_rows(args.folder, args.limit) if args.folder else rows(args.split, args.limit)
+        if args.rewrite_only:
+            source = iter(())
+        elif args.folder:
+            source = folder_rows(args.folder, args.limit)
+        else:
+            source = rows(args.split, args.limit)
         for identifier, image, answer in source:
             if identifier in done:
                 continue

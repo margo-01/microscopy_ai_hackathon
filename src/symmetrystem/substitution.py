@@ -22,7 +22,13 @@ LATTICE_MATCH_TOLERANCE_ANGSTROM = 0.25
 LATTICE_MIN_SUPPORT = 0.85
 LATTICE_MAX_VECTOR_ANGSTROM = 10.0
 MAX_PRINCIPAL_STRAIN = 0.20
-VISIBLE_COLUMN_RELATIVE_WEIGHT = 0.15
+# Detection rate of true columns on 40 validation images, by Z^1.7 weight relative
+# to the brightest column: <0.10: 0%; 0.10-0.20: about 25%; 0.20-0.60: 60-90%;
+# >=0.60: 100%. Columns at or above the required weight must be detected; those
+# between the two weights may be (a match counts, a miss is not held against the
+# candidate); fainter ones are ignored.
+VISIBLE_COLUMN_RELATIVE_WEIGHT = 0.10
+REQUIRED_COLUMN_RELATIVE_WEIGHT = 0.60
 COLUMN_MATCH_TOLERANCE_ANGSTROM = 0.30
 
 
@@ -261,7 +267,7 @@ def tile_columns(
 
 
 def visible_mask(weights: NDArray[np.floating]) -> NDArray[np.bool_]:
-    """Columns bright enough for the detector: at least 15% of the brightest weight."""
+    """Columns the detector may see: at least 10% of the brightest weight."""
     weights = np.asarray(weights, dtype=np.float64)
     return weights >= VISIBLE_COLUMN_RELATIVE_WEIGHT * weights.max()
 
@@ -482,18 +488,30 @@ def _registrations(
     fractional_visible: NDArray[np.float64],
     image_cell: NDArray[np.float64],
     image: ImageColumns,
+    required: NDArray[np.bool_] | None = None,
 ) -> tuple[NDArray[np.float64], NDArray[np.int64], list[tuple[float, int, NDArray[np.float64], NDArray[np.bool_]]]]:
-    """Tile visible columns in the image frame and keep translations near the best F1."""
+    """Tile visible columns in the image frame and keep translations near the best F1.
+
+    ``required`` marks columns bright enough that the detector always finds
+    them; an unmatched optional (fainter) column does not lower precision.
+    """
+    if required is None:
+        required = np.ones(len(fractional_visible), dtype=bool)
     margin = float(np.linalg.norm(image_cell, axis=1).sum())
     field = image.field_angstrom
     positions, index = tile_columns(
         fractional_visible, image_cell, np.asarray([-margin, -margin]), np.asarray([field + margin] * 2)
     )
+    tile_required = np.asarray(required, dtype=bool)[index] if len(index) else np.zeros(0, dtype=bool)
     points = image.all_points
     if len(positions) < 2 or len(points) < 2:
         return positions, index, []
     tree = image.all_tree
-    cell_columns = fractional_visible @ image_cell
+    # Anchor translations on required columns, which are always detected.
+    anchors = fractional_visible[np.asarray(required, dtype=bool)]
+    if len(anchors) == 0:
+        anchors = fractional_visible
+    cell_columns = anchors @ image_cell
     translations = (points[None, :, :] - cell_columns[:, None, :]).reshape(-1, 2)
     # Translations differing by a whole cell are the same registration: keep one
     # per cell position (on a 1/20 grid), which cuts the search by about N.
@@ -512,7 +530,8 @@ def _registrations(
         matched = int(close.sum())
         if not matched:
             continue
-        precision = matched / int(inside.sum())
+        counted = int((tile_required[inside] | close).sum())
+        precision = matched / counted
         recall = len(np.unique(nearest[close])) / len(points)
         f1 = 2 * precision * recall / (precision + recall)
         scored.append((f1, matched, translation, inside))
@@ -589,9 +608,12 @@ def screen_framework(
             continue
         weights = column_weights(compositions, mapping)
         visible = visible_mask(weights)
-        key = visible.tobytes()
+        required = weights >= REQUIRED_COLUMN_RELATIVE_WEIGHT * weights.max()
+        key = visible.tobytes() + required.tobytes()
         if key not in registration_cache:
-            registration_cache[key] = _registrations(fractional[visible], image_cell, image)
+            registration_cache[key] = _registrations(
+                fractional[visible], image_cell, image, required[visible]
+            )
         positions, index, near_best = registration_cache[key]
         visible_weights = weights[visible]
         best: ScreenResult | None = None

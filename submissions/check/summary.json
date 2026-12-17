@@ -1,0 +1,13 @@
+{
+  "images": 3,
+  "status_counts": {
+    "accepted": 3
+  },
+  "structure_matches_target": 3,
+  "mae_a": 0.009303911955212,
+  "mae_b": 0.006355628169465148,
+  "mae_c": 0.31863666666666646,
+  "mae_alpha": 0.0,
+  "mae_beta": 0.0,
+  "mae_gamma": 0.12378530513250041
+}
