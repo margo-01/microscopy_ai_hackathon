@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -428,6 +429,7 @@ def _substitution_shortlist(
                     item,
                     space_group_rank=int(row["classifier_rank"]),
                     element_count_probability=count_probability.get(count, 0.0),
+                    space_group_probability=float(row["classifier_score"]),
                 )
                 screened.append((total, row, item, structure))
         summary["frameworks_screened"] += len(rows)
@@ -699,6 +701,15 @@ def _decide(results: list[dict[str, Any]], *, always_guess: bool = False) -> dic
     }
 
 
+@lru_cache(maxsize=4)
+def _load_model(path: str | Path) -> dict[str, Any]:
+    """Load a saved classifier once per process; loading the forest takes about 0.8 s.
+
+    shortcut: a model file rewritten while the process runs is not reloaded; restart the process.
+    """
+    return joblib.load(path)
+
+
 def reconstruct_image(
     image: NDArray[np.generic],
     possible_elements: list[str] | tuple[str, ...] | None,
@@ -759,8 +770,8 @@ def reconstruct_image(
     elements_supplied = bool(possible_elements)
     pool = list(possible_elements) if elements_supplied else None
     features = image_feature_groups(values)
-    sg_artifact = joblib.load(space_group_model_path)
-    count_artifact = joblib.load(element_count_model_path)
+    sg_artifact = _load_model(space_group_model_path)
+    count_artifact = _load_model(element_count_model_path)
     if sg_artifact.get("target") != "space_group" or count_artifact.get("target") != "element_count":
         raise ValueError("model artifacts must be the saved space-group and element-count models")
 

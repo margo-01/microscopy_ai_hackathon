@@ -74,9 +74,10 @@ def test_radial_spectrum_is_translation_invariant_but_raw_features_keep_gain() -
     translated = image_feature_groups(moved)
     np.testing.assert_allclose(original["spectral"], translated["spectral"], rtol=1e-10, atol=1e-10)
 
+    # The intensity histogram is in raw gray levels, so a brighter image moves its mass up.
     brighter = image_feature_groups(image * 2.0)
-    assert brighter["intensity"][0] == pytest.approx(2 * original["intensity"][0])
-    assert brighter["intensity"][1] == pytest.approx(2 * original["intensity"][1])
+    levels = np.arange(len(original["intensity"]))
+    assert brighter["intensity"] @ levels > original["intensity"] @ levels
 
 
 def test_combine_feature_groups_preserves_requested_order() -> None:

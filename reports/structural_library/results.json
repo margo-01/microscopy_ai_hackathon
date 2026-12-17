@@ -4,14 +4,14 @@
   "library_source": "internal official training structures plus approved external reference structures",
   "library": {
     "database_path": "artifacts/structural_library/internal_training.sqlite",
-    "prototype_count": 9970,
+    "prototype_count": 2516,
     "source_record_count": 2524,
     "duplicate_records_collapsed": 8,
-    "database_reused": true
+    "database_reused": false
   },
   "symmetry_reliability_by_prototype": {
-    "tolerance_sensitive_or_incomplete": 3256,
-    "stable_over_tested_tolerances": 6714
+    "tolerance_sensitive_or_incomplete": 1561,
+    "stable_over_tested_tolerances": 955
   },
   "query_id_for_audit_only": "NbCl2-89b4b6ddbab0_1x1x1_001",
   "query_input_features": "image-derived features only",
@@ -20,23 +20,23 @@
   "top5_space_group_suggestions": [
     {
       "space_group": 187,
-      "ranking_score_uncalibrated": 0.39332820904271043
-    },
-    {
-      "space_group": 38,
-      "ranking_score_uncalibrated": 0.12231963266566309
+      "ranking_score_uncalibrated": 0.5893967417626473
     },
     {
       "space_group": 156,
-      "ranking_score_uncalibrated": 0.11146591479048637
+      "ranking_score_uncalibrated": 0.13052552977502774
+    },
+    {
+      "space_group": 38,
+      "ranking_score_uncalibrated": 0.1144442910468859
     },
     {
       "space_group": 12,
-      "ranking_score_uncalibrated": 0.09060860843618922
+      "ranking_score_uncalibrated": 0.06276117779129929
     },
     {
-      "space_group": 164,
-      "ranking_score_uncalibrated": 0.060416908931206555
+      "space_group": 8,
+      "ranking_score_uncalibrated": 0.04178067967040652
     }
   ],
   "element_count_suggestions": [
@@ -65,167 +65,92 @@
   ],
   "lattice_periodicity": {
     "estimator": "windowed 2D FFT local maxima; compare reciprocal peak-pair length ratio and acute angle with projected candidate reciprocal-cell shape",
-    "reciprocal_peak_count": 32,
+    "peak_detector": "radial-median whitened power; 7-bin local maximum window; 5-bin non-maximum spacing; 0.1% strongest-raw-power floor; maximum 12 peaks",
+    "reciprocal_peak_count": 12,
     "reciprocal_peaks_cycles_per_pixel": [
       {
-        "qx_cycles_per_pixel": -0.0078125,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 1.0
-      },
-      {
-        "qx_cycles_per_pixel": 0.0078125,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.9796244235431397
-      },
-      {
-        "qx_cycles_per_pixel": 0.01953125,
+        "qx_cycles_per_pixel": 0.0234375,
         "qy_cycles_per_pixel": 0.0,
-        "relative_power": 0.9713973082087581
+        "relative_power": 1.0,
+        "relative_radial_prominence": 1.0,
+        "radial_prominence": 283.3811574217348
+      },
+      {
+        "qx_cycles_per_pixel": -0.0234375,
+        "qy_cycles_per_pixel": 0.015625,
+        "relative_power": 0.9590269622130516,
+        "relative_radial_prominence": 0.6428915893888035,
+        "radial_prominence": 182.18336269769785
       },
       {
         "qx_cycles_per_pixel": 0.0,
-        "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.2474607837838264
-      },
-      {
-        "qx_cycles_per_pixel": -0.02734375,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.24542634224269844
-      },
-      {
-        "qx_cycles_per_pixel": 0.02734375,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.22844239462189136
-      },
-      {
-        "qx_cycles_per_pixel": 0.03515625,
-        "qy_cycles_per_pixel": 0.0,
-        "relative_power": 0.05774658125915524
+        "qy_cycles_per_pixel": 0.02734375,
+        "relative_power": 0.8227622425347277,
+        "relative_radial_prominence": 0.5515454170043863,
+        "radial_prominence": 156.29757864135638
       },
       {
         "qx_cycles_per_pixel": 0.01953125,
         "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.05568325465014392
+        "relative_power": 0.7549597550080456,
+        "relative_radial_prominence": 0.31305033778382074,
+        "radial_prominence": 88.71256705244417
       },
       {
         "qx_cycles_per_pixel": -0.01953125,
-        "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.04722486760518693
+        "qy_cycles_per_pixel": 0.03515625,
+        "relative_power": 0.17790134058876544,
+        "relative_radial_prominence": 0.29029691146437836,
+        "radial_prominence": 82.26467476673042
       },
       {
         "qx_cycles_per_pixel": 0.0546875,
         "qy_cycles_per_pixel": 0.0,
-        "relative_power": 0.0058622448113525155
+        "relative_power": 0.07948096666372649,
+        "relative_radial_prominence": 0.14513027715192453,
+        "radial_prominence": 41.12718591624953
       },
       {
-        "qx_cycles_per_pixel": -0.0078125,
-        "qy_cycles_per_pixel": 0.046875,
-        "relative_power": 0.005142389305829849
-      },
-      {
-        "qx_cycles_per_pixel": -0.03515625,
-        "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.004582682042275677
-      },
-      {
-        "qx_cycles_per_pixel": -0.046875,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.004236277719598595
-      },
-      {
-        "qx_cycles_per_pixel": 0.0078125,
-        "qy_cycles_per_pixel": 0.046875,
-        "relative_power": 0.004233498193885722
-      },
-      {
-        "qx_cycles_per_pixel": 0.03515625,
-        "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.003596029865594443
-      },
-      {
-        "qx_cycles_per_pixel": -0.02734375,
-        "qy_cycles_per_pixel": 0.046875,
-        "relative_power": 0.0026450366575041756
-      },
-      {
-        "qx_cycles_per_pixel": 0.046875,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.002317628007599375
-      },
-      {
-        "qx_cycles_per_pixel": 0.02734375,
-        "qy_cycles_per_pixel": 0.046875,
-        "relative_power": 0.0022596587081705104
-      },
-      {
-        "qx_cycles_per_pixel": 0.0546875,
-        "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.0010513734895168715
-      },
-      {
-        "qx_cycles_per_pixel": -0.0546875,
-        "qy_cycles_per_pixel": 0.03125,
-        "relative_power": 0.0010108895495418713
-      },
-      {
-        "qx_cycles_per_pixel": -0.06640625,
-        "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.0006311673637401348
+        "qx_cycles_per_pixel": -0.00390625,
+        "qy_cycles_per_pixel": 0.15234375,
+        "relative_power": 0.006432225771454489,
+        "relative_radial_prominence": 0.05299377778880742,
+        "radial_prominence": 15.01743808594247
       },
       {
         "qx_cycles_per_pixel": 0.06640625,
         "qy_cycles_per_pixel": 0.1171875,
-        "relative_power": 0.0006303307528793798
+        "relative_power": 0.008546094400511543,
+        "relative_radial_prominence": 0.04231500917368358,
+        "radial_prominence": 11.991276275949781
       },
       {
-        "qx_cycles_per_pixel": -0.03515625,
-        "qy_cycles_per_pixel": 0.109375,
-        "relative_power": 0.0006136192674620069
+        "qx_cycles_per_pixel": 0.06640625,
+        "qy_cycles_per_pixel": 0.21484375,
+        "relative_power": 0.002035434150900594,
+        "relative_radial_prominence": 0.03913641292931584,
+        "radial_prominence": 11.09052199324447
       },
       {
-        "qx_cycles_per_pixel": -0.08203125,
-        "qy_cycles_per_pixel": 0.0625,
-        "relative_power": 0.000578247962721409
-      },
-      {
-        "qx_cycles_per_pixel": -0.04296875,
-        "qy_cycles_per_pixel": 0.05859375,
-        "relative_power": 0.0005656896964786812
-      },
-      {
-        "qx_cycles_per_pixel": -0.09765625,
-        "qy_cycles_per_pixel": 0.0625,
-        "relative_power": 0.0005314096790923804
-      },
-      {
-        "qx_cycles_per_pixel": 0.046875,
-        "qy_cycles_per_pixel": 0.05859375,
-        "relative_power": 0.0005221521283443668
-      },
-      {
-        "qx_cycles_per_pixel": -0.0078125,
-        "qy_cycles_per_pixel": 0.08984375,
-        "relative_power": 0.0005216518058391378
-      },
-      {
-        "qx_cycles_per_pixel": 0.0625,
-        "qy_cycles_per_pixel": 0.05078125,
-        "relative_power": 0.0005215938221216831
-      },
-      {
-        "qx_cycles_per_pixel": 0.01953125,
-        "qy_cycles_per_pixel": 0.11328125,
-        "relative_power": 0.0005051203962524667
-      },
-      {
-        "qx_cycles_per_pixel": -0.04296875,
-        "qy_cycles_per_pixel": 0.078125,
-        "relative_power": 0.0004901998434455335
-      },
-      {
-        "qx_cycles_per_pixel": 0.0625,
+        "qx_cycles_per_pixel": 0.1484375,
         "qy_cycles_per_pixel": 0.015625,
-        "relative_power": 0.00048770540526139406
+        "relative_power": 0.005834711026597372,
+        "relative_radial_prominence": 0.0390166329837379,
+        "radial_prominence": 11.05657861363068
+      },
+      {
+        "qx_cycles_per_pixel": 0.18359375,
+        "qy_cycles_per_pixel": 0.03515625,
+        "relative_power": 0.002893989044292719,
+        "relative_radial_prominence": 0.03549433743653833,
+        "radial_prominence": 10.058426424683843
+      },
+      {
+        "qx_cycles_per_pixel": 0.0546875,
+        "qy_cycles_per_pixel": 0.03125,
+        "relative_power": 0.014254638617205178,
+        "relative_radial_prominence": 0.03338736797200068,
+        "radial_prominence": 9.461350979170913
       }
     ],
     "absolute_pixel_to_angstrom_scale_calibrated": false,
@@ -234,18 +159,16 @@
     "limitation": "FFT harmonics and motif extinctions can make peak-to-cell assignments ambiguous; score is an exploratory ranking feature and does not establish a calibrated lattice constant."
   },
   "reference_space_group_evaluation_only": 187,
-  "candidate_count_top3": 1209,
-  "candidate_count_top5": 3195,
+  "candidate_count_top3": 632,
+  "candidate_count_top5": 1030,
   "candidate_counts_by_predicted_group": {
-    "187": 632,
-    "38": 178,
-    "156": 399,
-    "12": 750,
-    "164": 1236
+    "187": 318,
+    "156": 152,
+    "38": 162,
+    "12": 335,
+    "8": 63
   },
   "candidate_source_record_counts": {
-    "2dmatpedia": 6351,
-    "jarvis_dft_2d": 1103,
     "microscopygpt_c2db_stem": 2524
   },
   "candidate_lattice_fields": "a,b,c in angstrom; alpha,beta,gamma in degrees; source cells preserved without standardization",
@@ -261,39 +184,39 @@
     },
     {
       "candidate_budget": 25,
-      "space_group_only_framework_matches": 0,
-      "space_group_count_only_framework_matches": 0,
+      "space_group_only_framework_matches": 1,
+      "space_group_count_only_framework_matches": 1,
       "space_group_count_lattice_framework_matches": 0,
-      "space_group_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_only_recall_of_all_library_matches": 0.0,
+      "space_group_only_recall_of_all_library_matches": 0.125,
+      "space_group_count_only_recall_of_all_library_matches": 0.125,
       "space_group_count_lattice_recall_of_all_library_matches": 0.0
     },
     {
       "candidate_budget": 50,
-      "space_group_only_framework_matches": 0,
-      "space_group_count_only_framework_matches": 0,
-      "space_group_count_lattice_framework_matches": 0,
-      "space_group_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_lattice_recall_of_all_library_matches": 0.0
+      "space_group_only_framework_matches": 1,
+      "space_group_count_only_framework_matches": 1,
+      "space_group_count_lattice_framework_matches": 1,
+      "space_group_only_recall_of_all_library_matches": 0.125,
+      "space_group_count_only_recall_of_all_library_matches": 0.125,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.125
     },
     {
       "candidate_budget": 100,
-      "space_group_only_framework_matches": 0,
-      "space_group_count_only_framework_matches": 0,
-      "space_group_count_lattice_framework_matches": 0,
-      "space_group_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_lattice_recall_of_all_library_matches": 0.0
+      "space_group_only_framework_matches": 1,
+      "space_group_count_only_framework_matches": 1,
+      "space_group_count_lattice_framework_matches": 1,
+      "space_group_only_recall_of_all_library_matches": 0.125,
+      "space_group_count_only_recall_of_all_library_matches": 0.125,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.125
     },
     {
       "candidate_budget": 250,
-      "space_group_only_framework_matches": 0,
-      "space_group_count_only_framework_matches": 0,
-      "space_group_count_lattice_framework_matches": 1,
-      "space_group_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_only_recall_of_all_library_matches": 0.0,
-      "space_group_count_lattice_recall_of_all_library_matches": 0.125
+      "space_group_only_framework_matches": 2,
+      "space_group_count_only_framework_matches": 2,
+      "space_group_count_lattice_framework_matches": 2,
+      "space_group_only_recall_of_all_library_matches": 0.25,
+      "space_group_count_only_recall_of_all_library_matches": 0.25,
+      "space_group_count_lattice_recall_of_all_library_matches": 0.25
     }
   ],
   "correct_prototype_recall": {
@@ -305,19 +228,19 @@
     "top5_exact_recall": null,
     "matching_prototypes_available_framework": 8,
     "matching_prototypes_retrieved_top3_framework": 6,
-    "matching_prototypes_retrieved_top5_framework": 6,
+    "matching_prototypes_retrieved_top5_framework": 8,
     "top3_framework_recall": 0.75,
-    "top5_framework_recall": 0.75,
+    "top5_framework_recall": 1.0,
     "framework_matches_in_true_space_group": 2,
     "null_recall_means_no_matching_prototype_exists_in_the_internal_library": true
   },
   "runtime_seconds": {
-    "library_build_including_symmetry_diagnostics": null,
-    "classifier_inference": 0.030466125113889575,
-    "element_count_classifier_inference": 0.027793999994173646,
-    "top5_database_query": 0.4668584589380771,
-    "element_count_and_lattice_ranking": 4.241451208945364,
-    "full_library_prototype_match_audit": 8.629072708077729
+    "library_build_including_symmetry_diagnostics": 15.41291226499743,
+    "classifier_inference": 0.053674373997637304,
+    "element_count_classifier_inference": 0.011240806998102926,
+    "top5_database_query": 0.16613879600117798,
+    "element_count_and_lattice_ranking": 0.398723633003101,
+    "full_library_prototype_match_audit": 5.26925206800297
   },
   "database_artifact": "artifacts/structural_library/internal_training.sqlite",
   "figures": [

@@ -10,30 +10,23 @@ from scipy.spatial.distance import cdist
 
 from symmetrystem.pics import detect_and_integrate_columns
 
-INTENSITY_STATISTIC_NAMES = (
-    "mean",
-    "standard_deviation",
-    "minimum",
-    "percentile_05",
-    "percentile_25",
-    "median",
-    "percentile_75",
-    "percentile_95",
-    "maximum",
-)
+# Histogram only: summary statistics (mean, percentiles, ...) describe the same pixel
+# distribution and did not improve grouped-CV top-10 recall or mean true-class rank.
 INTENSITY_HISTOGRAM_BINS = 16
 RADIAL_SPECTRUM_BINS = 24
 ANGULAR_HARMONICS = (2, 4, 6, 8)
 PAIR_DISTANCE_BINS = 12
 PAIR_DISTANCE_MAX_FRACTION = 0.5
 PROFILE_QUANTILES = (0.05, 0.25, 0.50, 0.75, 0.95)
+# No median: the median of log(brightness / median brightness) is 0 by construction.
+PICS_QUANTILES = (0.05, 0.25, 0.75, 0.95)
 
 
 def image_feature_groups(image: NDArray[np.generic]) -> dict[str, NDArray[np.float64]]:
     """Compute deterministic image-only intensity, spectrum, geometry and PICS features.
 
     Input is one finite 2D grayscale image in its original encoded intensity units.
-    Intensity statistics and histogram retain those units. The radial FFT power
+    The intensity histogram retains those units. The radial FFT power
     profile and PICS relative-intensity quantiles are separately normalized shape
     descriptors; raw intensity information remains available in the other group.
     """
@@ -60,16 +53,16 @@ def image_feature_groups(image: NDArray[np.generic]) -> dict[str, NDArray[np.flo
 
 def feature_names() -> dict[str, list[str]]:
     """Return stable feature names in the same order as image_feature_groups."""
-    intensity = [f"intensity_{name}" for name in INTENSITY_STATISTIC_NAMES]
-    intensity.extend(f"histogram_bin_{index:02d}" for index in range(INTENSITY_HISTOGRAM_BINS))
-    spectral = ["log_total_spectral_power"] + [
-        f"radial_spectral_energy_{index:02d}" for index in range(RADIAL_SPECTRUM_BINS)
-    ]
+    intensity = [f"histogram_bin_{index:02d}" for index in range(INTENSITY_HISTOGRAM_BINS)]
+    # No total spectral power: by Parseval it equals log1p(N^2 * variance), N the pixel
+    # count, which only restates the image's intensity spread.
+    spectral = [f"radial_spectral_energy_{index:02d}" for index in range(RADIAL_SPECTRUM_BINS)]
     angular = [f"global_angular_harmonic_m{harmonic}" for harmonic in ANGULAR_HARMONICS]
-    geometry = ["detected_peak_count", "integrated_column_count", "discarded_edge_count"]
+    # No detected peak count: it equals integrated_column_count + discarded_edge_count.
+    geometry = ["integrated_column_count", "discarded_edge_count"]
     geometry.extend(f"nearest_neighbor_fraction_q{int(q * 100):02d}" for q in PROFILE_QUANTILES)
     pics = ["pics_detection_failed"] + [
-        f"log_relative_pics_q{int(q * 100):02d}" for q in PROFILE_QUANTILES
+        f"log_relative_pics_q{int(q * 100):02d}" for q in PICS_QUANTILES
     ]
     pair_distance = [
         f"pair_distance_bin_{index:02d}" for index in range(PAIR_DISTANCE_BINS)
@@ -86,20 +79,8 @@ def feature_names() -> dict[str, list[str]]:
 
 
 def _intensity_features(image: NDArray[np.float64]) -> NDArray[np.float64]:
-    percentiles = np.percentile(image, [5, 25, 50, 75, 95])
-    statistics = np.asarray(
-        [
-            image.mean(),
-            image.std(),
-            image.min(),
-            *percentiles,
-            image.max(),
-        ],
-        dtype=np.float64,
-    )
     histogram, _ = np.histogram(image, bins=INTENSITY_HISTOGRAM_BINS, range=(0, 256))
-    histogram = histogram.astype(np.float64) / image.size
-    return np.concatenate((statistics, histogram))
+    return histogram.astype(np.float64) / image.size
 
 
 def _radial_spectrum_features(image: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -123,7 +104,7 @@ def _radial_spectrum_features(image: NDArray[np.float64]) -> NDArray[np.float64]
     ).astype(np.float64)
     total = float(spectral_energy.sum())
     relative = spectral_energy / total if total > 0 else np.zeros_like(spectral_energy)
-    return np.concatenate(([np.log1p(total)], relative))
+    return relative
 
 
 def _angular_spectrum_features(image: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -160,8 +141,8 @@ def _column_features(
     try:
         measurements = detect_and_integrate_columns(image, threshold_fraction=0.35)
     except ValueError:
-        geometry = np.zeros(3 + len(PROFILE_QUANTILES), dtype=np.float64)
-        pics = np.zeros(1 + len(PROFILE_QUANTILES), dtype=np.float64)
+        geometry = np.zeros(2 + len(PROFILE_QUANTILES), dtype=np.float64)
+        pics = np.zeros(1 + len(PICS_QUANTILES), dtype=np.float64)
         pair_distance = np.zeros(PAIR_DISTANCE_BINS, dtype=np.float64)
         pics[0] = 1.0
         return geometry, pics, pair_distance
@@ -178,7 +159,6 @@ def _column_features(
         pair_histogram = np.zeros(PAIR_DISTANCE_BINS, dtype=np.float64)
     geometry = np.asarray(
         [
-            measurements.detected_peak_count,
             len(measurements.integrated_signal),
             measurements.discarded_edge_count,
             *np.quantile(nearest, PROFILE_QUANTILES),
@@ -189,7 +169,7 @@ def _column_features(
         measurements.integrated_signal
     )
     log_relative = np.log(relative_signal)
-    pics = np.concatenate(([0.0], np.quantile(log_relative, PROFILE_QUANTILES)))
+    pics = np.concatenate(([0.0], np.quantile(log_relative, PICS_QUANTILES)))
     return geometry, pics, pair_histogram
 
 

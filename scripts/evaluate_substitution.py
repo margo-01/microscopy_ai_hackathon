@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import re
 import sqlite3
 import sys
@@ -33,6 +34,7 @@ import numpy as np
 from PIL import Image
 from pymatgen.analysis.structure_matcher import FrameworkComparator, StructureMatcher
 from pymatgen.core import Element, Structure
+from threadpoolctl import threadpool_limits
 
 from symmetrystem import reconstruction as reconstruction_module
 from symmetrystem import substitution as substitution_module
@@ -102,6 +104,93 @@ def element_pool(answer: str) -> list[str]:
     return sorted(symbols)
 
 
+# Per-process state, set by init_worker: each worker opens its own database connection.
+WORKER: dict = {}
+
+
+def init_worker(
+    no_elements: bool,
+    possible_elements: bool,
+    all_space_groups: bool,
+    log_probability_weight: float | None,
+) -> None:
+    """Prepare one process: settings, model, database; one thread so workers don't compete."""
+    threadpool_limits(1)
+    if all_space_groups:
+        # Both constants are read at call time, so overriding them here is enough.
+        reconstruction_module.SUBSTITUTION_SPACE_GROUPS = sys.maxsize
+        substitution_module.SPACE_GROUP_RANK_WEIGHT = 0.0
+    if log_probability_weight is not None:
+        # Replace the rank penalty by weight x -ln(space-group probability).
+        substitution_module.SPACE_GROUP_RANK_WEIGHT = 0.0
+        substitution_module.SPACE_GROUP_LOG_PROBABILITY_WEIGHT = log_probability_weight
+    WORKER.update(
+        no_elements=no_elements,
+        possible_elements=possible_elements,
+        connection=sqlite3.connect(DEFAULT_DATABASE),
+        space_group_model=joblib.load(DEFAULT_SG_MODEL),
+    )
+
+
+def evaluate_image(path: Path) -> dict:
+    """Run the pipeline on one exported image and score it against its answer file."""
+    answer = path.with_name(path.stem + "_answer.txt").read_text(encoding="utf-8")
+    pool = None if WORKER["no_elements"] else element_pool(answer)
+    started = time.perf_counter()
+    try:
+        result = reconstruct_image(
+            np.asarray(Image.open(path)),
+            pool,
+            require_all_pool_elements=not WORKER["possible_elements"],
+        )
+    except ValueError as error:
+        record = {"image": path.name, "status": "error", "error": str(error)}
+    else:
+        parsed = parse_structure_answer(answer)
+        truth = parsed_to_pymatgen(parsed)
+        true_space_group = determine_symmetry(parsed).space_group_number
+        features = combine_feature_groups(
+            image_feature_groups(np.asarray(Image.open(path))),
+            tuple(WORKER["space_group_model"]["feature_groups"]),
+        )
+        probabilities = WORKER["space_group_model"]["model"].predict_proba(features[None])[0]
+        order = list(WORKER["space_group_model"]["model"].classes_[np.argsort(probabilities)[::-1]])
+        ranked = result["ranked_candidates"]
+        correct = [
+            rank
+            for rank, item in enumerate(ranked, 1)
+            if MATCHER.fit(truth, Structure.from_dict(item["predicted_structure"]))
+        ]
+        decision = result["decision"]
+        record = {
+            "image": path.name,
+            "true_formula": truth.composition.reduced_formula,
+            "status": decision["status"],
+            "predicted_formula": decision["predicted_formula"],
+            "top_formula": ranked[0]["formula"] if ranked else None,
+            "top_correct": bool(correct and correct[0] == 1),
+            "correct_ranks_in_rendered": correct,
+            "reasons_for_unknown": decision["reasons_for_unknown"],
+            "top_guesses": [guess["formula"] for guess in decision["top_guesses"]],
+            "guesses_are_low_confidence": decision["guesses_are_low_confidence"],
+            "truth_in_top_guesses": any(
+                MATCHER.fit(truth, Structure.from_dict(guess["predicted_structure"]))
+                for guess in decision["top_guesses"]
+            ),
+            "margin_to_next_structure": decision["margin_to_next_structure"],
+            "retrieval_mode": result["candidate_counts"]["retrieval_mode"],
+            "image_lattice": result["substitution"].get("image_lattice"),
+            "true_space_group": true_space_group,
+            "true_space_group_rank": order.index(true_space_group) + 1
+            if true_space_group in order
+            else None,
+            **library_diagnostics(truth, true_space_group, WORKER["connection"]),
+            "ranked": [candidate_record(item, truth) for item in ranked],
+        }
+    record["seconds"] = round(time.perf_counter() - started, 1)
+    return record
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
@@ -119,79 +208,44 @@ def main() -> None:
         action="store_true",
         help="ablation: search frameworks from every classifier group, without the rank penalty",
     )
+    parser.add_argument(
+        "--log-probability-weight",
+        type=float,
+        default=None,
+        help="space-group prior from the classifier's probability instead of its rank",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=1, help="images processed in parallel, one process each"
+    )
     args = parser.parse_args()
     suffix = "_no_elements" if args.no_elements else ("_possible_elements" if args.possible_elements else "")
     if args.all_space_groups:
-        # Both constants are read at call time, so overriding them here is enough.
-        reconstruction_module.SUBSTITUTION_SPACE_GROUPS = sys.maxsize
-        substitution_module.SPACE_GROUP_RANK_WEIGHT = 0.0
         suffix += "_all_space_groups"
+    if args.log_probability_weight is not None:
+        suffix += f"_log_probability_{args.log_probability_weight:g}"
     output = Path("reports/substitution_evaluation") / (args.folder.name + suffix)
     output.mkdir(parents=True, exist_ok=True)
     images = sorted(args.folder.glob("*_row_*.png"))[: args.limit]
-    connection = sqlite3.connect(DEFAULT_DATABASE)
-    space_group_model = joblib.load(DEFAULT_SG_MODEL)
+    settings = (
+        args.no_elements, args.possible_elements, args.all_space_groups, args.log_probability_weight
+    )
     records = []
     with (output / "results.jsonl").open("w", encoding="utf-8") as handle:
-        for path in images:
-            answer = path.with_name(path.stem + "_answer.txt").read_text(encoding="utf-8")
-            pool = None if args.no_elements else element_pool(answer)
-            started = time.perf_counter()
-            try:
-                result = reconstruct_image(
-                    np.asarray(Image.open(path)),
-                    pool,
-                    require_all_pool_elements=not args.possible_elements,
-                )
-            except ValueError as error:
-                record = {"image": path.name, "status": "error", "error": str(error)}
-            else:
-                parsed = parse_structure_answer(answer)
-                truth = parsed_to_pymatgen(parsed)
-                true_space_group = determine_symmetry(parsed).space_group_number
-                features = combine_feature_groups(
-                    image_feature_groups(np.asarray(Image.open(path))),
-                    tuple(space_group_model["feature_groups"]),
-                )
-                probabilities = space_group_model["model"].predict_proba(features[None])[0]
-                order = list(space_group_model["model"].classes_[np.argsort(probabilities)[::-1]])
-                ranked = result["ranked_candidates"]
-                correct = [
-                    rank
-                    for rank, item in enumerate(ranked, 1)
-                    if MATCHER.fit(truth, Structure.from_dict(item["predicted_structure"]))
-                ]
-                decision = result["decision"]
-                record = {
-                    "image": path.name,
-                    "true_formula": truth.composition.reduced_formula,
-                    "status": decision["status"],
-                    "predicted_formula": decision["predicted_formula"],
-                    "top_formula": ranked[0]["formula"] if ranked else None,
-                    "top_correct": bool(correct and correct[0] == 1),
-                    "correct_ranks_in_rendered": correct,
-                    "reasons_for_unknown": decision["reasons_for_unknown"],
-                    "top_guesses": [guess["formula"] for guess in decision["top_guesses"]],
-                    "guesses_are_low_confidence": decision["guesses_are_low_confidence"],
-                    "truth_in_top_guesses": any(
-                        MATCHER.fit(truth, Structure.from_dict(guess["predicted_structure"]))
-                        for guess in decision["top_guesses"]
-                    ),
-                    "margin_to_next_structure": decision["margin_to_next_structure"],
-                    "retrieval_mode": result["candidate_counts"]["retrieval_mode"],
-                    "image_lattice": result["substitution"].get("image_lattice"),
-                    "true_space_group": true_space_group,
-                    "true_space_group_rank": order.index(true_space_group) + 1
-                    if true_space_group in order
-                    else None,
-                    **library_diagnostics(truth, true_space_group, connection),
-                    "ranked": [candidate_record(item, truth) for item in ranked],
-                }
-            record["seconds"] = round(time.perf_counter() - started, 1)
+        if args.workers == 1:
+            init_worker(*settings)
+            results = map(evaluate_image, images)
+        else:
+            # imap keeps input order, so results.jsonl matches a sequential run.
+            pool = multiprocessing.Pool(args.workers, initializer=init_worker, initargs=settings)
+            results = pool.imap(evaluate_image, images)
+        for record in results:
             handle.write(json.dumps(record) + "\n")
             handle.flush()
             records.append(record)
             print(json.dumps(record), flush=True)
+        if args.workers > 1:
+            pool.close()
+            pool.join()
 
     scored = [record for record in records if record["status"] != "error"]
     accepted = [record for record in scored if record["status"] == "accepted"]

@@ -683,6 +683,10 @@ def _mapped_formula(reduced_formula: str, mapping: dict[str, str]) -> str:
 CHARGE_BALANCE_PENALTY = 0.5
 SUBSTITUTION_COST_WEIGHT = 0.05
 SPACE_GROUP_RANK_WEIGHT = 0.05
+# Alternative space-group prior, off by default: weight x -ln(probability), with the
+# probability floored because random forests often give a class exactly 0.
+SPACE_GROUP_LOG_PROBABILITY_WEIGHT = 0.0
+SPACE_GROUP_PROBABILITY_FLOOR = 1e-3
 ELEMENT_COUNT_WEIGHT = 0.2
 
 
@@ -691,6 +695,7 @@ def prior_adjusted_score(
     *,
     space_group_rank: int,
     element_count_probability: float,
+    space_group_probability: float = 1.0,
 ) -> float:
     """Screen score plus chemistry and classifier priors; lower is better.
 
@@ -704,6 +709,9 @@ def prior_adjusted_score(
         score += CHARGE_BALANCE_PENALTY
     score += SUBSTITUTION_COST_WEIGHT * candidate["substitution_cost"]
     score += SPACE_GROUP_RANK_WEIGHT * (space_group_rank - 1)
+    score -= SPACE_GROUP_LOG_PROBABILITY_WEIGHT * np.log(
+        max(space_group_probability, SPACE_GROUP_PROBABILITY_FLOOR)
+    )
     score += ELEMENT_COUNT_WEIGHT * (1.0 - element_count_probability)
     return float(score)
 

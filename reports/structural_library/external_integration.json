@@ -37,19 +37,7 @@
     "external_library_included": true,
     "external_test_overlap_audited": false
   },
-  "import_runtime_seconds": 20.010551000013947,
-  "overlap_audit": {
-    "official_test_accessed": false,
-    "overlap_method": "exact rounded source-cell fingerprint and pymatgen StructureMatcher with same reduced composition; ltol=0.02, stol=0.10, angle_tol=1 degree, primitive cells, no scaling/supercells",
-    "internal_train_external_exact_pairs": 0,
-    "internal_train_external_matcher_external_ids": 0,
-    "validation_ids_audited": 631,
-    "validation_external_exact_ids": 0,
-    "validation_external_matcher_external_ids": 0,
-    "validation_ids_with_any_external_match": 0,
-    "overlap_csv": "reports/structural_library/external_structure_overlaps.csv",
-    "caveat": "This audits overlap with the official train split only. No access to official test structures was made; test-set overlap cannot be measured here."
-  },
+  "import_runtime_seconds": 177.0631710109992,
   "source_summaries": {
     "jarvis_dft_2d": {
       "count": 1103,
@@ -132,10 +120,10 @@
         ],
         "beta": [
           77.7909220160113,
-          124.53255076730899
+          124.53255076730902
         ],
         "gamma": [
-          57.80565548667208,
+          57.805655486672066,
           139.19013621353147
         ]
       }
@@ -242,11 +230,23 @@
       }
     }
   },
-  "visualization": "reports/structural_library/external_source_coverage.png",
-  "symmetry_label_policy": "Computed labels from the SymmetrySTEM symmetry procedure drive search. Database-reported space-group numbers are retained separately; disagreements are not overwritten.",
-  "symmetry_label_mismatch_csv": "reports/structural_library/external_symmetry_label_mismatches.csv",
   "exact_fingerprint_pairs_by_source": {
     "2dmatpedia::jarvis_dft_2d": 4,
     "jarvis_dft_2d::jarvis_dft_2d": 49
-  }
+  },
+  "symmetry_label_policy": "Computed labels from the SymmetrySTEM symmetry procedure drive search. Database-reported space-group numbers are retained separately; disagreements are not overwritten.",
+  "symmetry_label_mismatch_csv": "reports/structural_library/external_symmetry_label_mismatches.csv",
+  "overlap_audit": {
+    "official_test_accessed": false,
+    "overlap_method": "exact rounded source-cell fingerprint and pymatgen StructureMatcher with same reduced composition; ltol=0.02, stol=0.10, angle_tol=1 degree, primitive cells, no scaling/supercells",
+    "internal_train_external_exact_pairs": 0,
+    "internal_train_external_matcher_external_ids": 0,
+    "validation_ids_audited": 631,
+    "validation_external_exact_ids": 0,
+    "validation_external_matcher_external_ids": 0,
+    "validation_ids_with_any_external_match": 0,
+    "overlap_csv": "reports/structural_library/external_structure_overlaps.csv",
+    "caveat": "This audits overlap with the official train split only. No access to official test structures was made; test-set overlap cannot be measured here."
+  },
+  "visualization": "reports/structural_library/external_source_coverage.png"
 }
