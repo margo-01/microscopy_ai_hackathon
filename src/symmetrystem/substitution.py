@@ -222,16 +222,37 @@ def projected_cell_columns(
     return fractional[first], compositions, frame.basis
 
 
+# AtomVision's STEMConv (the challenge's image generator) adds each element's
+# atoms to the image with ``array[rows, cols] += weight``. NumPy fancy-index
+# addition does not accumulate repeated indices, so atoms of one element stacked
+# on the same pixel count once: an S2 column renders exactly like one S (MoS2
+# and MoS give S/Mo peak ratios 0.213 and 0.214; Z^1.7 sums predict 0.388 and
+# 0.194). Counting each element once per column matches the generator, but on
+# 40 validation images it did not lower the true structures' brightness error
+# (median 0.043 against 0.047 with sums, mean 0.216 against 0.207), so it is off
+# until validated on more images.
+STACKED_ATOMS_OF_ONE_ELEMENT_COUNT_ONCE = False
+
+
 def column_weights(compositions: list[dict[str, int]], mapping: dict[str, str] | None = None) -> NDArray[np.float64]:
-    """Sum of Z^1.7 per column after replacing elements according to ``mapping``."""
+    """Expected brightness per column after replacing elements according to ``mapping``.
+
+    Z^1.7 per distinct element in the column (see
+    ``STACKED_ATOMS_OF_ONE_ELEMENT_COUNT_ONCE``), or the plain Z^1.7 sum when
+    that flag is off.
+    """
     mapping = mapping or {}
-    return np.asarray(
-        [
-            sum(Element(mapping.get(symbol, symbol)).Z ** 1.7 * count for symbol, count in column.items())
-            for column in compositions
-        ],
-        dtype=np.float64,
-    )
+    weights = []
+    for column in compositions:
+        counts: dict[str, int] = {}
+        for symbol, count in column.items():
+            new = mapping.get(symbol, symbol)
+            counts[new] = counts.get(new, 0) + count
+        if STACKED_ATOMS_OF_ONE_ELEMENT_COUNT_ONCE:
+            weights.append(sum(Element(symbol).Z ** 1.7 for symbol in counts))
+        else:
+            weights.append(sum(Element(symbol).Z ** 1.7 * count for symbol, count in counts.items()))
+    return np.asarray(weights, dtype=np.float64)
 
 
 def tile_columns(

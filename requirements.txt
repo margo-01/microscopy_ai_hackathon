@@ -11,3 +11,4 @@ pillow==13.0.0
 PyYAML>=6,<7
 xmltodict
 requests
+matplotlib>=3.8,<4
