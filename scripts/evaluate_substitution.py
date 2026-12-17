@@ -77,6 +77,12 @@ def main() -> None:
                     "top_correct": bool(correct and correct[0] == 1),
                     "correct_ranks_in_rendered": correct,
                     "reasons_for_unknown": decision["reasons_for_unknown"],
+                    "top_guesses": [guess["formula"] for guess in decision["top_guesses"]],
+                    "truth_in_top_guesses": any(
+                        MATCHER.fit(truth, Structure.from_dict(guess["predicted_structure"]))
+                        for guess in decision["top_guesses"]
+                    ),
+                    "margin_to_next_structure": decision["margin_to_next_structure"],
                     "retrieval_mode": result["candidate_counts"]["retrieval_mode"],
                     "image_lattice": result["substitution"].get("image_lattice"),
                 }
@@ -95,6 +101,12 @@ def main() -> None:
         "status_counts": dict(Counter(record["status"] for record in scored)),
         "accepted_and_correct": sum(record["top_correct"] for record in accepted),
         "accepted_and_wrong": sum(not record["top_correct"] for record in accepted),
+        "ambiguous_with_truth_in_top_guesses": sum(
+            record["truth_in_top_guesses"] for record in scored if record["status"] == "ambiguous"
+        ),
+        "ambiguous_without_truth": sum(
+            not record["truth_in_top_guesses"] for record in scored if record["status"] == "ambiguous"
+        ),
         "unknown_but_top_was_correct": sum(
             record["top_correct"] for record in scored if record["status"] == "unknown"
         ),

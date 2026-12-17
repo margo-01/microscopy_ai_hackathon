@@ -27,6 +27,8 @@ from symmetrystem.structural_library import (
 )
 from symmetrystem.substitution import (
     ImageColumns,
+    fold_into_cell,
+    folded_pattern_correlation,
     lattice_parameters,
     measure_translation_lattice,
     prior_adjusted_score,
@@ -51,7 +53,16 @@ SUBSTITUTION_SPACE_GROUPS = 10
 ACCEPTANCE_RULES = {
     "minimum_geometry_f1": 0.7,
     "maximum_brightness_error": 0.10,
+    "maximum_pattern_error": 0.008,
 }
+# Weight of the cell-averaged pattern error (1 - correlation) in the final score,
+# the penalty used when no pattern correlation exists, and the final-score
+# margin below which a different passing structure makes the answer ambiguous.
+# Provisional: tuned on leave-one-out renders only.
+PATTERN_WEIGHT = 50.0
+MISSING_PATTERN_ERROR = 0.02
+AMBIGUITY_MARGIN = 0.10
+TOP_GUESSES = 3
 ATOMVISION_POWER_FACTOR = 1.7
 # The dataset-generation settings supplied by the user specify px_scale=0.05.
 # Keep the physical scale fixed; searching it was previously producing a larger,
@@ -223,6 +234,29 @@ def _detect_columns_with_threshold_fallback(image: NDArray[np.float64]):
     if last_error is not None:
         raise last_error
     raise ValueError("peak detection did not return at least two usable columns")
+
+
+def _lattice_basis_pixel(columns: Any, pixel_scale: float) -> NDArray[np.float64] | None:
+    """Measured column lattice in (x, y) pixels, or None."""
+    points = np.asarray(columns.detected_centers_pixel, dtype=np.float64)[:, ::-1] * pixel_scale
+    basis = measure_translation_lattice(points, pixel_scale * 255.0)
+    return None if basis is None else basis / pixel_scale
+
+
+def _pattern_correlation(
+    observed_folded: NDArray[np.float64] | None,
+    image_basis_pixel: NDArray[np.float64] | None,
+    render: NDArray[np.float64],
+    render_columns: Any,
+    pixel_scale: float,
+) -> float | None:
+    """Cell-averaged pattern correlation of a render with the input, or None."""
+    if observed_folded is None or image_basis_pixel is None:
+        return None
+    render_basis = _lattice_basis_pixel(render_columns, pixel_scale)
+    if render_basis is None:
+        return None
+    return folded_pattern_correlation(observed_folded, image_basis_pixel, render, render_basis)
 
 
 def _geometry_points(
@@ -465,7 +499,9 @@ def _acceptance_failures(item: dict[str, Any]) -> list[str]:
     ratio of relative column brightness must be at or below the maximum, taken
     from matched interior render/input columns when at least three exist, and
     otherwise from the substitution screen (measured integrals against Z^1.7
-    sums). With neither available the candidate fails.
+    sums). With neither available the candidate fails. Pattern: 1 - the
+    cell-averaged correlation of render and input must not exceed the maximum;
+    a render whose lattice cannot be matched to the input's fails.
     """
     fit = item.get("forward_fit")
     if fit is None:
@@ -483,18 +519,23 @@ def _acceptance_failures(item: dict[str, Any]) -> list[str]:
         reasons.append("no brightness comparison was possible")
     elif brightness > ACCEPTANCE_RULES["maximum_brightness_error"]:
         reasons.append(f"brightness error {brightness:.3f} is above the maximum")
+    correlation = fit.get("pattern_correlation")
+    if correlation is None:
+        reasons.append("no cell-averaged pattern comparison was possible")
+    elif 1.0 - correlation > ACCEPTANCE_RULES["maximum_pattern_error"]:
+        reasons.append(f"cell-averaged pattern error {1.0 - correlation:.4f} is above the maximum")
     return reasons
 
 
 def _final_score(item: dict[str, Any]) -> float:
     """Image agreement plus chemistry/classifier priors, for ordering accepted renders.
 
-    (1 - geometry F1) + brightness error + prior penalty; lower is better.
-    Geometry F1 comes from the substitution screen when available, because it
-    tiles the whole lattice and has no frame-edge losses; with only about ten
-    columns in the field, the render's F1 moves by 0.1 per lost edge column.
-    Brightness comes from matched render columns (more realistic than Z^1.7
-    sums), else from the screen.
+    (1 - geometry F1) + brightness error + PATTERN_WEIGHT x pattern error +
+    prior penalty; lower is better. Geometry F1 comes from the substitution
+    screen when available, because it tiles the whole lattice and has no
+    frame-edge losses. Brightness comes from matched render columns, else the
+    screen. The pattern error is 1 - the cell-averaged correlation of render and
+    input, which is the only term that sees light columns.
     """
     fit = item["forward_fit"]
     matched = fit["pics_comparison"]["matched_columns"]
@@ -505,21 +546,84 @@ def _final_score(item: dict[str, Any]) -> float:
         if matched is not None
         else substitution.get("screen_brightness_error") or 0.0
     )
-    return (1.0 - float(geometry_f1)) + float(brightness) + float(
-        substitution.get("prior_penalty", item["shortlist_score"])
+    correlation = fit.get("pattern_correlation")
+    pattern_error = MISSING_PATTERN_ERROR if correlation is None else max(0.0, 1.0 - correlation)
+    return (
+        (1.0 - float(geometry_f1))
+        + float(brightness)
+        + PATTERN_WEIGHT * pattern_error
+        + float(substitution.get("prior_penalty", item["shortlist_score"]))
     )
 
 
-def _decide(top: dict[str, Any] | None) -> dict[str, Any]:
-    """Apply the provisional acceptance rules to the top-ranked candidate."""
-    reasons = ["no candidate was ranked"] if top is None else _acceptance_failures(top)
-    accepted = not reasons
+def _distinct_passing(results: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Up to ``limit`` passing candidates, in order, skipping repeats of one structure."""
+    from pymatgen.analysis.structure_matcher import StructureMatcher
+    from pymatgen.core import Structure
+
+    matcher = StructureMatcher(ltol=0.2, stol=0.3, angle_tol=5)
+    kept: list[tuple[dict[str, Any], Any]] = []
+    for item in results:
+        if not item.get("passes_acceptance_rules"):
+            continue
+        structure = Structure.from_dict(item["predicted_structure"])
+        if any(matcher.fit(structure, other) for _, other in kept):
+            continue
+        kept.append((item, structure))
+        if len(kept) >= limit:
+            break
+    return [item for item, _ in kept]
+
+
+def _guess(item: dict[str, Any]) -> dict[str, Any]:
     return {
-        "status": "accepted" if accepted else "unknown",
-        "predicted_structure": top["predicted_structure"] if accepted else None,
-        "predicted_formula": top["formula"] if accepted else None,
-        "reasons_for_unknown": reasons,
-        "rules": ACCEPTANCE_RULES,
+        "formula": item["formula"],
+        "space_group": item["space_group"],
+        "final_score": item["final_score"],
+        "predicted_structure": item["predicted_structure"],
+        "framework_formula": (item.get("substitution") or {}).get("framework_formula"),
+    }
+
+
+def _decide(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Accepted, ambiguous (with the top guesses) or unknown, from the ranked renders.
+
+    Unknown: the top render fails ``ACCEPTANCE_RULES``. Ambiguous: a different
+    structure also passes with a final score within ``AMBIGUITY_MARGIN``; the
+    best ``TOP_GUESSES`` distinct passing structures are returned. Accepted:
+    the top render passes and no different structure comes that close.
+    """
+    top = results[0] if results else None
+    reasons = ["no candidate was ranked"] if top is None else _acceptance_failures(top)
+    rules = {
+        **ACCEPTANCE_RULES,
+        "ambiguity_margin": AMBIGUITY_MARGIN,
+        "pattern_weight": PATTERN_WEIGHT,
+    }
+    if reasons:
+        return {
+            "status": "unknown",
+            "predicted_structure": None,
+            "predicted_formula": None,
+            "top_guesses": [],
+            "margin_to_next_structure": None,
+            "reasons_for_unknown": reasons,
+            "rules": rules,
+            "rules_are_provisional": True,
+        }
+    distinct = _distinct_passing(results, TOP_GUESSES)
+    margin = (
+        float(distinct[1]["final_score"] - distinct[0]["final_score"]) if len(distinct) > 1 else None
+    )
+    ambiguous = margin is not None and margin < AMBIGUITY_MARGIN
+    return {
+        "status": "ambiguous" if ambiguous else "accepted",
+        "predicted_structure": top["predicted_structure"],
+        "predicted_formula": top["formula"],
+        "top_guesses": [_guess(item) for item in (distinct if ambiguous else distinct[:1])],
+        "margin_to_next_structure": margin,
+        "reasons_for_unknown": [],
+        "rules": rules,
         "rules_are_provisional": True,
     }
 
@@ -768,6 +872,12 @@ def reconstruct_image(
                 "no library prototype matched any ranked space group and allowed elements"
             )
 
+    # Cell-averaged input pattern, for comparing light columns that single
+    # peaks cannot show (see ``folded_pattern_correlation``).
+    image_basis_pixel = _lattice_basis_pixel(target_columns, pixel_scales_angstrom_per_pixel[0])
+    observed_folded = (
+        None if image_basis_pixel is None else fold_into_cell(values, image_basis_pixel)
+    )
     results = []
     for candidate in shortlist:
         best: dict[str, Any] | None = None
@@ -876,11 +986,14 @@ def reconstruct_image(
                 "pics_scoring_reliable": score_mode != "geometry_fallback",
                 "pics_score_mode": score_mode,
                 "matched_geometry_distances_pixel": geometry.match_distances_pixel.tolist(),
-                "rotation_degree": int(geometry.rotation_degree),
+                "rotation_degree": float(geometry.rotation_degree),
                 "reflected": bool(geometry.reflected),
                 "translation_pixel": list(geometry.translation_pixel),
                 "pixel_scale_angstrom_per_pixel": float(pixel_scale),
                 "field_of_view_angstrom": float(pixel_scale * (values.shape[1] - 1)),
+                "pattern_correlation": _pattern_correlation(
+                    observed_folded, image_basis_pixel, simulated, simulated_columns, pixel_scale
+                ),
             }
             if best is None or _forward_fit_key(fit) < _forward_fit_key(best):
                 best = fit
@@ -946,7 +1059,7 @@ def reconstruct_image(
         for item in results
     )
     return {
-        "decision": _decide(results[0] if results else None),
+        "decision": _decide(results),
         "substitution": {**substitution_summary, "require_all_pool_elements": require_all_pool_elements},
         "suggested_space_groups": sg_suggestions,
         "suggested_element_counts": count_suggestions,

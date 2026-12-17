@@ -263,13 +263,17 @@ def _fit(f1: float, matched_error: float | None) -> dict:
         if matched_error is None
         else {"mean_absolute_log_ratio_error": matched_error, "median_absolute_log_ratio_error": matched_error}
     )
-    return {"geometry_f1": f1, "pics_score_mode": "matched_pics", "pics_comparison": {"matched_columns": matched}}
+    return {
+        "geometry_f1": f1,
+        "pics_score_mode": "matched_pics",
+        "pics_comparison": {"matched_columns": matched},
+        "pattern_correlation": 0.999,
+    }
 
 
 def test_acceptance_needs_matching_positions_and_brightness() -> None:
     good = {"forward_fit": _fit(0.9, 0.03), "formula": "AuClO", "predicted_structure": {"x": 1}}
     assert reconstruction._acceptance_failures(good) == []
-    assert reconstruction._decide(good)["status"] == "accepted"
 
     poor_geometry = {"forward_fit": _fit(0.5, 0.03)}
     poor_brightness = {"forward_fit": _fit(0.9, 0.4)}
@@ -279,8 +283,38 @@ def test_acceptance_needs_matching_positions_and_brightness() -> None:
     assert reconstruction._acceptance_failures(poor_brightness)
     assert reconstruction._acceptance_failures(no_brightness)
     assert reconstruction._acceptance_failures(screen_brightness) == []
-    decision = reconstruction._decide({**poor_brightness, "formula": "X", "predicted_structure": {}})
+    blurred_pattern = {"forward_fit": {**_fit(0.9, 0.03), "pattern_correlation": 0.98}}
+    assert reconstruction._acceptance_failures(blurred_pattern)
+    decision = reconstruction._decide([{**poor_brightness, "formula": "X", "predicted_structure": {}}])
     assert decision["status"] == "unknown" and decision["predicted_structure"] is None
+    assert decision["top_guesses"] == []
+
+
+def _ranked(formula: str, final: float, lattice: float) -> dict:
+    from pymatgen.core import Lattice, Structure
+
+    structure = Structure(Lattice.from_parameters(lattice, lattice, 20, 90, 90, 120), ["Mo", "S"], [[0, 0, 0.5], [1 / 3, 2 / 3, 0.55]])
+    return {
+        "forward_fit": _fit(0.9, 0.03),
+        "formula": formula,
+        "space_group": 156,
+        "final_score": final,
+        "passes_acceptance_rules": True,
+        "predicted_structure": structure.as_dict(),
+    }
+
+
+def test_close_different_structures_give_top_three_guesses() -> None:
+    clear = reconstruction._decide([_ranked("MoS", 0.10, 3.2), _ranked("MoS", 0.11, 3.2), _ranked("WS", 0.40, 4.4)])
+    assert clear["status"] == "accepted" and len(clear["top_guesses"]) == 1
+    # The second entry repeats the first structure, so the margin is to WS.
+    assert abs(clear["margin_to_next_structure"] - 0.30) < 1e-9
+
+    close = reconstruction._decide(
+        [_ranked("MoS", 0.10, 3.2), _ranked("WS", 0.12, 4.4), _ranked("CrS", 0.13, 2.4), _ranked("VS", 0.24, 5.6)]
+    )
+    assert close["status"] == "ambiguous"
+    assert [guess["formula"] for guess in close["top_guesses"]] == ["MoS", "WS", "CrS"]
 
 
 def test_accepted_renders_are_ordered_by_agreement_plus_priors() -> None:

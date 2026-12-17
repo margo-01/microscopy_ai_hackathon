@@ -657,3 +657,88 @@ def prior_adjusted_score(
     score += SPACE_GROUP_RANK_WEIGHT * (space_group_rank - 1)
     score += ELEMENT_COUNT_WEIGHT * (1.0 - element_count_probability)
     return float(score)
+
+
+# ------------------------------------------------- cell-averaged patterns
+
+PATTERN_GRID = 32
+
+# Integer basis changes with determinant +-1 and entries in {-1, 0, 1}: enough to
+# relate two Gauss-reduced bases of the same 2D lattice.
+_BASIS_CHANGES = [
+    np.asarray([[a, b], [c, d]])
+    for a in (-1, 0, 1)
+    for b in (-1, 0, 1)
+    for c in (-1, 0, 1)
+    for d in (-1, 0, 1)
+    if abs(a * d - b * c) == 1
+]
+
+
+def fold_into_cell(
+    image: NDArray[np.floating],
+    basis_pixel: NDArray[np.floating],
+    *,
+    grid: int = PATTERN_GRID,
+    border: int = 3,
+) -> NDArray[np.float64]:
+    """Average an image over its lattice: mean pixel value per cell position.
+
+    ``basis_pixel`` rows are the two lattice vectors in (x, y) = (column, row)
+    pixels. Every pixel at least ``border`` from the frame is assigned to a
+    ``grid`` x ``grid`` bin of fractional cell coordinates. With 10-50 cells in
+    the field, the noise per bin drops by about the square root of the pixels
+    averaged (about 0.75 counts here against 8 per pixel).
+    """
+    values = np.asarray(image, dtype=np.float64)
+    rows, columns = np.indices(values.shape)
+    keep = (
+        (rows >= border)
+        & (rows < values.shape[0] - border)
+        & (columns >= border)
+        & (columns < values.shape[1] - border)
+    )
+    xy = np.column_stack((columns[keep], rows[keep])).astype(np.float64)
+    index = np.floor(np.mod(xy @ np.linalg.inv(basis_pixel), 1.0) * grid).astype(int) % grid
+    total = np.zeros((grid, grid))
+    count = np.zeros((grid, grid))
+    np.add.at(total, (index[:, 0], index[:, 1]), values[keep])
+    np.add.at(count, (index[:, 0], index[:, 1]), 1)
+    return total / np.maximum(count, 1)
+
+
+def folded_pattern_correlation(
+    observed_folded: NDArray[np.floating],
+    image_basis_pixel: NDArray[np.floating],
+    render: NDArray[np.floating],
+    render_basis_pixel: NDArray[np.floating],
+) -> float | None:
+    """Best correlation between the input's and a render's cell-averaged patterns.
+
+    The render is folded on every basis equivalent to its measured one whose
+    metric matches the input's within 6% (this covers swapped, flipped and
+    symmetry-related axis choices), and every cyclic shift is tried. Returns the
+    highest normalized correlation, or None if no basis matches: the render's
+    lattice is then not the input's. Light columns, invisible peak by peak,
+    contribute here because averaging lowers the noise.
+    """
+    image_basis = np.asarray(image_basis_pixel, dtype=np.float64)
+    gram_image = image_basis @ image_basis.T
+    observed = np.asarray(observed_folded, dtype=np.float64)
+    centred = observed - observed.mean()
+    observed_fft = np.fft.fft2(centred)
+    observed_norm = float(np.sum(centred * centred))
+    best: float | None = None
+    for change in _BASIS_CHANGES:
+        basis = change @ np.asarray(render_basis_pixel, dtype=np.float64)
+        if np.max(np.abs(basis @ basis.T - gram_image)) > 0.06 * np.max(np.abs(gram_image)):
+            continue
+        folded = fold_into_cell(render, basis, grid=observed.shape[0])
+        predicted = folded - folded.mean()
+        norm = np.sqrt(observed_norm * float(np.sum(predicted * predicted)))
+        if norm <= 0:
+            continue
+        correlation = np.real(np.fft.ifft2(observed_fft * np.conj(np.fft.fft2(predicted))))
+        value = float(correlation.max() / norm)
+        best = value if best is None else max(best, value)
+    return best

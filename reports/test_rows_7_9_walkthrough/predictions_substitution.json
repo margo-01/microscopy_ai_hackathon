@@ -162,10 +162,181 @@
     ]
    },
    "predicted_formula": "AuClO",
+   "top_guesses": [
+    {
+     "formula": "AuClO",
+     "space_group": 59,
+     "final_score": 0.1396795484099043,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         4.195284006239606,
+         -0.0013648660493163663,
+         2.56803482545843e-16
+        ],
+        [
+         -0.0012085090794665208,
+         3.640783076987737,
+         2.228596672423487e-16
+        ],
+        [
+         1.2222274883633333e-18,
+         -2.4804523112942424e-17,
+         21.34
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 4.195284228257863,
+       "b": 3.640783277561916,
+       "c": 21.34,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 90.0376587949822,
+       "volume": 325.949664539682
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Au",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.5,
+         -0.0,
+         0.453
+        ],
+        "properties": {},
+        "label": "Au",
+        "xyz": [
+         2.097642003119803,
+         -0.0006824330246581944,
+         9.66702
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Au",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.0,
+         0.5,
+         0.547
+        ],
+        "properties": {},
+        "label": "Au",
+        "xyz": [
+         -0.0006042545397332597,
+         1.8203915384938685,
+         11.67298
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.5,
+         0.5,
+         0.519
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         2.0970377485800697,
+         1.8197091054692103,
+         11.07546
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.481
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         5.878914219027633e-19,
+         -1.1930975617325305e-17,
+         10.26454
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Cl",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.5,
+         0.5,
+         0.366
+        ],
+        "properties": {},
+        "label": "Cl",
+        "xyz": [
+         2.0970377485800697,
+         1.8197091054692103,
+         7.81044
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Cl",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         -0.0,
+         0.634
+        ],
+        "properties": {},
+        "label": "Cl",
+        "xyz": [
+         7.748922276223533e-19,
+         -1.5726067653605496e-17,
+         13.52956
+        ]
+       }
+      ]
+     },
+     "framework_formula": "AuBrO"
+    }
+   ],
+   "margin_to_next_structure": 0.13064139065646083,
    "reasons_for_unknown": [],
    "rules": {
     "minimum_geometry_f1": 0.7,
-    "maximum_brightness_error": 0.1
+    "maximum_brightness_error": 0.1,
+    "maximum_pattern_error": 0.008,
+    "ambiguity_margin": 0.1,
+    "pattern_weight": 50.0
    },
    "rules_are_provisional": true
   },
@@ -180,7 +351,8 @@
    "assignments_scored": 2435,
    "mode": "substitution_top_ranked_sg",
    "distinct_formula_and_space_group_candidates": 286,
-   "status": "ok"
+   "status": "ok",
+   "require_all_pool_elements": false
   },
   "suggested_space_groups": [
    {
@@ -853,14 +1025,15 @@
       0.22082622980523633,
       0.2650310159376378
      ],
-     "rotation_degree": 90,
+     "rotation_degree": 90.0,
      "reflected": true,
      "translation_pixel": [
       0.0,
       0.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9985182366687577
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -875,7 +1048,7 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.06559138184779026
+    "final_score": 0.1396795484099043
    },
    {
     "prototype_id": "internal-b6bad83b7306dca8ddca|N>O",
@@ -1176,14 +1349,15 @@
       0.2215943744049783,
       0.2657406731869322
      ],
-     "rotation_degree": 90,
+     "rotation_degree": 90.0,
      "reflected": true,
      "translation_pixel": [
       0.0,
       0.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9985223747307488
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -1198,7 +1372,7 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.1455914857601988
+    "final_score": 0.21947274922275956
    },
    {
     "prototype_id": "2dmatpedia-b4868f1b1cdeaadc7d62|H>Cl+Tb>Au",
@@ -1539,14 +1713,15 @@
       0.2773141560817184,
       0.3198402005536159
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": true,
      "translation_pixel": [
       0.0,
       0.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9985049840693415
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -1561,827 +1736,7 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.19557014253344096
-   },
-   {
-    "prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db|F>Cl+Ga>Au",
-    "source_record_id": "2dm-843",
-    "source_name": "2dmatpedia",
-    "formula": "AuCl",
-    "element_symbols": [
-     "Au",
-     "Cl"
-    ],
-    "species_count": 2,
-    "space_group": 59,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.7701163971551283,
-    "element_count_rank": 2,
-    "element_count_score_uncalibrated": 0.017232573725975246,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.026448021525322035,
-    "shortlist_score": 0.3423487594710757,
-    "substitution": {
-     "framework_prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db",
-     "framework_formula": "GaF",
-     "element_mapping": {
-      "F": "Cl",
-      "Ga": "Au"
-     },
-     "substitution_cost": 2.275,
-     "charge_balanced": false,
-     "max_principal_strain": 0.19732497603404542,
-     "screen_geometry_f1": 0.9787234042553191,
-     "screen_brightness_error": 0.010768678471589795,
-     "screen_score": 0.03204527421627068,
-     "prior_penalty": 0.310303485254805,
-     "prior_adjusted_score": 0.3423487594710757
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        3.640783053496438,
-        -0.0012773204927202975,
-        0.0
-       ],
-       [
-        -0.0012855744746306651,
-        4.195284031286492,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        23.633843
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 3.640783277561916,
-      "b": 4.195284228257862,
-      "c": 23.633843,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 90.0376587949822,
-      "volume": 360.9860917354034
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "Au",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        -0.0,
-        0.0,
-        0.62584042
-       ],
-       "properties": {},
-       "label": "Au",
-       "xyz": [
-        0.0,
-        0.0,
-        14.791014229334058
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Au",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.5,
-        0.50460158
-       ],
-       "properties": {},
-       "label": "Au",
-       "xyz": [
-        1.8197487395109035,
-        2.0970033553968856,
-        11.92567451927194
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        -0.0,
-        0.0,
-        0.53711699
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        0.0,
-        0.0,
-        12.69413861429257
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.5,
-        0.59332501
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        1.8197487395109035,
-        2.0970033553968856,
-        14.02255013431343
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.01075269594361748,
-       "quantile_correlation": 0.9505488966646924,
-       "observed_column_count": 8,
-       "predicted_column_count": 8,
-       "target_relative_pics": [
-        0.9916316013427261,
-        1.0060646176196268,
-        0.9736225667387315,
-        1.013465944012963,
-        0.9940643253488982,
-        1.0020931741890562,
-        1.0216839092069578,
-        0.9979068258109438
-       ],
-       "simulation_relative_pics": [
-        0.9999947225528575,
-        0.9999947225528588,
-        1.000036191796708,
-        1.000036191796708,
-        0.9999828160718417,
-        0.9999828160718429,
-        1.0000052774471413,
-        1.0000052774471457
-       ]
-      },
-      "matched_columns": {
-       "matched_column_count": 8,
-       "median_absolute_log_ratio_error": 0.0072094992093272945,
-       "mean_absolute_log_ratio_error": 0.010771317195161313,
-       "rms_log_ratio_error": 0.013716613434049271,
-       "spearman_correlation": -0.17964393928698885,
-       "target_relative_pics": [
-        1.0020931741890562,
-        1.013465944012963,
-        1.0060646176196268,
-        0.9940643253488982,
-        1.0216839092069578,
-        0.9736225667387315,
-        0.9916316013427261,
-        0.9979068258109438
-       ],
-       "simulation_relative_pics": [
-        0.9999947225528575,
-        0.9999947225528588,
-        1.000036191796708,
-        1.000036191796708,
-        0.9999828160718417,
-        0.9999828160718429,
-        1.0000052774471413,
-        1.0000052774471457
-       ]
-      },
-      "by_projected_species": [
-       {
-        "projected_species_signature": "Cl+Au",
-        "matched_columns": 8,
-        "target_median_relative_pics": 1.0,
-        "simulation_median_relative_pics": 1.0,
-        "absolute_log_ratio_error": 0.0
-       }
-      ],
-      "matched_projected_species_signatures": [
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au"
-      ]
-     },
-     "geometry_f1": 1.0,
-     "geometry_peak_recall": 1.0,
-     "target_interior_column_count": 8,
-     "simulation_interior_column_count": 8,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": true,
-     "pics_score_mode": "matched_pics",
-     "matched_geometry_distances_pixel": [
-      0.13701611741880454,
-      0.9859200700250047,
-      0.9854812065131532,
-      0.3078918966665381,
-      0.09759294456968597,
-      0.6125446331463685,
-      0.38781823643835067,
-      0.521914335800272,
-      0.32409633645968816,
-      0.674496415131972,
-      0.12349125713436018,
-      0.2957111154004949,
-      0.12696919652365768,
-      0.1807198711725846,
-      0.30576073058785963,
-      0.34042429264569296,
-      0.2793534491340269,
-      0.3217973539122546
-     ],
-     "rotation_degree": 0,
-     "reflected": true,
-     "translation_pixel": [
-      0.0,
-      0.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     3.640783277561916,
-     4.195284228257862,
-     23.633843
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     90.0376587949822
-    ],
-    "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.3423513981946472
-   },
-   {
-    "prototype_id": "2dmatpedia-6ef2f93bc7ff6d3eac7e|Al>Au",
-    "source_record_id": "2dm-3774",
-    "source_name": "2dmatpedia",
-    "formula": "AuO2",
-    "element_symbols": [
-     "Au",
-     "O"
-    ],
-    "species_count": 2,
-    "space_group": 25,
-    "space_group_rank": 2,
-    "space_group_score_uncalibrated": 0.026169156421853003,
-    "element_count_rank": 2,
-    "element_count_score_uncalibrated": 0.017232573725975246,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.04616010951079586,
-    "shortlist_score": 0.35184875947107563,
-    "substitution": {
-     "framework_prototype_id": "2dmatpedia-6ef2f93bc7ff6d3eac7e",
-     "framework_formula": "AlO2",
-     "element_mapping": {
-      "Al": "Au",
-      "O": "O"
-     },
-     "substitution_cost": 1.4649999999999999,
-     "charge_balanced": false,
-     "max_principal_strain": 0.18474040376674983,
-     "screen_geometry_f1": 0.9787234042553191,
-     "screen_brightness_error": 0.010768678471589795,
-     "screen_score": 0.03204527421627068,
-     "prior_penalty": 0.31980348525480495,
-     "prior_adjusted_score": 0.35184875947107563
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        2.7696006885391657,
-        0.19550082746807632,
-        0.0
-       ],
-       [
-        0.1965909248729135,
-        2.7713353777163316,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        21.564055
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 2.776492129918132,
-      "b": 2.77829943806,
-      "c": 21.564055,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 81.90468921178352,
-      "volume": 164.68595345279414
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "Au",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        -0.0,
-        0.5,
-        0.50000786
-       ],
-       "properties": {},
-       "label": "Au",
-       "xyz": [
-        0.09829546243645675,
-        1.3856676888581658,
-        10.782196993472299
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "O",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.0,
-        0.0,
-        0.46273574
-       ],
-       "properties": {},
-       "label": "O",
-       "xyz": [
-        0.0,
-        0.0,
-        9.9784589478257
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "O",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.5,
-        0.5,
-        0.5372564
-       ],
-       "properties": {},
-       "label": "O",
-       "xyz": [
-        1.4830958067060396,
-        1.483418102592204,
-        11.585426558701998
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.010681965194852757,
-       "quantile_correlation": 0.9578071400261085,
-       "observed_column_count": 8,
-       "predicted_column_count": 9,
-       "target_relative_pics": [
-        0.9916316013427261,
-        1.0060646176196268,
-        0.9736225667387315,
-        1.013465944012963,
-        0.9940643253488982,
-        1.0020931741890562,
-        1.0216839092069578,
-        0.9979068258109438
-       ],
-       "simulation_relative_pics": [
-        1.0000226262382939,
-        1.0001105057123436,
-        1.0001201711008258,
-        1.0000290621359909,
-        1.0,
-        0.999847150404861,
-        0.9999091222683639,
-        0.9998796851805535,
-        0.9998660058682477
-       ]
-      },
-      "matched_columns": {
-       "matched_column_count": 7,
-       "median_absolute_log_ratio_error": 0.008426236268548501,
-       "mean_absolute_log_ratio_error": 0.012079407473251133,
-       "rms_log_ratio_error": 0.014710519743940529,
-       "spearman_correlation": -0.5,
-       "target_relative_pics": [
-        0.9916316013427261,
-        0.9736225667387315,
-        0.9979068258109438,
-        1.013465944012963,
-        0.9940643253488982,
-        1.0216839092069578,
-        1.0060646176196268
-       ],
-       "simulation_relative_pics": [
-        1.0000226262382939,
-        1.0001105057123436,
-        1.0001201711008258,
-        1.0000290621359909,
-        1.0,
-        0.999847150404861,
-        0.9998796851805535
-       ]
-      },
-      "by_projected_species": [
-       {
-        "projected_species_signature": "Au",
-        "matched_columns": 7,
-        "target_median_relative_pics": 0.9979068258109438,
-        "simulation_median_relative_pics": 1.0000226262382939,
-        "absolute_log_ratio_error": 0.002117993922276496
-       }
-      ],
-      "matched_projected_species_signatures": [
-       "Au",
-       "Au",
-       "Au",
-       "Au",
-       "Au",
-       "Au",
-       "Au"
-      ]
-     },
-     "geometry_f1": 0.8292682926829269,
-     "geometry_peak_recall": 0.9444444444444444,
-     "target_interior_column_count": 8,
-     "simulation_interior_column_count": 9,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": true,
-     "pics_score_mode": "matched_pics",
-     "matched_geometry_distances_pixel": [
-      0.1896455619989616,
-      0.2348368994139234,
-      0.7052918791809922,
-      0.11374014245630215,
-      0.3492406153160182,
-      1.0116454870813147,
-      0.2788876354871468,
-      0.43381121835027947,
-      0.21805748195652727,
-      1.073903855732364,
-      0.5286876872200766,
-      0.4305719340780454,
-      0.556961700313847,
-      0.40151346254999515,
-      0.34905703167757807,
-      0.042786401573646854,
-      0.2542804347736778
-     ],
-     "rotation_degree": 225,
-     "reflected": false,
-     "translation_pixel": [
-      6.0,
-      -21.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     2.776492129918132,
-     2.77829943806,
-     21.564055
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     81.90468921178352
-    ],
-    "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.353159488472737
-   },
-   {
-    "prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db|F>O+Ga>Au",
-    "source_record_id": "2dm-843",
-    "source_name": "2dmatpedia",
-    "formula": "AuO",
-    "element_symbols": [
-     "Au",
-     "O"
-    ],
-    "species_count": 2,
-    "space_group": 59,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.7701163971551283,
-    "element_count_rank": 2,
-    "element_count_score_uncalibrated": 0.017232573725975246,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.026448021525322035,
-    "shortlist_score": 0.3603487594710757,
-    "substitution": {
-     "framework_prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db",
-     "framework_formula": "GaF",
-     "element_mapping": {
-      "F": "O",
-      "Ga": "Au"
-     },
-     "substitution_cost": 2.635,
-     "charge_balanced": false,
-     "max_principal_strain": 0.19732497603404542,
-     "screen_geometry_f1": 0.9787234042553191,
-     "screen_brightness_error": 0.010768678471589795,
-     "screen_score": 0.03204527421627068,
-     "prior_penalty": 0.328303485254805,
-     "prior_adjusted_score": 0.3603487594710757
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        3.640783053496438,
-        -0.0012773204927202975,
-        0.0
-       ],
-       [
-        -0.0012855744746306651,
-        4.195284031286492,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        23.633843
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 3.640783277561916,
-      "b": 4.195284228257862,
-      "c": 23.633843,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 90.0376587949822,
-      "volume": 360.9860917354034
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "Au",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        -0.0,
-        0.0,
-        0.62584042
-       ],
-       "properties": {},
-       "label": "Au",
-       "xyz": [
-        0.0,
-        0.0,
-        14.791014229334058
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Au",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.5,
-        0.50460158
-       ],
-       "properties": {},
-       "label": "Au",
-       "xyz": [
-        1.8197487395109035,
-        2.0970033553968856,
-        11.92567451927194
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "O",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        -0.0,
-        0.0,
-        0.53711699
-       ],
-       "properties": {},
-       "label": "O",
-       "xyz": [
-        0.0,
-        0.0,
-        12.69413861429257
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "O",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.5,
-        0.59332501
-       ],
-       "properties": {},
-       "label": "O",
-       "xyz": [
-        1.8197487395109035,
-        2.0970033553968856,
-        14.02255013431343
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.010752695943616759,
-       "quantile_correlation": 0.9505488966777298,
-       "observed_column_count": 8,
-       "predicted_column_count": 8,
-       "target_relative_pics": [
-        0.9916316013427261,
-        1.0060646176196268,
-        0.9736225667387315,
-        1.013465944012963,
-        0.9940643253488982,
-        1.0020931741890562,
-        1.0216839092069578,
-        0.9979068258109438
-       ],
-       "simulation_relative_pics": [
-        0.9999947225528576,
-        0.9999947225528572,
-        1.000036191796706,
-        1.0000361917967069,
-        0.9999828160718388,
-        0.9999828160718396,
-        1.0000052774471457,
-        1.0000052774471424
-       ]
-      },
-      "matched_columns": {
-       "matched_column_count": 8,
-       "median_absolute_log_ratio_error": 0.007209499209330514,
-       "mean_absolute_log_ratio_error": 0.010771317195161702,
-       "rms_log_ratio_error": 0.013716613434049552,
-       "spearman_correlation": -0.30952380952380953,
-       "target_relative_pics": [
-        1.0020931741890562,
-        1.013465944012963,
-        1.0060646176196268,
-        0.9940643253488982,
-        1.0216839092069578,
-        0.9736225667387315,
-        0.9916316013427261,
-        0.9979068258109438
-       ],
-       "simulation_relative_pics": [
-        0.9999947225528576,
-        0.9999947225528572,
-        1.000036191796706,
-        1.0000361917967069,
-        0.9999828160718388,
-        0.9999828160718396,
-        1.0000052774471457,
-        1.0000052774471424
-       ]
-      },
-      "by_projected_species": [
-       {
-        "projected_species_signature": "O+Au",
-        "matched_columns": 8,
-        "target_median_relative_pics": 1.0,
-        "simulation_median_relative_pics": 1.0,
-        "absolute_log_ratio_error": 0.0
-       }
-      ],
-      "matched_projected_species_signatures": [
-       "O+Au",
-       "O+Au",
-       "O+Au",
-       "O+Au",
-       "O+Au",
-       "O+Au",
-       "O+Au",
-       "O+Au"
-      ]
-     },
-     "geometry_f1": 1.0,
-     "geometry_peak_recall": 1.0,
-     "target_interior_column_count": 8,
-     "simulation_interior_column_count": 8,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": true,
-     "pics_score_mode": "matched_pics",
-     "matched_geometry_distances_pixel": [
-      0.13701611741880454,
-      0.9859200700250047,
-      0.9854812065131667,
-      0.3078918966665381,
-      0.09759294456968809,
-      0.6125446331463602,
-      0.3878182364383668,
-      0.521914335800272,
-      0.32409633645968816,
-      0.6744964151319588,
-      0.12349125713436018,
-      0.29571111540050593,
-      0.12696919652365768,
-      0.1807198711725846,
-      0.30576073058785963,
-      0.34042429264569296,
-      0.27935344913404386,
-      0.3217973539122546
-     ],
-     "rotation_degree": 0,
-     "reflected": true,
-     "translation_pixel": [
-      0.0,
-      0.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     3.640783277561916,
-     4.195284228257862,
-     23.633843
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     90.0376587949822
-    ],
-    "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.3603513981946476
+    "final_score": 0.2703209390663651
    },
    {
     "prototype_id": "2dmatpedia-779b2e087c33bef95ce3|Mg>Au+N>Cl",
@@ -2680,14 +2035,15 @@
       0.2769791836732377,
       0.319587669069775
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": true,
      "translation_pixel": [
       0.0,
       0.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.998262006428421
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -2702,7 +2058,369 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.3623477176752794
+    "final_score": 0.4492473962542294
+   },
+   {
+    "prototype_id": "2dmatpedia-a88859895fc2b0be7aca|Te>Cl+U>Au",
+    "source_record_id": "2dm-5579",
+    "source_name": "2dmatpedia",
+    "formula": "AuCl3",
+    "element_symbols": [
+     "Au",
+     "Cl"
+    ],
+    "species_count": 2,
+    "space_group": 59,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.7701163971551283,
+    "element_count_rank": 2,
+    "element_count_score_uncalibrated": 0.017232573725975246,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.026448021525322035,
+    "shortlist_score": 0.3840987594710757,
+    "substitution": {
+     "framework_prototype_id": "2dmatpedia-a88859895fc2b0be7aca",
+     "framework_formula": "UTe3",
+     "element_mapping": {
+      "Te": "Cl",
+      "U": "Au"
+     },
+     "substitution_cost": 3.1100000000000003,
+     "charge_balanced": true,
+     "max_principal_strain": 0.17284313201262858,
+     "screen_geometry_f1": 0.9787234042553191,
+     "screen_brightness_error": 0.010768678471589795,
+     "screen_score": 0.03204527421627068,
+     "prior_penalty": 0.352053485254805,
+     "prior_adjusted_score": 0.3840987594710757
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        3.6407830546363247,
+        -0.0012740672980807355,
+        0.0
+       ],
+       [
+        -0.0012893231394968448,
+        4.195284030136101,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        28.82106
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.640783277561916,
+      "b": 4.1952842282578615,
+      "c": 28.82106,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 90.0376587949822,
+      "volume": 440.2162529839758
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "Au",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        -0.0,
+        0.0,
+        0.42758829
+       ],
+       "properties": {},
+       "label": "Au",
+       "xyz": [
+        0.0,
+        0.0,
+        12.323547761387399
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Au",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.57241171
+       ],
+       "properties": {},
+       "label": "Au",
+       "xyz": [
+        1.819746865748414,
+        2.09700498141901,
+        16.4975122386126
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        -0.0,
+        0.0,
+        0.54003083
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        0.0,
+        0.0,
+        15.564260953279799
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.45996917
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        1.819746865748414,
+        2.09700498141901,
+        13.256799046720198
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.0,
+        0.5,
+        0.34712457
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        -0.0006446615697484224,
+        2.0976420150680504,
+        10.0044980594442
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.0,
+        0.65287543
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        1.8203915273181623,
+        -0.0006370336490403677,
+        18.8165619405558
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.0,
+        0.5,
+        0.6533941
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        -0.0006446615697484224,
+        2.0976420150680504,
+        18.831510559746
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.0,
+        0.3466059
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        1.8203915273181623,
+        -0.0006370336490403677,
+        9.989549440254
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.010737982125360325,
+       "quantile_correlation": 0.9231228189920632,
+       "observed_column_count": 8,
+       "predicted_column_count": 8,
+       "target_relative_pics": [
+        0.9916316013427261,
+        1.0060646176196268,
+        0.9736225667387315,
+        1.013465944012963,
+        0.9940643253488982,
+        1.0020931741890562,
+        1.0216839092069578,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        1.000026521314064,
+        1.0000265213140618,
+        0.9999805171078843,
+        0.9999805171078846,
+        0.9999427030032348,
+        0.9999427030032334,
+        1.0000194828921183,
+        1.0000194828921154
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 8,
+       "median_absolute_log_ratio_error": 0.007244438955739318,
+       "mean_absolute_log_ratio_error": 0.010766918906576833,
+       "rms_log_ratio_error": 0.013711634905776447,
+       "spearman_correlation": 0.14285714285714288,
+       "target_relative_pics": [
+        1.0020931741890562,
+        1.013465944012963,
+        1.0060646176196268,
+        0.9940643253488982,
+        1.0216839092069578,
+        0.9736225667387315,
+        0.9916316013427261,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        1.000026521314064,
+        1.0000265213140618,
+        0.9999805171078843,
+        0.9999805171078846,
+        0.9999427030032348,
+        0.9999427030032334,
+        1.0000194828921183,
+        1.0000194828921154
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "Cl+Au",
+        "matched_columns": 8,
+        "target_median_relative_pics": 1.0,
+        "simulation_median_relative_pics": 1.0,
+        "absolute_log_ratio_error": 0.0
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au"
+      ]
+     },
+     "geometry_f1": 1.0,
+     "geometry_peak_recall": 1.0,
+     "target_interior_column_count": 8,
+     "simulation_interior_column_count": 8,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.1369696625532195,
+      0.9860072431850315,
+      0.9849684419545331,
+      0.3090605756290467,
+      0.09754543008175892,
+      0.6124715185895802,
+      0.38615753504129635,
+      0.5237664540518518,
+      0.3240909997003048,
+      0.6744907316859654,
+      0.12356005660992658,
+      0.2956480951755731,
+      0.12786118554108478,
+      0.1817513107292365,
+      0.305763145109818,
+      0.34044861520932623,
+      0.2793367628617541,
+      0.32178433196479395
+     ],
+     "rotation_degree": 180.0,
+     "reflected": true,
+     "translation_pixel": [
+      0.0,
+      0.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9981388636195625
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.640783277561916,
+     4.1952842282578615,
+     28.82106
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     90.0376587949822
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities",
+    "passes_acceptance_rules": true,
+    "final_score": 0.47715381892793773
    },
    {
     "prototype_id": "2dmatpedia-779b2e087c33bef95ce3|Mg>Au+N>O",
@@ -3001,14 +2719,15 @@
       0.27697609088257297,
       0.3195844092264449
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": true,
      "translation_pixel": [
       0.0,
       0.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9960182237475734
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -3023,7 +2742,571 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.3693453429063738
+    "final_score": 0.5684341555277024
+   },
+   {
+    "prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db|F>Cl+Ga>Au",
+    "source_record_id": "2dm-843",
+    "source_name": "2dmatpedia",
+    "formula": "AuCl",
+    "element_symbols": [
+     "Au",
+     "Cl"
+    ],
+    "species_count": 2,
+    "space_group": 59,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.7701163971551283,
+    "element_count_rank": 2,
+    "element_count_score_uncalibrated": 0.017232573725975246,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.026448021525322035,
+    "shortlist_score": 0.3423487594710757,
+    "substitution": {
+     "framework_prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db",
+     "framework_formula": "GaF",
+     "element_mapping": {
+      "F": "Cl",
+      "Ga": "Au"
+     },
+     "substitution_cost": 2.275,
+     "charge_balanced": false,
+     "max_principal_strain": 0.19732497603404542,
+     "screen_geometry_f1": 0.9787234042553191,
+     "screen_brightness_error": 0.010768678471589795,
+     "screen_score": 0.03204527421627068,
+     "prior_penalty": 0.310303485254805,
+     "prior_adjusted_score": 0.3423487594710757
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        3.640783053496438,
+        -0.0012773204927202975,
+        0.0
+       ],
+       [
+        -0.0012855744746306651,
+        4.195284031286492,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        23.633843
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.640783277561916,
+      "b": 4.195284228257862,
+      "c": 23.633843,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 90.0376587949822,
+      "volume": 360.9860917354034
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "Au",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        -0.0,
+        0.0,
+        0.62584042
+       ],
+       "properties": {},
+       "label": "Au",
+       "xyz": [
+        0.0,
+        0.0,
+        14.791014229334058
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Au",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.50460158
+       ],
+       "properties": {},
+       "label": "Au",
+       "xyz": [
+        1.8197487395109035,
+        2.0970033553968856,
+        11.92567451927194
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        -0.0,
+        0.0,
+        0.53711699
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        0.0,
+        0.0,
+        12.69413861429257
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Cl",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.59332501
+       ],
+       "properties": {},
+       "label": "Cl",
+       "xyz": [
+        1.8197487395109035,
+        2.0970033553968856,
+        14.02255013431343
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.01075269594361748,
+       "quantile_correlation": 0.9505488966646924,
+       "observed_column_count": 8,
+       "predicted_column_count": 8,
+       "target_relative_pics": [
+        0.9916316013427261,
+        1.0060646176196268,
+        0.9736225667387315,
+        1.013465944012963,
+        0.9940643253488982,
+        1.0020931741890562,
+        1.0216839092069578,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        0.9999947225528575,
+        0.9999947225528588,
+        1.000036191796708,
+        1.000036191796708,
+        0.9999828160718417,
+        0.9999828160718429,
+        1.0000052774471413,
+        1.0000052774471457
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 8,
+       "median_absolute_log_ratio_error": 0.0072094992093272945,
+       "mean_absolute_log_ratio_error": 0.010771317195161313,
+       "rms_log_ratio_error": 0.013716613434049271,
+       "spearman_correlation": -0.17964393928698885,
+       "target_relative_pics": [
+        1.0020931741890562,
+        1.013465944012963,
+        1.0060646176196268,
+        0.9940643253488982,
+        1.0216839092069578,
+        0.9736225667387315,
+        0.9916316013427261,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        0.9999947225528575,
+        0.9999947225528588,
+        1.000036191796708,
+        1.000036191796708,
+        0.9999828160718417,
+        0.9999828160718429,
+        1.0000052774471413,
+        1.0000052774471457
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "Cl+Au",
+        "matched_columns": 8,
+        "target_median_relative_pics": 1.0,
+        "simulation_median_relative_pics": 1.0,
+        "absolute_log_ratio_error": 0.0
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au",
+       "Cl+Au"
+      ]
+     },
+     "geometry_f1": 1.0,
+     "geometry_peak_recall": 1.0,
+     "target_interior_column_count": 8,
+     "simulation_interior_column_count": 8,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.13701611741880454,
+      0.9859200700250047,
+      0.9854812065131532,
+      0.3078918966665381,
+      0.09759294456968597,
+      0.6125446331463685,
+      0.38781823643835067,
+      0.521914335800272,
+      0.32409633645968816,
+      0.674496415131972,
+      0.12349125713436018,
+      0.2957111154004949,
+      0.12696919652365768,
+      0.1807198711725846,
+      0.30576073058785963,
+      0.34042429264569296,
+      0.2793534491340269,
+      0.3217973539122546
+     ],
+     "rotation_degree": 0.0,
+     "reflected": true,
+     "translation_pixel": [
+      0.0,
+      0.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9945931492325774
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.640783277561916,
+     4.195284228257862,
+     23.633843
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     90.0376587949822
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities",
+    "passes_acceptance_rules": true,
+    "final_score": 0.6126939365657794
+   },
+   {
+    "prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db|F>O+Ga>Au",
+    "source_record_id": "2dm-843",
+    "source_name": "2dmatpedia",
+    "formula": "AuO",
+    "element_symbols": [
+     "Au",
+     "O"
+    ],
+    "species_count": 2,
+    "space_group": 59,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.7701163971551283,
+    "element_count_rank": 2,
+    "element_count_score_uncalibrated": 0.017232573725975246,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.026448021525322035,
+    "shortlist_score": 0.3603487594710757,
+    "substitution": {
+     "framework_prototype_id": "2dmatpedia-b1f3234cbcb5f32b41db",
+     "framework_formula": "GaF",
+     "element_mapping": {
+      "F": "O",
+      "Ga": "Au"
+     },
+     "substitution_cost": 2.635,
+     "charge_balanced": false,
+     "max_principal_strain": 0.19732497603404542,
+     "screen_geometry_f1": 0.9787234042553191,
+     "screen_brightness_error": 0.010768678471589795,
+     "screen_score": 0.03204527421627068,
+     "prior_penalty": 0.328303485254805,
+     "prior_adjusted_score": 0.3603487594710757
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        3.640783053496438,
+        -0.0012773204927202975,
+        0.0
+       ],
+       [
+        -0.0012855744746306651,
+        4.195284031286492,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        23.633843
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.640783277561916,
+      "b": 4.195284228257862,
+      "c": 23.633843,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 90.0376587949822,
+      "volume": 360.9860917354034
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "Au",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        -0.0,
+        0.0,
+        0.62584042
+       ],
+       "properties": {},
+       "label": "Au",
+       "xyz": [
+        0.0,
+        0.0,
+        14.791014229334058
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Au",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.50460158
+       ],
+       "properties": {},
+       "label": "Au",
+       "xyz": [
+        1.8197487395109035,
+        2.0970033553968856,
+        11.92567451927194
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "O",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        -0.0,
+        0.0,
+        0.53711699
+       ],
+       "properties": {},
+       "label": "O",
+       "xyz": [
+        0.0,
+        0.0,
+        12.69413861429257
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "O",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.59332501
+       ],
+       "properties": {},
+       "label": "O",
+       "xyz": [
+        1.8197487395109035,
+        2.0970033553968856,
+        14.02255013431343
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.010752695943616759,
+       "quantile_correlation": 0.9505488966777298,
+       "observed_column_count": 8,
+       "predicted_column_count": 8,
+       "target_relative_pics": [
+        0.9916316013427261,
+        1.0060646176196268,
+        0.9736225667387315,
+        1.013465944012963,
+        0.9940643253488982,
+        1.0020931741890562,
+        1.0216839092069578,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        0.9999947225528576,
+        0.9999947225528572,
+        1.000036191796706,
+        1.0000361917967069,
+        0.9999828160718388,
+        0.9999828160718396,
+        1.0000052774471457,
+        1.0000052774471424
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 8,
+       "median_absolute_log_ratio_error": 0.007209499209330514,
+       "mean_absolute_log_ratio_error": 0.010771317195161702,
+       "rms_log_ratio_error": 0.013716613434049552,
+       "spearman_correlation": -0.30952380952380953,
+       "target_relative_pics": [
+        1.0020931741890562,
+        1.013465944012963,
+        1.0060646176196268,
+        0.9940643253488982,
+        1.0216839092069578,
+        0.9736225667387315,
+        0.9916316013427261,
+        0.9979068258109438
+       ],
+       "simulation_relative_pics": [
+        0.9999947225528576,
+        0.9999947225528572,
+        1.000036191796706,
+        1.0000361917967069,
+        0.9999828160718388,
+        0.9999828160718396,
+        1.0000052774471457,
+        1.0000052774471424
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "O+Au",
+        "matched_columns": 8,
+        "target_median_relative_pics": 1.0,
+        "simulation_median_relative_pics": 1.0,
+        "absolute_log_ratio_error": 0.0
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "O+Au",
+       "O+Au",
+       "O+Au",
+       "O+Au",
+       "O+Au",
+       "O+Au",
+       "O+Au",
+       "O+Au"
+      ]
+     },
+     "geometry_f1": 1.0,
+     "geometry_peak_recall": 1.0,
+     "target_interior_column_count": 8,
+     "simulation_interior_column_count": 8,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.13701611741880454,
+      0.9859200700250047,
+      0.9854812065131667,
+      0.3078918966665381,
+      0.09759294456968809,
+      0.6125446331463602,
+      0.3878182364383668,
+      0.521914335800272,
+      0.32409633645968816,
+      0.6744964151319588,
+      0.12349125713436018,
+      0.29571111540050593,
+      0.12696919652365768,
+      0.1807198711725846,
+      0.30576073058785963,
+      0.34042429264569296,
+      0.27935344913404386,
+      0.3217973539122546
+     ],
+     "rotation_degree": 0.0,
+     "reflected": true,
+     "translation_pixel": [
+      0.0,
+      0.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9945931492325771
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.640783277561916,
+     4.195284228257862,
+     23.633843
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     90.0376587949822
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities",
+    "passes_acceptance_rules": true,
+    "final_score": 0.6306939365657909
    },
    {
     "prototype_id": "2dmatpedia-8a3568e6c7deb6508953|Ag>Au",
@@ -3364,14 +3647,15 @@
       0.7228356476369305,
       0.3183350217605784
      ],
-     "rotation_degree": 360,
+     "rotation_degree": 360.0,
      "reflected": false,
      "translation_pixel": [
       0.0,
       10.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9942424796056905
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -3386,42 +3670,42 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.37583383916026425
+    "final_score": 0.6637098588757415
    },
    {
-    "prototype_id": "2dmatpedia-a88859895fc2b0be7aca|Te>Cl+U>Au",
-    "source_record_id": "2dm-5579",
+    "prototype_id": "2dmatpedia-6ef2f93bc7ff6d3eac7e|Al>Au",
+    "source_record_id": "2dm-3774",
     "source_name": "2dmatpedia",
-    "formula": "AuCl3",
+    "formula": "AuO2",
     "element_symbols": [
      "Au",
-     "Cl"
+     "O"
     ],
     "species_count": 2,
-    "space_group": 59,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.7701163971551283,
+    "space_group": 25,
+    "space_group_rank": 2,
+    "space_group_score_uncalibrated": 0.026169156421853003,
     "element_count_rank": 2,
     "element_count_score_uncalibrated": 0.017232573725975246,
     "element_count_tier": "substitution",
     "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.026448021525322035,
-    "shortlist_score": 0.3840987594710757,
+    "prescreen_pair_distance_error": 0.04616010951079586,
+    "shortlist_score": 0.35184875947107563,
     "substitution": {
-     "framework_prototype_id": "2dmatpedia-a88859895fc2b0be7aca",
-     "framework_formula": "UTe3",
+     "framework_prototype_id": "2dmatpedia-6ef2f93bc7ff6d3eac7e",
+     "framework_formula": "AlO2",
      "element_mapping": {
-      "Te": "Cl",
-      "U": "Au"
+      "Al": "Au",
+      "O": "O"
      },
-     "substitution_cost": 3.1100000000000003,
-     "charge_balanced": true,
-     "max_principal_strain": 0.17284313201262858,
+     "substitution_cost": 1.4649999999999999,
+     "charge_balanced": false,
+     "max_principal_strain": 0.18474040376674983,
      "screen_geometry_f1": 0.9787234042553191,
      "screen_brightness_error": 0.010768678471589795,
      "screen_score": 0.03204527421627068,
-     "prior_penalty": 0.352053485254805,
-     "prior_adjusted_score": 0.3840987594710757
+     "prior_penalty": 0.31980348525480495,
+     "prior_adjusted_score": 0.35184875947107563
     },
     "predicted_structure": {
      "@module": "pymatgen.core.structure",
@@ -3430,19 +3714,19 @@
      "lattice": {
       "matrix": [
        [
-        3.6407830546363247,
-        -0.0012740672980807355,
+        2.7696006885391657,
+        0.19550082746807632,
         0.0
        ],
        [
-        -0.0012893231394968448,
-        4.195284030136101,
+        0.1965909248729135,
+        2.7713353777163316,
         0.0
        ],
        [
         0.0,
         0.0,
-        28.82106
+        21.564055
        ]
       ],
       "pbc": [
@@ -3450,13 +3734,13 @@
        true,
        true
       ],
-      "a": 3.640783277561916,
-      "b": 4.1952842282578615,
-      "c": 28.82106,
+      "a": 2.776492129918132,
+      "b": 2.77829943806,
+      "c": 21.564055,
       "alpha": 90.0,
       "beta": 90.0,
-      "gamma": 90.0376587949822,
-      "volume": 440.2162529839758
+      "gamma": 81.90468921178352,
+      "volume": 164.68595345279414
      },
      "properties": {},
      "sites": [
@@ -3469,155 +3753,55 @@
        ],
        "abc": [
         -0.0,
-        0.0,
-        0.42758829
+        0.5,
+        0.50000786
        ],
        "properties": {},
        "label": "Au",
        "xyz": [
-        0.0,
-        0.0,
-        12.323547761387399
+        0.09829546243645675,
+        1.3856676888581658,
+        10.782196993472299
        ]
       },
       {
        "species": [
         {
-         "element": "Au",
-         "occu": 1.0
+         "element": "O",
+         "occu": 1
         }
        ],
        "abc": [
-        0.5,
-        0.5,
-        0.57241171
+        0.0,
+        0.0,
+        0.46273574
        ],
        "properties": {},
-       "label": "Au",
+       "label": "O",
        "xyz": [
-        1.819746865748414,
-        2.09700498141901,
-        16.4975122386126
+        0.0,
+        0.0,
+        9.9784589478257
        ]
       },
       {
        "species": [
         {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        -0.0,
-        0.0,
-        0.54003083
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        0.0,
-        0.0,
-        15.564260953279799
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
+         "element": "O",
+         "occu": 1
         }
        ],
        "abc": [
         0.5,
         0.5,
-        0.45996917
+        0.5372564
        ],
        "properties": {},
-       "label": "Cl",
+       "label": "O",
        "xyz": [
-        1.819746865748414,
-        2.09700498141901,
-        13.256799046720198
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.0,
-        0.5,
-        0.34712457
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        -0.0006446615697484224,
-        2.0976420150680504,
-        10.0044980594442
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.0,
-        0.65287543
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        1.8203915273181623,
-        -0.0006370336490403677,
-        18.8165619405558
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.0,
-        0.5,
-        0.6533941
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        -0.0006446615697484224,
-        2.0976420150680504,
-        18.831510559746
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Cl",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.0,
-        0.3466059
-       ],
-       "properties": {},
-       "label": "Cl",
-       "xyz": [
-        1.8203915273181623,
-        -0.0006370336490403677,
-        9.989549440254
+        1.4830958067060396,
+        1.483418102592204,
+        11.585426558701998
        ]
       }
      ]
@@ -3625,10 +3809,10 @@
     "forward_fit": {
      "pics_comparison": {
       "population_distribution": {
-       "log_relative_wasserstein": 0.010737982125360325,
-       "quantile_correlation": 0.9231228189920632,
+       "log_relative_wasserstein": 0.010681965194852757,
+       "quantile_correlation": 0.9578071400261085,
        "observed_column_count": 8,
-       "predicted_column_count": 8,
+       "predicted_column_count": 9,
        "target_relative_pics": [
         0.9916316013427261,
         1.0060646176196268,
@@ -3640,121 +3824,119 @@
         0.9979068258109438
        ],
        "simulation_relative_pics": [
-        1.000026521314064,
-        1.0000265213140618,
-        0.9999805171078843,
-        0.9999805171078846,
-        0.9999427030032348,
-        0.9999427030032334,
-        1.0000194828921183,
-        1.0000194828921154
+        1.0000226262382939,
+        1.0001105057123436,
+        1.0001201711008258,
+        1.0000290621359909,
+        1.0,
+        0.999847150404861,
+        0.9999091222683639,
+        0.9998796851805535,
+        0.9998660058682477
        ]
       },
       "matched_columns": {
-       "matched_column_count": 8,
-       "median_absolute_log_ratio_error": 0.007244438955739318,
-       "mean_absolute_log_ratio_error": 0.010766918906576833,
-       "rms_log_ratio_error": 0.013711634905776447,
-       "spearman_correlation": 0.14285714285714288,
+       "matched_column_count": 7,
+       "median_absolute_log_ratio_error": 0.008426236268548501,
+       "mean_absolute_log_ratio_error": 0.012079407473251133,
+       "rms_log_ratio_error": 0.014710519743940529,
+       "spearman_correlation": -0.5,
        "target_relative_pics": [
-        1.0020931741890562,
+        0.9916316013427261,
+        0.9736225667387315,
+        0.9979068258109438,
         1.013465944012963,
-        1.0060646176196268,
         0.9940643253488982,
         1.0216839092069578,
-        0.9736225667387315,
-        0.9916316013427261,
-        0.9979068258109438
+        1.0060646176196268
        ],
        "simulation_relative_pics": [
-        1.000026521314064,
-        1.0000265213140618,
-        0.9999805171078843,
-        0.9999805171078846,
-        0.9999427030032348,
-        0.9999427030032334,
-        1.0000194828921183,
-        1.0000194828921154
+        1.0000226262382939,
+        1.0001105057123436,
+        1.0001201711008258,
+        1.0000290621359909,
+        1.0,
+        0.999847150404861,
+        0.9998796851805535
        ]
       },
       "by_projected_species": [
        {
-        "projected_species_signature": "Cl+Au",
-        "matched_columns": 8,
-        "target_median_relative_pics": 1.0,
-        "simulation_median_relative_pics": 1.0,
-        "absolute_log_ratio_error": 0.0
+        "projected_species_signature": "Au",
+        "matched_columns": 7,
+        "target_median_relative_pics": 0.9979068258109438,
+        "simulation_median_relative_pics": 1.0000226262382939,
+        "absolute_log_ratio_error": 0.002117993922276496
        }
       ],
       "matched_projected_species_signatures": [
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au",
-       "Cl+Au"
+       "Au",
+       "Au",
+       "Au",
+       "Au",
+       "Au",
+       "Au",
+       "Au"
       ]
      },
-     "geometry_f1": 1.0,
-     "geometry_peak_recall": 1.0,
+     "geometry_f1": 0.8292682926829269,
+     "geometry_peak_recall": 0.9444444444444444,
      "target_interior_column_count": 8,
-     "simulation_interior_column_count": 8,
+     "simulation_interior_column_count": 9,
      "target_peak_threshold_fraction": 0.15,
      "simulation_peak_threshold_fraction": 0.15,
      "pics_scoring_reliable": true,
      "pics_score_mode": "matched_pics",
      "matched_geometry_distances_pixel": [
-      0.1369696625532195,
-      0.9860072431850315,
-      0.9849684419545331,
-      0.3090605756290467,
-      0.09754543008175892,
-      0.6124715185895802,
-      0.38615753504129635,
-      0.5237664540518518,
-      0.3240909997003048,
-      0.6744907316859654,
-      0.12356005660992658,
-      0.2956480951755731,
-      0.12786118554108478,
-      0.1817513107292365,
-      0.305763145109818,
-      0.34044861520932623,
-      0.2793367628617541,
-      0.32178433196479395
+      0.1896455619989616,
+      0.2348368994139234,
+      0.7052918791809922,
+      0.11374014245630215,
+      0.3492406153160182,
+      1.0116454870813147,
+      0.2788876354871468,
+      0.43381121835027947,
+      0.21805748195652727,
+      1.073903855732364,
+      0.5286876872200766,
+      0.4305719340780454,
+      0.556961700313847,
+      0.40151346254999515,
+      0.34905703167757807,
+      0.042786401573646854,
+      0.2542804347736778
      ],
-     "rotation_degree": 180,
-     "reflected": true,
+     "rotation_degree": 225.0,
+     "reflected": false,
      "translation_pixel": [
-      0.0,
-      0.0
+      6.0,
+      -21.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9926921374907257
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
-     3.640783277561916,
-     4.1952842282578615,
-     28.82106
+     2.776492129918132,
+     2.77829943806,
+     21.564055
     ],
     "lattice_angles_degree": [
      90.0,
      90.0,
-     90.0376587949822
+     81.90468921178352
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.3840969999060627
+    "final_score": 0.7185526139364513
    }
   ],
-  "runtime_seconds": 15.567307365000033
+  "runtime_seconds": 17.440962336999974
  },
  "8": {
   "decision": {
-   "status": "accepted",
+   "status": "ambiguous",
    "predicted_structure": {
     "@module": "pymatgen.core.structure",
     "@class": "Structure",
@@ -3875,10 +4057,351 @@
     ]
    },
    "predicted_formula": "CdS",
+   "top_guesses": [
+    {
+     "formula": "CdS",
+     "space_group": 123,
+     "final_score": 0.5726689708454813,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         5.200842768225116,
+         -0.007799072800375562,
+         3.1798221697171256e-16
+        ],
+        [
+         -0.007799072800375679,
+         5.185797358269638,
+         3.170609513145208e-16
+        ],
+        [
+         -9.469697249079325e-17,
+         -9.708367108455434e-17,
+         15.0
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 5.200848615883377,
+       "b": 5.1858032228935285,
+       "c": 15.0,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 90.17208820246869,
+       "volume": 404.5568379405152
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Cd",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         -0.0,
+         -0.0,
+         0.5
+        ],
+        "properties": {},
+        "label": "Cd",
+        "xyz": [
+         -4.7348486245396624e-17,
+         -4.854183554227717e-17,
+         7.5
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Cd",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.5,
+         0.5,
+         0.5
+        ],
+        "properties": {},
+        "label": "Cd",
+        "xyz": [
+         2.59652184771237,
+         2.588999142734631,
+         7.5
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "S",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.5,
+         -0.0,
+         0.5
+        ],
+        "properties": {},
+        "label": "S",
+        "xyz": [
+         2.600421384112558,
+         -0.0038995364001878294,
+         7.5
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "S",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         -0.0,
+         0.5,
+         0.5
+        ],
+        "properties": {},
+        "label": "S",
+        "xyz": [
+         -0.0038995364001878866,
+         2.592898679134819,
+         7.5
+        ]
+       }
+      ]
+     },
+     "framework_formula": "CdTe"
+    },
+    {
+     "formula": "CdS2",
+     "space_group": 123,
+     "final_score": 0.6401655364888319,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         3.666717056330257,
+         0.005319355702625148,
+         0.0
+        ],
+        [
+         0.005319355702625232,
+         3.677746610858484,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         22.570903
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 3.6667209147586237,
+       "b": 3.6777504577154443,
+       "c": 22.570903,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 89.83400987765366,
+       "volume": 304.37377157140304
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Cd",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.5
+        ],
+        "properties": {},
+        "label": "Cd",
+        "xyz": [
+         0.0,
+         0.0,
+         11.2854515
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "S",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.5,
+         0.5,
+         0.52887831
+        ],
+        "properties": {},
+        "label": "S",
+        "xyz": [
+         1.8360182060164412,
+         1.8415329832805547,
+         11.93726103381393
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "S",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.5,
+         0.5,
+         0.47112169
+        ],
+        "properties": {},
+        "label": "S",
+        "xyz": [
+         1.8360182060164412,
+         1.8415329832805547,
+         10.63364196618607
+        ]
+       }
+      ]
+     },
+     "framework_formula": "GdC2"
+    },
+    {
+     "formula": "Cd2S",
+     "space_group": 115,
+     "final_score": 0.7938715360900381,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         5.185797360919957,
+         -0.007797310340067259,
+         0.0
+        ],
+        [
+         -0.0078008403740600345,
+         5.200842765574201,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         22.957399
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 5.185803222893531,
+       "b": 5.200848615883378,
+       "c": 22.957399,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 90.17208820246869,
+       "volume": 619.1715164519168
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Cd",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.5,
+         0.0,
+         0.449161
+        ],
+        "properties": {},
+        "label": "Cd",
+        "xyz": [
+         2.5928986804599785,
+         -0.0038986551700336295,
+         10.311568292238999
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Cd",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         0.5,
+         0.323598
+        ],
+        "properties": {},
+        "label": "Cd",
+        "xyz": [
+         -0.0039004201870300173,
+         2.6004213827871006,
+         7.428968401602
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "S",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.386263
+        ],
+        "properties": {},
+        "label": "S",
+        "xyz": [
+         0.0,
+         0.0,
+         8.867593809937
+        ]
+       }
+      ]
+     },
+     "framework_formula": "Ca2P"
+    }
+   ],
+   "margin_to_next_structure": 0.0674965656433506,
    "reasons_for_unknown": [],
    "rules": {
     "minimum_geometry_f1": 0.7,
-    "maximum_brightness_error": 0.1
+    "maximum_brightness_error": 0.1,
+    "maximum_pattern_error": 0.008,
+    "ambiguity_margin": 0.1,
+    "pattern_weight": 50.0
    },
    "rules_are_provisional": true
   },
@@ -3893,7 +4416,8 @@
    "assignments_scored": 735,
    "mode": "substitution_top_ranked_sg",
    "distinct_formula_and_space_group_candidates": 46,
-   "status": "ok"
+   "status": "ok",
+   "require_all_pool_elements": false
   },
   "suggested_space_groups": [
    {
@@ -4220,14 +4744,15 @@
       0.2612665917426464,
       0.696673371732588
      ],
-     "rotation_degree": 44,
+     "rotation_degree": 44.8,
      "reflected": true,
      "translation_pixel": [
       -55.0,
       -18.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9964040648025961
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -4242,7 +4767,7 @@
     ],
     "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
     "passes_acceptance_rules": true,
-    "final_score": 0.39287221097528796
+    "final_score": 0.5726689708454813
    },
    {
     "prototype_id": "2dmatpedia-fbe5c5cbf5903cda7321|C>S+Gd>Cd",
@@ -4453,14 +4978,15 @@
       0.2753344440386013,
       0.6222043225447056
      ],
-     "rotation_degree": 269,
+     "rotation_degree": 269.8,
      "reflected": true,
      "translation_pixel": [
       -6.0,
       -6.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9964809534948847
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -4475,7 +5001,7 @@
     ],
     "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
     "passes_acceptance_rules": true,
-    "final_score": 0.4642132112330693
+    "final_score": 0.6401655364888319
    },
    {
     "prototype_id": "2dmatpedia-96f404e0ebeff3a21804|Ca>Cd+P>S",
@@ -4682,14 +5208,15 @@
       0.058197419898156154,
       0.4869899114567349
      ],
-     "rotation_degree": 134,
+     "rotation_degree": 134.8,
      "reflected": true,
      "translation_pixel": [
       -55.0,
       43.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9949208338217925
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -4704,327 +5231,7 @@
     ],
     "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
     "passes_acceptance_rules": true,
-    "final_score": 0.5399132271796645
-   },
-   {
-    "prototype_id": "2dmatpedia-8985841bc4a0ceb6bccc|Tl>Cd",
-    "source_record_id": "2dm-5944",
-    "source_name": "2dmatpedia",
-    "formula": "Cd",
-    "element_symbols": [
-     "Cd"
-    ],
-    "species_count": 1,
-    "space_group": 123,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.5952849288062539,
-    "element_count_rank": 4,
-    "element_count_score_uncalibrated": 0.00013155754043539509,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.20725373910520353,
-    "shortlist_score": 0.6256281104993301,
-    "substitution": {
-     "framework_prototype_id": "2dmatpedia-8985841bc4a0ceb6bccc",
-     "framework_formula": "Tl",
-     "element_mapping": {
-      "Tl": "Cd"
-     },
-     "substitution_cost": 1.035,
-     "charge_balanced": false,
-     "max_principal_strain": 0.17345729467323756,
-     "screen_geometry_f1": 0.6428571428571429,
-     "screen_brightness_error": 0.01676156486456004,
-     "screen_score": 0.37390442200741714,
-     "prior_penalty": 0.25172368849191296,
-     "prior_adjusted_score": 0.6256281104993301
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        3.6667170563302576,
-        0.005319355702624736,
-        0.0
-       ],
-       [
-        0.005319355702624979,
-        3.6777466108584833,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        20.0
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 3.666720914758624,
-      "b": 3.677750457715443,
-      "c": 20.0,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 89.83400987765367,
-      "volume": 269.70455862701016
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "Cd",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.5,
-        0.5,
-        0.5
-       ],
-       "properties": {},
-       "label": "Cd",
-       "xyz": [
-        1.8360182060164412,
-        1.841532983280554,
-        10.0
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.016664754035026104,
-       "quantile_correlation": 0.722400797653406,
-       "observed_column_count": 5,
-       "predicted_column_count": 4,
-       "target_relative_pics": [
-        1.0,
-        0.9360103931283731,
-        0.987699622005238,
-        1.0047888550282977,
-        1.000525184678428
-       ],
-       "simulation_relative_pics": [
-        0.9998386486188443,
-        0.9998386486188431,
-        1.0001613513811558,
-        1.000161351381156
-       ]
-      },
-      "matched_columns": null,
-      "by_projected_species": [],
-      "matched_projected_species_signatures": []
-     },
-     "geometry_f1": 0.72,
-     "geometry_peak_recall": 1.0,
-     "target_interior_column_count": 5,
-     "simulation_interior_column_count": 4,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": false,
-     "pics_score_mode": "geometry_fallback",
-     "matched_geometry_distances_pixel": [
-      0.13966350227588217,
-      0.4735000533792998,
-      0.6912794248001966,
-      0.22321100359933177,
-      0.985057551344381,
-      0.2503368462781314,
-      0.6521908959549083,
-      0.6014636242254766,
-      0.4239198631028829
-     ],
-     "rotation_degree": 89,
-     "reflected": true,
-     "translation_pixel": [
-      -55.0,
-      -55.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     3.666720914758624,
-     3.677750457715443,
-     20.0
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     89.83400987765367
-    ],
-    "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
-    "passes_acceptance_rules": true,
-    "final_score": 0.6256281104993301
-   },
-   {
-    "prototype_id": "jarvis_dft_2d-8841daa549dc987f2c9b|I>S",
-    "source_record_id": "JVASP-78019",
-    "source_name": "jarvis_dft_2d",
-    "formula": "S",
-    "element_symbols": [
-     "S"
-    ],
-    "species_count": 1,
-    "space_group": 123,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.5952849288062539,
-    "element_count_rank": 4,
-    "element_count_score_uncalibrated": 0.00013155754043539509,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.20725373910520353,
-    "shortlist_score": 0.6258781104993301,
-    "substitution": {
-     "framework_prototype_id": "jarvis_dft_2d-8841daa549dc987f2c9b",
-     "framework_formula": "I",
-     "element_mapping": {
-      "I": "S"
-     },
-     "substitution_cost": 1.04,
-     "charge_balanced": false,
-     "max_principal_strain": 0.1340638448064697,
-     "screen_geometry_f1": 0.6428571428571429,
-     "screen_brightness_error": 0.01676156486456004,
-     "screen_score": 0.37390442200741714,
-     "prior_penalty": 0.25197368849191293,
-     "prior_adjusted_score": 0.6258781104993301
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        3.6667170563302594,
-        0.005319355702624832,
-        0.0
-       ],
-       [
-        0.005319355702624571,
-        3.677746610858486,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        20.0
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 3.666720914758626,
-      "b": 3.6777504577154456,
-      "c": 20.0,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 89.83400987765367,
-      "volume": 269.7045586270105
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "S",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.4999994265409877,
-        0.4999994265409877,
-        0.5
-       ],
-       "properties": {},
-       "label": "S",
-       "xyz": [
-        1.836016100254068,
-        1.8415308711931841,
-        10.0
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.01666475403502722,
-       "quantile_correlation": 0.7224007976555218,
-       "observed_column_count": 5,
-       "predicted_column_count": 4,
-       "target_relative_pics": [
-        1.0,
-        0.9360103931283731,
-        0.987699622005238,
-        1.0047888550282977,
-        1.000525184678428
-       ],
-       "simulation_relative_pics": [
-        0.9998386486188472,
-        0.9998386486188438,
-        1.0001613513811534,
-        1.000161351381153
-       ]
-      },
-      "matched_columns": null,
-      "by_projected_species": [],
-      "matched_projected_species_signatures": []
-     },
-     "geometry_f1": 0.72,
-     "geometry_peak_recall": 1.0,
-     "target_interior_column_count": 5,
-     "simulation_interior_column_count": 4,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": false,
-     "pics_score_mode": "geometry_fallback",
-     "matched_geometry_distances_pixel": [
-      0.1396635022757046,
-      0.47350005337912277,
-      0.69127942479997,
-      0.22321100359916737,
-      0.9850575513443143,
-      0.652190895954653,
-      0.2503368462783289,
-      0.6014636242252916,
-      0.4239198631030822
-     ],
-     "rotation_degree": 89,
-     "reflected": true,
-     "translation_pixel": [
-      -55.0,
-      -55.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     3.666720914758626,
-     3.6777504577154456,
-     20.0
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     89.83400987765367
-    ],
-    "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
-    "passes_acceptance_rules": true,
-    "final_score": 0.6258781104993301
+    "final_score": 0.7938715360900381
    },
    {
     "prototype_id": "2dmatpedia-356e1fcdfdfe6ef1f091|Ho>Cd+Se>S",
@@ -5215,14 +5422,15 @@
       0.5204593642639205,
       0.1897831242494199
      ],
-     "rotation_degree": 89,
+     "rotation_degree": 89.8,
      "reflected": true,
      "translation_pixel": [
       0.0,
       0.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.995464054730599
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -5237,7 +5445,7 @@
     ],
     "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
     "passes_acceptance_rules": true,
-    "final_score": 0.6329280047488139
+    "final_score": 0.8597252682188661
    },
    {
     "prototype_id": "2dmatpedia-bec02d11fae74d76fd04|Ti>Cd",
@@ -5500,14 +5708,15 @@
       0.2728163705653986,
       0.2594041987584468
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": true,
      "translation_pixel": [
       -4.0,
       -33.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -5848,14 +6057,15 @@
       4.849157105335809,
       0.6089848633737855
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": false,
      "translation_pixel": [
       -71.0,
       81.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -6078,14 +6288,15 @@
       0.05814882774624143,
       0.4869855547295408
      ],
-     "rotation_degree": 44,
+     "rotation_degree": 44.8,
      "reflected": false,
      "translation_pixel": [
       -55.0,
       43.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -6462,14 +6673,15 @@
       0.2361647595324102,
       0.5626488520103351
      ],
-     "rotation_degree": 269,
+     "rotation_degree": 269.8,
      "reflected": false,
      "translation_pixel": [
       26.0,
       11.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -6485,13 +6697,335 @@
     "ranking_basis": "PICS-inspired column-intensity distribution",
     "passes_acceptance_rules": false,
     "final_score": null
+   },
+   {
+    "prototype_id": "2dmatpedia-8985841bc4a0ceb6bccc|Tl>Cd",
+    "source_record_id": "2dm-5944",
+    "source_name": "2dmatpedia",
+    "formula": "Cd",
+    "element_symbols": [
+     "Cd"
+    ],
+    "species_count": 1,
+    "space_group": 123,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.5952849288062539,
+    "element_count_rank": 4,
+    "element_count_score_uncalibrated": 0.00013155754043539509,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.20725373910520353,
+    "shortlist_score": 0.6256281104993301,
+    "substitution": {
+     "framework_prototype_id": "2dmatpedia-8985841bc4a0ceb6bccc",
+     "framework_formula": "Tl",
+     "element_mapping": {
+      "Tl": "Cd"
+     },
+     "substitution_cost": 1.035,
+     "charge_balanced": false,
+     "max_principal_strain": 0.17345729467323756,
+     "screen_geometry_f1": 0.6428571428571429,
+     "screen_brightness_error": 0.01676156486456004,
+     "screen_score": 0.37390442200741714,
+     "prior_penalty": 0.25172368849191296,
+     "prior_adjusted_score": 0.6256281104993301
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        3.6667170563302576,
+        0.005319355702624736,
+        0.0
+       ],
+       [
+        0.005319355702624979,
+        3.6777466108584833,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        20.0
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.666720914758624,
+      "b": 3.677750457715443,
+      "c": 20.0,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 89.83400987765367,
+      "volume": 269.70455862701016
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "Cd",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.5,
+        0.5,
+        0.5
+       ],
+       "properties": {},
+       "label": "Cd",
+       "xyz": [
+        1.8360182060164412,
+        1.841532983280554,
+        10.0
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.016664754035026104,
+       "quantile_correlation": 0.722400797653406,
+       "observed_column_count": 5,
+       "predicted_column_count": 4,
+       "target_relative_pics": [
+        1.0,
+        0.9360103931283731,
+        0.987699622005238,
+        1.0047888550282977,
+        1.000525184678428
+       ],
+       "simulation_relative_pics": [
+        0.9998386486188443,
+        0.9998386486188431,
+        1.0001613513811558,
+        1.000161351381156
+       ]
+      },
+      "matched_columns": null,
+      "by_projected_species": [],
+      "matched_projected_species_signatures": []
+     },
+     "geometry_f1": 0.72,
+     "geometry_peak_recall": 1.0,
+     "target_interior_column_count": 5,
+     "simulation_interior_column_count": 4,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": false,
+     "pics_score_mode": "geometry_fallback",
+     "matched_geometry_distances_pixel": [
+      0.13966350227588217,
+      0.4735000533792998,
+      0.6912794248001966,
+      0.22321100359933177,
+      0.985057551344381,
+      0.2503368462781314,
+      0.6521908959549083,
+      0.6014636242254766,
+      0.4239198631028829
+     ],
+     "rotation_degree": 89.8,
+     "reflected": true,
+     "translation_pixel": [
+      -55.0,
+      -55.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9870672831881184
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.666720914758624,
+     3.677750457715443,
+     20.0
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     89.83400987765367
+    ],
+    "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
+    "passes_acceptance_rules": false,
+    "final_score": null
+   },
+   {
+    "prototype_id": "jarvis_dft_2d-8841daa549dc987f2c9b|I>S",
+    "source_record_id": "JVASP-78019",
+    "source_name": "jarvis_dft_2d",
+    "formula": "S",
+    "element_symbols": [
+     "S"
+    ],
+    "species_count": 1,
+    "space_group": 123,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.5952849288062539,
+    "element_count_rank": 4,
+    "element_count_score_uncalibrated": 0.00013155754043539509,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.20725373910520353,
+    "shortlist_score": 0.6258781104993301,
+    "substitution": {
+     "framework_prototype_id": "jarvis_dft_2d-8841daa549dc987f2c9b",
+     "framework_formula": "I",
+     "element_mapping": {
+      "I": "S"
+     },
+     "substitution_cost": 1.04,
+     "charge_balanced": false,
+     "max_principal_strain": 0.1340638448064697,
+     "screen_geometry_f1": 0.6428571428571429,
+     "screen_brightness_error": 0.01676156486456004,
+     "screen_score": 0.37390442200741714,
+     "prior_penalty": 0.25197368849191293,
+     "prior_adjusted_score": 0.6258781104993301
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        3.6667170563302594,
+        0.005319355702624832,
+        0.0
+       ],
+       [
+        0.005319355702624571,
+        3.677746610858486,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        20.0
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.666720914758626,
+      "b": 3.6777504577154456,
+      "c": 20.0,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 89.83400987765367,
+      "volume": 269.7045586270105
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "S",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.4999994265409877,
+        0.4999994265409877,
+        0.5
+       ],
+       "properties": {},
+       "label": "S",
+       "xyz": [
+        1.836016100254068,
+        1.8415308711931841,
+        10.0
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.01666475403502722,
+       "quantile_correlation": 0.7224007976555218,
+       "observed_column_count": 5,
+       "predicted_column_count": 4,
+       "target_relative_pics": [
+        1.0,
+        0.9360103931283731,
+        0.987699622005238,
+        1.0047888550282977,
+        1.000525184678428
+       ],
+       "simulation_relative_pics": [
+        0.9998386486188472,
+        0.9998386486188438,
+        1.0001613513811534,
+        1.000161351381153
+       ]
+      },
+      "matched_columns": null,
+      "by_projected_species": [],
+      "matched_projected_species_signatures": []
+     },
+     "geometry_f1": 0.72,
+     "geometry_peak_recall": 1.0,
+     "target_interior_column_count": 5,
+     "simulation_interior_column_count": 4,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": false,
+     "pics_score_mode": "geometry_fallback",
+     "matched_geometry_distances_pixel": [
+      0.1396635022757046,
+      0.47350005337912277,
+      0.69127942479997,
+      0.22321100359916737,
+      0.9850575513443143,
+      0.652190895954653,
+      0.2503368462783289,
+      0.6014636242252916,
+      0.4239198631030822
+     ],
+     "rotation_degree": 89.8,
+     "reflected": true,
+     "translation_pixel": [
+      -55.0,
+      -55.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9870672831881189
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.666720914758626,
+     3.6777504577154456,
+     20.0
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     89.83400987765367
+    ],
+    "ranking_basis": "geometry-only fallback; PICS match coverage is insufficient",
+    "passes_acceptance_rules": false,
+    "final_score": null
    }
   ],
-  "runtime_seconds": 9.16236870900002
+  "runtime_seconds": 10.716081437999947
  },
  "9": {
   "decision": {
-   "status": "accepted",
+   "status": "ambiguous",
    "predicted_structure": {
     "@module": "pymatgen.core.structure",
     "@class": "Structure",
@@ -6712,10 +7246,591 @@
     ]
    },
    "predicted_formula": "Y4N3O2",
+   "top_guesses": [
+    {
+     "formula": "Y4N3O2",
+     "space_group": 164,
+     "final_score": 0.3169158763750147,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         3.48049019065418,
+         0.0004023166565443572,
+         2.1316122728082587e-16
+        ],
+        [
+         -1.7398966788821566,
+         3.0127921251837755,
+         2.1299132780752302e-16
+        ],
+        [
+         -1.264153622045443e-17,
+         -2.3301481818501636e-17,
+         25.15
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 3.4804902139064637,
+       "b": 3.47910287901271,
+       "c": 25.15,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 119.9999424422272,
+       "volume": 263.74033970406134
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333,
+         0.667,
+         0.442
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         -0.0015078513265565142,
+         2.0096663189442077,
+         11.116299999999999
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.667,
+         0.333,
+         0.558
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         1.7421013630985802,
+         1.0035281228961124,
+         14.0337
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.327
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         -4.133782344088599e-18,
+         -7.619584554650035e-18,
+         8.22405
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.673
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         -8.507753876365833e-18,
+         -1.56818972638516e-17,
+         16.92595
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "N",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.5
+        ],
+        "properties": {},
+        "label": "N",
+        "xyz": [
+         -6.320768110227215e-18,
+         -1.1650740909250818e-17,
+         12.575
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "N",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.667,
+         0.333,
+         0.394
+        ],
+        "properties": {},
+        "label": "N",
+        "xyz": [
+         1.7421013630985802,
+         1.0035281228961124,
+         9.9091
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "N",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333,
+         0.667,
+         0.606
+        ],
+        "properties": {},
+        "label": "N",
+        "xyz": [
+         -0.0015078513265565161,
+         2.0096663189442077,
+         15.240899999999998
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.667,
+         0.333,
+         0.702
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         1.7421013630985802,
+         1.0035281228961124,
+         17.655299999999997
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333,
+         0.667,
+         0.298
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         -0.0015078513265565122,
+         2.0096663189442077,
+         7.494699999999999
+        ]
+       }
+      ]
+     },
+     "framework_formula": "Y4N3O2"
+    },
+    {
+     "formula": "Y4H2O5",
+     "space_group": 164,
+     "final_score": 0.37414615321752753,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         3.4797996891371175,
+         0.0008006506669087072,
+         0.0
+        ],
+        [
+         -1.739205893903756,
+         3.0131909500336964,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         31.422963
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 3.4797997812460806,
+       "b": 3.4791028790127108,
+       "c": 31.422963,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 119.98024632327343,
+       "volume": 329.52297956771986
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.333333,
+         0.666667,
+         0.46108822
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         0.0004608941080073148,
+         2.009061854374867,
+         14.48875807679586
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.666667,
+         0.333333,
+         0.53891178
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         1.740132901125354,
+         1.004929746325738,
+         16.93420492320414
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.38301683
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         0.0,
+         0.0,
+         12.035523677467289
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.61698317
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         0.0,
+         0.0,
+         19.38743932253271
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "H",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.666667,
+         0.333333,
+         0.68159347
+        ],
+        "properties": {},
+        "label": "H",
+        "xyz": [
+         1.740132901125354,
+         1.004929746325738,
+         21.41768638885161
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "H",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333333,
+         0.666667,
+         0.31840653
+        ],
+        "properties": {},
+        "label": "H",
+        "xyz": [
+         0.0004608941080073148,
+         2.009061854374867,
+         10.00527661114839
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333333,
+         0.666667,
+         0.57780135
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         0.0004608941080073148,
+         2.009061854374867,
+         18.156230442400048
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.666667,
+         0.333333,
+         0.42219865
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         1.740132901125354,
+         1.004929746325738,
+         13.26673255759995
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333333,
+         0.666667,
+         0.34919823
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         0.0004608941080073148,
+         2.009061854374867,
+         10.97284306095549
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.666667,
+         0.333333,
+         0.65080177
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         1.740132901125354,
+         1.004929746325738,
+         20.45011993904451
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "O",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.5
+        ],
+        "properties": {},
+        "label": "O",
+        "xyz": [
+         0.0,
+         0.0,
+         15.7114815
+        ]
+       }
+      ]
+     },
+     "framework_formula": "Mg4H2O5"
+    },
+    {
+     "formula": "YN",
+     "space_group": 187,
+     "final_score": 0.6338131692251516,
+     "predicted_structure": {
+      "@module": "pymatgen.core.structure",
+      "@class": "Structure",
+      "charge": 0.0,
+      "lattice": {
+       "matrix": [
+        [
+         2.009463166945077,
+         -0.00023016488646518857,
+         0.0
+        ],
+        [
+         -1.0049309161132376,
+         1.7396665105289706,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         20.0
+        ]
+       ],
+       "pbc": [
+        true,
+        true,
+        true
+       ],
+       "a": 2.009463180126676,
+       "b": 2.0090609035109503,
+       "c": 20.0,
+       "alpha": 90.0,
+       "beta": 90.0,
+       "gamma": 120.01975107176546,
+       "volume": 69.91128951731248
+      },
+      "properties": {},
+      "sites": [
+       {
+        "species": [
+         {
+          "element": "Y",
+          "occu": 1.0
+         }
+        ],
+        "abc": [
+         0.0,
+         0.0,
+         0.5
+        ],
+        "properties": {},
+        "label": "Y",
+        "xyz": [
+         0.0,
+         0.0,
+         10.0
+        ]
+       },
+       {
+        "species": [
+         {
+          "element": "N",
+          "occu": 1
+         }
+        ],
+        "abc": [
+         0.333333,
+         0.666667,
+         0.5
+        ],
+        "properties": {},
+        "label": "N",
+        "xyz": [
+         -0.00013389322516033086,
+         1.1597015320227173,
+         10.0
+        ]
+       }
+      ]
+     },
+     "framework_formula": "BN"
+    }
+   ],
+   "margin_to_next_structure": 0.057230276842512806,
    "reasons_for_unknown": [],
    "rules": {
     "minimum_geometry_f1": 0.7,
-    "maximum_brightness_error": 0.1
+    "maximum_brightness_error": 0.1,
+    "maximum_pattern_error": 0.008,
+    "ambiguity_margin": 0.1,
+    "pattern_weight": 50.0
    },
    "rules_are_provisional": true
   },
@@ -6730,12 +7845,13 @@
    "assignments_scored": 6608,
    "mode": "substitution_top_ranked_sg",
    "distinct_formula_and_space_group_candidates": 929,
-   "status": "ok"
+   "status": "ok",
+   "require_all_pool_elements": false
   },
   "suggested_space_groups": [
    {
     "space_group": 164,
-    "score_uncalibrated": 0.6207921796881247
+    "score_uncalibrated": 0.6207921796881246
    },
    {
     "space_group": 187,
@@ -7761,7 +8877,7 @@
     "species_count": 3,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 1,
     "element_count_score_uncalibrated": 0.6088916321171816,
     "element_count_tier": "substitution",
@@ -8238,14 +9354,15 @@
       0.38176519414718146,
       0.5817733447097321
      ],
-     "rotation_degree": 180,
+     "rotation_degree": 180.0,
      "reflected": true,
      "translation_pixel": [
       6.0,
       1.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.998599148685944
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -8260,7 +9377,7 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.2468733106722155
+    "final_score": 0.3169158763750147
    },
    {
     "prototype_id": "2dmatpedia-c14ec7f09b1c12a22a4a|Mg>Y",
@@ -8275,7 +9392,7 @@
     "species_count": 3,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 1,
     "element_count_score_uncalibrated": 0.6088916321171816,
     "element_count_tier": "substitution",
@@ -8792,14 +9909,15 @@
       0.4117925466670661,
       0.4190157760836491
      ],
-     "rotation_degree": 180,
+     "rotation_degree": 180.0,
      "reflected": true,
      "translation_pixel": [
       5.0,
       2.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9984128919360957
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -8814,7 +9932,7 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.2947907500223138
+    "final_score": 0.37414615321752753
    },
    {
     "prototype_id": "2dmatpedia-7b183b5461205e92ddcf|B>Y",
@@ -9148,14 +10266,15 @@
       0.6175416392700895,
       0.2256307893921636
      ],
-     "rotation_degree": 270,
+     "rotation_degree": 270.0,
      "reflected": false,
      "translation_pixel": [
       12.0,
       11.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9965156635544379
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -9170,700 +10289,7 @@
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
     "passes_acceptance_rules": true,
-    "final_score": 0.45959634694704565
-   },
-   {
-    "prototype_id": "internal-9a33c32b97a34feec9a7|unchanged",
-    "source_record_id": "NY2-153320ab0881_1x1x1_001",
-    "source_name": "microscopygpt_c2db_stem",
-    "formula": "Y2N",
-    "element_symbols": [
-     "N",
-     "Y"
-    ],
-    "species_count": 2,
-    "space_group": 164,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
-    "element_count_rank": 2,
-    "element_count_score_uncalibrated": 0.28620947454093204,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.29240498254068814,
-    "shortlist_score": 0.46850846160956405,
-    "substitution": {
-     "framework_prototype_id": "internal-9a33c32b97a34feec9a7",
-     "framework_formula": "Y2N",
-     "element_mapping": {
-      "N": "N",
-      "Y": "Y"
-     },
-     "substitution_cost": 0.0,
-     "charge_balanced": false,
-     "max_principal_strain": 0.01180190678674009,
-     "screen_geometry_f1": 0.6896551724137931,
-     "screen_brightness_error": 0.015405528931543577,
-     "screen_score": 0.3257503565177504,
-     "prior_penalty": 0.14275810509181364,
-     "prior_adjusted_score": 0.46850846160956405
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        3.479799689061802,
-        0.0008009779367802552,
-        2.13161227280826e-16
-       ],
-       [
-        -1.7392061772897782,
-        3.0131907864640115,
-        2.1307588986401429e-16
-       ],
-       [
-        1.2983787012992073e-17,
-        2.198127397193282e-17,
-        17.71
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 3.4797997812460806,
-      "b": 3.4791028790127103,
-      "c": 17.71,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 119.98024632327343,
-      "volume": 185.71934060274066
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "Y",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.333,
-        0.667,
-        0.424
-       ],
-       "properties": {},
-       "label": "Y",
-       "xyz": [
-        -0.0012772237947020705,
-        2.0100649802244437,
-        7.50904
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Y",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.667,
-        0.333,
-        0.576
-       ],
-       "properties": {},
-       "label": "Y",
-       "xyz": [
-        1.7418707355667262,
-        1.0039267841763484,
-        10.20096
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "N",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.0,
-        0.0,
-        0.5
-       ],
-       "properties": {},
-       "label": "N",
-       "xyz": [
-        6.491893506496036e-18,
-        1.099063698596641e-17,
-        8.855
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.03671102554477844,
-       "quantile_correlation": 0.9041630680079888,
-       "observed_column_count": 29,
-       "predicted_column_count": 15,
-       "target_relative_pics": [
-        1.022294363285748,
-        1.038789694926541,
-        1.0,
-        1.0056186789861405,
-        1.0184237177619622,
-        1.0125136998654292,
-        1.037513353033393,
-        1.0022058517501145,
-        0.9601836822463617,
-        1.020643442793524,
-        1.0140258875431807,
-        1.0066314285317906,
-        1.022835421262191,
-        0.9667457443709161,
-        0.9633051705719954,
-        1.0127356723685854,
-        1.0077274177661242,
-        1.001498314396304,
-        0.9975305559023876,
-        0.995213717900695,
-        0.8818828817580222,
-        0.9296763363438354,
-        0.9375424869244322,
-        0.8991273705969673,
-        0.9228645551532304,
-        0.9442294085820119,
-        0.8921074901846534,
-        0.9316879621536882,
-        0.8855315547786518
-       ],
-       "simulation_relative_pics": [
-        0.9885406999283775,
-        0.9985376402248507,
-        1.0035411590158771,
-        1.0,
-        1.003630008427238,
-        1.002438536821254,
-        0.9988250792179156,
-        1.0036546883383832,
-        1.001307958244666,
-        0.9883203411917506,
-        0.9986555708514601,
-        0.9994069644191937,
-        0.9995979223702685,
-        1.0019959910429974,
-        1.0011908043960336
-       ]
-      },
-      "matched_columns": {
-       "matched_column_count": 13,
-       "median_absolute_log_ratio_error": 0.01433059344919911,
-       "mean_absolute_log_ratio_error": 0.016892537397742026,
-       "rms_log_ratio_error": 0.022378848643114613,
-       "spearman_correlation": -0.5164835164835164,
-       "target_relative_pics": [
-        1.037513353033393,
-        1.022835421262191,
-        1.0184237177619622,
-        0.9601836822463617,
-        1.0022058517501145,
-        1.038789694926541,
-        1.0066314285317906,
-        0.9975305559023876,
-        1.020643442793524,
-        0.995213717900695,
-        1.0140258875431807,
-        1.0,
-        1.0125136998654292
-       ],
-       "simulation_relative_pics": [
-        0.9985376402248507,
-        1.0035411590158771,
-        1.0,
-        1.003630008427238,
-        1.002438536821254,
-        0.9988250792179156,
-        1.0036546883383832,
-        1.001307958244666,
-        0.9986555708514601,
-        0.9994069644191937,
-        0.9995979223702685,
-        1.0019959910429974,
-        1.0011908043960336
-       ]
-      },
-      "by_projected_species": [
-       {
-        "projected_species_signature": "Y",
-        "matched_columns": 13,
-        "target_median_relative_pics": 1.0125136998654292,
-        "simulation_median_relative_pics": 1.0011908043960336,
-        "absolute_log_ratio_error": 0.011245954687469488
-       }
-      ],
-      "matched_projected_species_signatures": [
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y",
-       "Y"
-      ]
-     },
-     "geometry_f1": 0.8,
-     "geometry_peak_recall": 0.6666666666666666,
-     "target_interior_column_count": 29,
-     "simulation_interior_column_count": 15,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": true,
-     "pics_score_mode": "matched_pics",
-     "matched_geometry_distances_pixel": [
-      0.9612321008797111,
-      0.8161009853840596,
-      0.9188960031103771,
-      0.7010744049703961,
-      0.24444416559131252,
-      1.1355067968011512,
-      0.5009427814107787,
-      0.2173260318375224,
-      0.2285425758290068,
-      0.5261865206861823,
-      0.5231993629514895,
-      0.6100623096052854,
-      0.6473780006228919,
-      0.46010616622462425,
-      0.670385693874329,
-      0.2761993339497669,
-      0.838427823750665,
-      0.3072125965689124,
-      0.49274846580857756,
-      0.439065123744619,
-      0.8270248781958696,
-      1.1111495259494897,
-      0.9958123585414107,
-      0.9351089242959068,
-      0.08589175625764303,
-      0.594539165397414,
-      0.5870929821699216,
-      0.3032193067346706
-     ],
-     "rotation_degree": 0,
-     "reflected": true,
-     "translation_pixel": [
-      -6.0,
-      21.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     3.4797997812460806,
-     3.4791028790127103,
-     17.71
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     119.98024632327343
-    ],
-    "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.46999547007576253
-   },
-   {
-    "prototype_id": "jarvis_dft_2d-1924399de02b98e682e0|Cl>N+Er>Y",
-    "source_record_id": "JVASP-76322",
-    "source_name": "jarvis_dft_2d",
-    "formula": "YHN",
-    "element_symbols": [
-     "H",
-     "N",
-     "Y"
-    ],
-    "species_count": 3,
-    "space_group": 164,
-    "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
-    "element_count_rank": 1,
-    "element_count_score_uncalibrated": 0.6088916321171816,
-    "element_count_tier": "substitution",
-    "count_fallback_reason": null,
-    "prescreen_pair_distance_error": 0.28476665303329,
-    "shortlist_score": 0.46758174796265267,
-    "substitution": {
-     "framework_prototype_id": "jarvis_dft_2d-1924399de02b98e682e0",
-     "framework_formula": "ErHCl",
-     "element_mapping": {
-      "Cl": "N",
-      "Er": "Y",
-      "H": "H"
-     },
-     "substitution_cost": 1.57,
-     "charge_balanced": false,
-     "max_principal_strain": 0.057828595475942435,
-     "screen_geometry_f1": 0.7045454545454546,
-     "screen_brightness_error": 0.015405528931543577,
-     "screen_score": 0.310860074386089,
-     "prior_penalty": 0.1567216735765637,
-     "prior_adjusted_score": 0.46758174796265267
-    },
-    "predicted_structure": {
-     "@module": "pymatgen.core.structure",
-     "@class": "Structure",
-     "charge": 0.0,
-     "lattice": {
-      "matrix": [
-       [
-        1.7405935117059204,
-        -3.0131944418785053,
-        0.0
-       ],
-       [
-        1.7398966789482522,
-        3.012792125145606,
-        0.0
-       ],
-       [
-        0.0,
-        0.0,
-        26.05196
-       ]
-      ],
-      "pbc": [
-       true,
-       true,
-       true
-      ],
-      "a": 3.47979978124608,
-      "b": 3.479102879012711,
-      "c": 26.05196,
-      "alpha": 90.0,
-      "beta": 90.0,
-      "gamma": 119.9802463232734,
-      "volume": 273.1989177080167
-     },
-     "properties": {},
-     "sites": [
-      {
-       "species": [
-        {
-         "element": "Y",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.0,
-        0.0,
-        0.167832313661411
-       ],
-       "properties": {},
-       "label": "Y",
-       "xyz": [
-        0.0,
-        0.0,
-        4.372360722214533
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "Y",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.3333348606686417,
-        0.666667372517414,
-        0.0644706863385836
-       ],
-       "properties": {},
-       "label": "Y",
-       "xyz": [
-        1.7401328431114407,
-        1.0041274605608799,
-        1.6795877416653267
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "H",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.0,
-        0.0,
-        0.0847442150611981
-       ],
-       "properties": {},
-       "label": "H",
-       "xyz": [
-        0.0,
-        0.0,
-        2.2077529010057306
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "H",
-         "occu": 1
-        }
-       ],
-       "abc": [
-        0.3333348606686417,
-        0.666667372517414,
-        0.14755978493880106
-       ],
-       "properties": {},
-       "label": "H",
-       "xyz": [
-        1.7401328431114407,
-        1.0041274605608799,
-        3.844221614834248
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "N",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.6666673725174141,
-        0.3333348606686416,
-        0.2325063825906333
-       ],
-       "properties": {},
-       "label": "N",
-       "xyz": [
-        1.7403651201248929,
-        -1.0045297781922282,
-        6.057246978995876
-       ]
-      },
-      {
-       "species": [
-        {
-         "element": "N",
-         "occu": 1.0
-        }
-       ],
-       "abc": [
-        0.6666673725174141,
-        0.3333348606686416,
-        -0.0002033825906315
-       ],
-       "properties": {},
-       "label": "N",
-       "xyz": [
-        1.7403651201248929,
-        -1.0045297781922282,
-        -0.0052985151158282135
-       ]
-      }
-     ]
-    },
-    "forward_fit": {
-     "pics_comparison": {
-      "population_distribution": {
-       "log_relative_wasserstein": 0.038032088018240144,
-       "quantile_correlation": 0.944726709296574,
-       "observed_column_count": 29,
-       "predicted_column_count": 18,
-       "target_relative_pics": [
-        1.022294363285748,
-        1.038789694926541,
-        1.0,
-        1.0056186789861405,
-        1.0184237177619622,
-        1.0125136998654292,
-        1.037513353033393,
-        1.0022058517501145,
-        0.9601836822463617,
-        1.020643442793524,
-        1.0140258875431807,
-        1.0066314285317906,
-        1.022835421262191,
-        0.9667457443709161,
-        0.9633051705719954,
-        1.0127356723685854,
-        1.0077274177661242,
-        1.001498314396304,
-        0.9975305559023876,
-        0.995213717900695,
-        0.8818828817580222,
-        0.9296763363438354,
-        0.9375424869244322,
-        0.8991273705969673,
-        0.9228645551532304,
-        0.9442294085820119,
-        0.8921074901846534,
-        0.9316879621536882,
-        0.8855315547786518
-       ],
-       "simulation_relative_pics": [
-        0.9973231745488389,
-        0.9982573646335143,
-        1.0028048061572996,
-        1.0021465270268541,
-        0.9971442052253279,
-        1.0000289662270003,
-        1.0031164976409497,
-        1.0022978776299032,
-        0.9980160023706831,
-        0.9975766252052769,
-        1.0016270325153178,
-        1.000722220342673,
-        0.9971636605618572,
-        0.9994582789767938,
-        0.9991732314431552,
-        0.9999710337729997,
-        1.00226619568989,
-        1.0005137450505608
-       ]
-      },
-      "matched_columns": {
-       "matched_column_count": 13,
-       "median_absolute_log_ratio_error": 0.03733432091935626,
-       "mean_absolute_log_ratio_error": 0.051365208692290144,
-       "rms_log_ratio_error": 0.0668603058581123,
-       "spearman_correlation": -0.010989010989010988,
-       "target_relative_pics": [
-        1.0125136998654292,
-        1.001498314396304,
-        0.9316879621536882,
-        0.9228645551532304,
-        1.0056186789861405,
-        0.9975305559023876,
-        0.8921074901846534,
-        1.038789694926541,
-        0.9442294085820119,
-        0.8855315547786518,
-        1.020643442793524,
-        0.8991273705969673,
-        1.037513353033393
-       ],
-       "simulation_relative_pics": [
-        0.9982573646335143,
-        1.0028048061572996,
-        1.0021465270268541,
-        1.0000289662270003,
-        1.0031164976409497,
-        0.9980160023706831,
-        1.0016270325153178,
-        1.000722220342673,
-        0.9994582789767938,
-        0.9991732314431552,
-        0.9999710337729997,
-        1.00226619568989,
-        1.0005137450505608
-       ]
-      },
-      "by_projected_species": [
-       {
-        "projected_species_signature": "H+Y",
-        "matched_columns": 12,
-        "target_median_relative_pics": 0.9995144351493459,
-        "simulation_median_relative_pics": 1.000617982696617,
-        "absolute_log_ratio_error": 0.0011034745993847954
-       }
-      ],
-      "matched_projected_species_signatures": [
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "H+Y",
-       "unassigned",
-       "H+Y",
-       "H+Y",
-       "H+Y"
-      ]
-     },
-     "geometry_f1": 0.7671232876712328,
-     "geometry_peak_recall": 0.6666666666666666,
-     "target_interior_column_count": 29,
-     "simulation_interior_column_count": 18,
-     "target_peak_threshold_fraction": 0.15,
-     "simulation_peak_threshold_fraction": 0.15,
-     "pics_scoring_reliable": true,
-     "pics_score_mode": "matched_pics",
-     "matched_geometry_distances_pixel": [
-      0.7341147422752153,
-      0.9807101138089589,
-      0.450816783746927,
-      0.819182612904422,
-      1.0636502508313708,
-      1.1848822570564932,
-      0.21680458483950038,
-      0.8972143978210763,
-      0.6826732675489203,
-      0.5768958822104973,
-      0.8009331015869648,
-      0.8408610783398667,
-      0.8167486212333123,
-      0.5621927386773851,
-      0.9002480328367507,
-      0.5483853497216583,
-      0.9981081650151836,
-      0.2712025444502091,
-      0.6699416362586769,
-      0.6907073816963639,
-      0.45070518311249474,
-      0.20184700794419796,
-      0.3947132084037764,
-      0.1397495069628121,
-      0.4297730476200241,
-      0.9965982297000705,
-      1.1360678210978092,
-      0.7321354092279155
-     ],
-     "rotation_degree": 180,
-     "reflected": false,
-     "translation_pixel": [
-      12.0,
-      -29.0
-     ],
-     "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
-    },
-    "forward_fit_failure": null,
-    "lattice_lengths_angstrom": [
-     3.47979978124608,
-     3.479102879012711,
-     26.05196
-    ],
-    "lattice_angles_degree": [
-     90.0,
-     90.0,
-     119.9802463232734
-    ],
-    "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.5035414277233993
+    "final_score": 0.6338131692251516
    },
    {
     "prototype_id": "internal-3fa516c87df31cea62b1|unchanged",
@@ -9879,7 +10305,7 @@
     "species_count": 4,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 3,
     "element_count_score_uncalibrated": 0.1047923001322951,
     "element_count_tier": "substitution",
@@ -10251,14 +10677,15 @@
       1.0831471048526118,
       0.4062486097400949
      ],
-     "rotation_degree": 180,
+     "rotation_degree": 180.0,
      "reflected": false,
      "translation_pixel": [
       2.0,
       15.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -10272,8 +10699,323 @@
      119.9802463232734
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.5057889478407932
+    "passes_acceptance_rules": false,
+    "final_score": null
+   },
+   {
+    "prototype_id": "internal-9a33c32b97a34feec9a7|unchanged",
+    "source_record_id": "NY2-153320ab0881_1x1x1_001",
+    "source_name": "microscopygpt_c2db_stem",
+    "formula": "Y2N",
+    "element_symbols": [
+     "N",
+     "Y"
+    ],
+    "species_count": 2,
+    "space_group": 164,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.6207921796881246,
+    "element_count_rank": 2,
+    "element_count_score_uncalibrated": 0.28620947454093204,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.29240498254068814,
+    "shortlist_score": 0.46850846160956405,
+    "substitution": {
+     "framework_prototype_id": "internal-9a33c32b97a34feec9a7",
+     "framework_formula": "Y2N",
+     "element_mapping": {
+      "N": "N",
+      "Y": "Y"
+     },
+     "substitution_cost": 0.0,
+     "charge_balanced": false,
+     "max_principal_strain": 0.01180190678674009,
+     "screen_geometry_f1": 0.6896551724137931,
+     "screen_brightness_error": 0.015405528931543577,
+     "screen_score": 0.3257503565177504,
+     "prior_penalty": 0.14275810509181364,
+     "prior_adjusted_score": 0.46850846160956405
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        3.479799689061802,
+        0.0008009779367802552,
+        2.13161227280826e-16
+       ],
+       [
+        -1.7392061772897782,
+        3.0131907864640115,
+        2.1307588986401429e-16
+       ],
+       [
+        1.2983787012992073e-17,
+        2.198127397193282e-17,
+        17.71
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.4797997812460806,
+      "b": 3.4791028790127103,
+      "c": 17.71,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 119.98024632327343,
+      "volume": 185.71934060274066
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "Y",
+         "occu": 1
+        }
+       ],
+       "abc": [
+        0.333,
+        0.667,
+        0.424
+       ],
+       "properties": {},
+       "label": "Y",
+       "xyz": [
+        -0.0012772237947020705,
+        2.0100649802244437,
+        7.50904
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Y",
+         "occu": 1
+        }
+       ],
+       "abc": [
+        0.667,
+        0.333,
+        0.576
+       ],
+       "properties": {},
+       "label": "Y",
+       "xyz": [
+        1.7418707355667262,
+        1.0039267841763484,
+        10.20096
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "N",
+         "occu": 1
+        }
+       ],
+       "abc": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "properties": {},
+       "label": "N",
+       "xyz": [
+        6.491893506496036e-18,
+        1.099063698596641e-17,
+        8.855
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.03671102554477844,
+       "quantile_correlation": 0.9041630680079888,
+       "observed_column_count": 29,
+       "predicted_column_count": 15,
+       "target_relative_pics": [
+        1.022294363285748,
+        1.038789694926541,
+        1.0,
+        1.0056186789861405,
+        1.0184237177619622,
+        1.0125136998654292,
+        1.037513353033393,
+        1.0022058517501145,
+        0.9601836822463617,
+        1.020643442793524,
+        1.0140258875431807,
+        1.0066314285317906,
+        1.022835421262191,
+        0.9667457443709161,
+        0.9633051705719954,
+        1.0127356723685854,
+        1.0077274177661242,
+        1.001498314396304,
+        0.9975305559023876,
+        0.995213717900695,
+        0.8818828817580222,
+        0.9296763363438354,
+        0.9375424869244322,
+        0.8991273705969673,
+        0.9228645551532304,
+        0.9442294085820119,
+        0.8921074901846534,
+        0.9316879621536882,
+        0.8855315547786518
+       ],
+       "simulation_relative_pics": [
+        0.9885406999283775,
+        0.9985376402248507,
+        1.0035411590158771,
+        1.0,
+        1.003630008427238,
+        1.002438536821254,
+        0.9988250792179156,
+        1.0036546883383832,
+        1.001307958244666,
+        0.9883203411917506,
+        0.9986555708514601,
+        0.9994069644191937,
+        0.9995979223702685,
+        1.0019959910429974,
+        1.0011908043960336
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 13,
+       "median_absolute_log_ratio_error": 0.01433059344919911,
+       "mean_absolute_log_ratio_error": 0.016892537397742026,
+       "rms_log_ratio_error": 0.022378848643114613,
+       "spearman_correlation": -0.5164835164835164,
+       "target_relative_pics": [
+        1.037513353033393,
+        1.022835421262191,
+        1.0184237177619622,
+        0.9601836822463617,
+        1.0022058517501145,
+        1.038789694926541,
+        1.0066314285317906,
+        0.9975305559023876,
+        1.020643442793524,
+        0.995213717900695,
+        1.0140258875431807,
+        1.0,
+        1.0125136998654292
+       ],
+       "simulation_relative_pics": [
+        0.9985376402248507,
+        1.0035411590158771,
+        1.0,
+        1.003630008427238,
+        1.002438536821254,
+        0.9988250792179156,
+        1.0036546883383832,
+        1.001307958244666,
+        0.9986555708514601,
+        0.9994069644191937,
+        0.9995979223702685,
+        1.0019959910429974,
+        1.0011908043960336
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "Y",
+        "matched_columns": 13,
+        "target_median_relative_pics": 1.0125136998654292,
+        "simulation_median_relative_pics": 1.0011908043960336,
+        "absolute_log_ratio_error": 0.011245954687469488
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y",
+       "Y"
+      ]
+     },
+     "geometry_f1": 0.8,
+     "geometry_peak_recall": 0.6666666666666666,
+     "target_interior_column_count": 29,
+     "simulation_interior_column_count": 15,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.9612321008797111,
+      0.8161009853840596,
+      0.9188960031103771,
+      0.7010744049703961,
+      0.24444416559131252,
+      1.1355067968011512,
+      0.5009427814107787,
+      0.2173260318375224,
+      0.2285425758290068,
+      0.5261865206861823,
+      0.5231993629514895,
+      0.6100623096052854,
+      0.6473780006228919,
+      0.46010616622462425,
+      0.670385693874329,
+      0.2761993339497669,
+      0.838427823750665,
+      0.3072125965689124,
+      0.49274846580857756,
+      0.439065123744619,
+      0.8270248781958696,
+      1.1111495259494897,
+      0.9958123585414107,
+      0.9351089242959068,
+      0.08589175625764303,
+      0.594539165397414,
+      0.5870929821699216,
+      0.3032193067346706
+     ],
+     "rotation_degree": 0.0,
+     "reflected": true,
+     "translation_pixel": [
+      -6.0,
+      21.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.4797997812460806,
+     3.4791028790127103,
+     17.71
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     119.98024632327343
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities",
+    "passes_acceptance_rules": false,
+    "final_score": null
    },
    {
     "prototype_id": "jarvis_dft_2d-1924399de02b98e682e0|Cl>O+Er>Y",
@@ -10288,7 +11030,7 @@
     "species_count": 3,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 1,
     "element_count_score_uncalibrated": 0.6088916321171816,
     "element_count_tier": "substitution",
@@ -10630,14 +11372,15 @@
       1.1362362686153977,
       0.7329679064268714
      ],
-     "rotation_degree": 180,
+     "rotation_degree": 180.0,
      "reflected": false,
      "translation_pixel": [
       12.0,
       -29.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -10651,8 +11394,388 @@
      119.9802463232734
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.5075370897925136
+    "passes_acceptance_rules": false,
+    "final_score": null
+   },
+   {
+    "prototype_id": "jarvis_dft_2d-1924399de02b98e682e0|Cl>N+Er>Y",
+    "source_record_id": "JVASP-76322",
+    "source_name": "jarvis_dft_2d",
+    "formula": "YHN",
+    "element_symbols": [
+     "H",
+     "N",
+     "Y"
+    ],
+    "species_count": 3,
+    "space_group": 164,
+    "space_group_rank": 1,
+    "space_group_score_uncalibrated": 0.6207921796881246,
+    "element_count_rank": 1,
+    "element_count_score_uncalibrated": 0.6088916321171816,
+    "element_count_tier": "substitution",
+    "count_fallback_reason": null,
+    "prescreen_pair_distance_error": 0.28476665303329,
+    "shortlist_score": 0.46758174796265267,
+    "substitution": {
+     "framework_prototype_id": "jarvis_dft_2d-1924399de02b98e682e0",
+     "framework_formula": "ErHCl",
+     "element_mapping": {
+      "Cl": "N",
+      "Er": "Y",
+      "H": "H"
+     },
+     "substitution_cost": 1.57,
+     "charge_balanced": false,
+     "max_principal_strain": 0.057828595475942435,
+     "screen_geometry_f1": 0.7045454545454546,
+     "screen_brightness_error": 0.015405528931543577,
+     "screen_score": 0.310860074386089,
+     "prior_penalty": 0.1567216735765637,
+     "prior_adjusted_score": 0.46758174796265267
+    },
+    "predicted_structure": {
+     "@module": "pymatgen.core.structure",
+     "@class": "Structure",
+     "charge": 0.0,
+     "lattice": {
+      "matrix": [
+       [
+        1.7405935117059204,
+        -3.0131944418785053,
+        0.0
+       ],
+       [
+        1.7398966789482522,
+        3.012792125145606,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        26.05196
+       ]
+      ],
+      "pbc": [
+       true,
+       true,
+       true
+      ],
+      "a": 3.47979978124608,
+      "b": 3.479102879012711,
+      "c": 26.05196,
+      "alpha": 90.0,
+      "beta": 90.0,
+      "gamma": 119.9802463232734,
+      "volume": 273.1989177080167
+     },
+     "properties": {},
+     "sites": [
+      {
+       "species": [
+        {
+         "element": "Y",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.0,
+        0.0,
+        0.167832313661411
+       ],
+       "properties": {},
+       "label": "Y",
+       "xyz": [
+        0.0,
+        0.0,
+        4.372360722214533
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "Y",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.3333348606686417,
+        0.666667372517414,
+        0.0644706863385836
+       ],
+       "properties": {},
+       "label": "Y",
+       "xyz": [
+        1.7401328431114407,
+        1.0041274605608799,
+        1.6795877416653267
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "H",
+         "occu": 1
+        }
+       ],
+       "abc": [
+        0.0,
+        0.0,
+        0.0847442150611981
+       ],
+       "properties": {},
+       "label": "H",
+       "xyz": [
+        0.0,
+        0.0,
+        2.2077529010057306
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "H",
+         "occu": 1
+        }
+       ],
+       "abc": [
+        0.3333348606686417,
+        0.666667372517414,
+        0.14755978493880106
+       ],
+       "properties": {},
+       "label": "H",
+       "xyz": [
+        1.7401328431114407,
+        1.0041274605608799,
+        3.844221614834248
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "N",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.6666673725174141,
+        0.3333348606686416,
+        0.2325063825906333
+       ],
+       "properties": {},
+       "label": "N",
+       "xyz": [
+        1.7403651201248929,
+        -1.0045297781922282,
+        6.057246978995876
+       ]
+      },
+      {
+       "species": [
+        {
+         "element": "N",
+         "occu": 1.0
+        }
+       ],
+       "abc": [
+        0.6666673725174141,
+        0.3333348606686416,
+        -0.0002033825906315
+       ],
+       "properties": {},
+       "label": "N",
+       "xyz": [
+        1.7403651201248929,
+        -1.0045297781922282,
+        -0.0052985151158282135
+       ]
+      }
+     ]
+    },
+    "forward_fit": {
+     "pics_comparison": {
+      "population_distribution": {
+       "log_relative_wasserstein": 0.038032088018240144,
+       "quantile_correlation": 0.944726709296574,
+       "observed_column_count": 29,
+       "predicted_column_count": 18,
+       "target_relative_pics": [
+        1.022294363285748,
+        1.038789694926541,
+        1.0,
+        1.0056186789861405,
+        1.0184237177619622,
+        1.0125136998654292,
+        1.037513353033393,
+        1.0022058517501145,
+        0.9601836822463617,
+        1.020643442793524,
+        1.0140258875431807,
+        1.0066314285317906,
+        1.022835421262191,
+        0.9667457443709161,
+        0.9633051705719954,
+        1.0127356723685854,
+        1.0077274177661242,
+        1.001498314396304,
+        0.9975305559023876,
+        0.995213717900695,
+        0.8818828817580222,
+        0.9296763363438354,
+        0.9375424869244322,
+        0.8991273705969673,
+        0.9228645551532304,
+        0.9442294085820119,
+        0.8921074901846534,
+        0.9316879621536882,
+        0.8855315547786518
+       ],
+       "simulation_relative_pics": [
+        0.9973231745488389,
+        0.9982573646335143,
+        1.0028048061572996,
+        1.0021465270268541,
+        0.9971442052253279,
+        1.0000289662270003,
+        1.0031164976409497,
+        1.0022978776299032,
+        0.9980160023706831,
+        0.9975766252052769,
+        1.0016270325153178,
+        1.000722220342673,
+        0.9971636605618572,
+        0.9994582789767938,
+        0.9991732314431552,
+        0.9999710337729997,
+        1.00226619568989,
+        1.0005137450505608
+       ]
+      },
+      "matched_columns": {
+       "matched_column_count": 13,
+       "median_absolute_log_ratio_error": 0.03733432091935626,
+       "mean_absolute_log_ratio_error": 0.051365208692290144,
+       "rms_log_ratio_error": 0.0668603058581123,
+       "spearman_correlation": -0.010989010989010988,
+       "target_relative_pics": [
+        1.0125136998654292,
+        1.001498314396304,
+        0.9316879621536882,
+        0.9228645551532304,
+        1.0056186789861405,
+        0.9975305559023876,
+        0.8921074901846534,
+        1.038789694926541,
+        0.9442294085820119,
+        0.8855315547786518,
+        1.020643442793524,
+        0.8991273705969673,
+        1.037513353033393
+       ],
+       "simulation_relative_pics": [
+        0.9982573646335143,
+        1.0028048061572996,
+        1.0021465270268541,
+        1.0000289662270003,
+        1.0031164976409497,
+        0.9980160023706831,
+        1.0016270325153178,
+        1.000722220342673,
+        0.9994582789767938,
+        0.9991732314431552,
+        0.9999710337729997,
+        1.00226619568989,
+        1.0005137450505608
+       ]
+      },
+      "by_projected_species": [
+       {
+        "projected_species_signature": "H+Y",
+        "matched_columns": 12,
+        "target_median_relative_pics": 0.9995144351493459,
+        "simulation_median_relative_pics": 1.000617982696617,
+        "absolute_log_ratio_error": 0.0011034745993847954
+       }
+      ],
+      "matched_projected_species_signatures": [
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "H+Y",
+       "unassigned",
+       "H+Y",
+       "H+Y",
+       "H+Y"
+      ]
+     },
+     "geometry_f1": 0.7671232876712328,
+     "geometry_peak_recall": 0.6666666666666666,
+     "target_interior_column_count": 29,
+     "simulation_interior_column_count": 18,
+     "target_peak_threshold_fraction": 0.15,
+     "simulation_peak_threshold_fraction": 0.15,
+     "pics_scoring_reliable": true,
+     "pics_score_mode": "matched_pics",
+     "matched_geometry_distances_pixel": [
+      0.7341147422752153,
+      0.9807101138089589,
+      0.450816783746927,
+      0.819182612904422,
+      1.0636502508313708,
+      1.1848822570564932,
+      0.21680458483950038,
+      0.8972143978210763,
+      0.6826732675489203,
+      0.5768958822104973,
+      0.8009331015869648,
+      0.8408610783398667,
+      0.8167486212333123,
+      0.5621927386773851,
+      0.9002480328367507,
+      0.5483853497216583,
+      0.9981081650151836,
+      0.2712025444502091,
+      0.6699416362586769,
+      0.6907073816963639,
+      0.45070518311249474,
+      0.20184700794419796,
+      0.3947132084037764,
+      0.1397495069628121,
+      0.4297730476200241,
+      0.9965982297000705,
+      1.1360678210978092,
+      0.7321354092279155
+     ],
+     "rotation_degree": 180.0,
+     "reflected": false,
+     "translation_pixel": [
+      12.0,
+      -29.0
+     ],
+     "pixel_scale_angstrom_per_pixel": 0.05,
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
+    },
+    "forward_fit_failure": null,
+    "lattice_lengths_angstrom": [
+     3.47979978124608,
+     3.479102879012711,
+     26.05196
+    ],
+    "lattice_angles_degree": [
+     90.0,
+     90.0,
+     119.9802463232734
+    ],
+    "ranking_basis": "matched PICS-inspired relative column intensities",
+    "passes_acceptance_rules": false,
+    "final_score": null
    },
    {
     "prototype_id": "2dmatpedia-a1a49c8f43a8fb71bf99|Sb>H",
@@ -10666,7 +11789,7 @@
     "species_count": 2,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 2,
     "element_count_score_uncalibrated": 0.28620947454093204,
     "element_count_tier": "substitution",
@@ -10956,14 +12079,15 @@
       0.7920849514969295,
       0.2729809350299272
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": false,
      "translation_pixel": [
       -17.0,
       1.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": null
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -10977,8 +12101,8 @@
      60.00005755777282
     ],
     "ranking_basis": "matched PICS-inspired relative column intensities",
-    "passes_acceptance_rules": true,
-    "final_score": 0.5471420387326807
+    "passes_acceptance_rules": false,
+    "final_score": null
    },
    {
     "prototype_id": "2dmatpedia-a1a49c8f43a8fb71bf99|Sb>N",
@@ -10992,7 +12116,7 @@
     "species_count": 2,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 2,
     "element_count_score_uncalibrated": 0.28620947454093204,
     "element_count_tier": "substitution",
@@ -11348,14 +12472,15 @@
       0.699201689295403,
       0.9800836899497306
      ],
-     "rotation_degree": 0,
+     "rotation_degree": 0.0,
      "reflected": false,
      "translation_pixel": [
       -17.0,
       1.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.9977583198431154
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -11384,7 +12509,7 @@
     "species_count": 2,
     "space_group": 164,
     "space_group_rank": 1,
-    "space_group_score_uncalibrated": 0.6207921796881247,
+    "space_group_score_uncalibrated": 0.6207921796881246,
     "element_count_rank": 2,
     "element_count_score_uncalibrated": 0.28620947454093204,
     "element_count_tier": "substitution",
@@ -11774,14 +12899,15 @@
       0.8290636558858284,
       0.5819210969521109
      ],
-     "rotation_degree": 180,
+     "rotation_degree": 180.0,
      "reflected": true,
      "translation_pixel": [
       3.0,
       5.0
      ],
      "pixel_scale_angstrom_per_pixel": 0.05,
-     "field_of_view_angstrom": 12.75
+     "field_of_view_angstrom": 12.75,
+     "pattern_correlation": 0.998302497080698
     },
     "forward_fit_failure": null,
     "lattice_lengths_angstrom": [
@@ -11799,6 +12925,6 @@
     "final_score": null
    }
   ],
-  "runtime_seconds": 32.623888092000016
+  "runtime_seconds": 41.57109009099986
  }
 }

@@ -52,6 +52,26 @@ species_matcher = StructureMatcher(ltol=0.2, stol=0.3, angle_tol=5)
 framework_matcher = StructureMatcher(ltol=0.2, stol=0.3, angle_tol=5, comparator=FrameworkComparator())
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
+def _candidate_record(item, truth):
+    """Every score of one rendered candidate, so weights can be re-tuned offline."""
+    fit = item["forward_fit"] or {}
+    substitution = item.get("substitution") or {}
+    matched = (fit.get("pics_comparison") or {}).get("matched_columns")
+    return {
+        "formula": item["formula"],
+        "framework": substitution.get("framework_formula"),
+        "final_score": item.get("final_score"),
+        "passes": item.get("passes_acceptance_rules"),
+        "correct": bool(species_matcher.fit(truth, Structure.from_dict(item["predicted_structure"]))),
+        "screen_f1": substitution.get("screen_geometry_f1"),
+        "screen_brightness": substitution.get("screen_brightness_error"),
+        "prior_penalty": substitution.get("prior_penalty"),
+        "render_f1": fit.get("geometry_f1"),
+        "render_brightness": None if matched is None else matched["mean_absolute_log_ratio_error"],
+        "pattern_correlation": fit.get("pattern_correlation"),
+    }
+
+
 done = set()
 if OUT.exists():
     done = {json.loads(line)["prototype_id"] for line in OUT.read_text().splitlines() if line.strip()}
@@ -90,16 +110,12 @@ for index in picked:
             "accepted_correct": bool(predicted is not None and correct_top),
             "reasons": decision["reasons_for_unknown"],
             "route": result["candidate_counts"]["retrieval_mode"],
-            "ranked": [
-                {
-                    "formula": item["formula"],
-                    "framework": (item.get("substitution") or {}).get("framework_formula"),
-                    "final_score": item.get("final_score"),
-                    "passes": item.get("passes_acceptance_rules"),
-                    "correct": bool(species_matcher.fit(truth, Structure.from_dict(item["predicted_structure"]))),
-                }
-                for item in result["ranked_candidates"]
+            "decision_margin": decision["margin_to_next_structure"],
+            "top_guesses_correct": [
+                bool(species_matcher.fit(truth, Structure.from_dict(guess["predicted_structure"])))
+                for guess in decision["top_guesses"]
             ],
+            "ranked": [_candidate_record(item, truth) for item in result["ranked_candidates"]],
             "correct_in_ranked": [
                 rank
                 for rank, item in enumerate(result["ranked_candidates"], 1)

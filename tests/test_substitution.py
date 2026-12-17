@@ -109,3 +109,28 @@ def test_charge_balance_is_lenient_for_known_sources_only() -> None:
     assert charge_balanced("NbS2", lenient=True) and not charge_balanced("NbS2")
     assert not charge_balanced("CdS2")
     assert charge_balanced("CdS")
+
+
+def test_folded_pattern_prefers_the_matching_render() -> None:
+    from scipy.ndimage import gaussian_filter
+
+    from symmetrystem.substitution import fold_into_cell, folded_pattern_correlation
+
+    basis = np.asarray([[40.0, 0.0], [0.0, 40.0]])  # pixels
+
+    def picture(light_weight: float, seed: int) -> np.ndarray:
+        image = np.zeros((256, 256))
+        for x in range(0, 256, 40):
+            for y in range(0, 256, 40):
+                image[y, x] = 1.0
+                if x + 20 < 256 and y + 20 < 256:
+                    image[y + 20, x + 20] = light_weight
+        noisy = gaussian_filter(image, 3.0) * 2000 + np.random.default_rng(seed).normal(0, 8, image.shape)
+        return noisy
+
+    observed = fold_into_cell(picture(0.1, 0), basis)
+    with_light = folded_pattern_correlation(observed, basis, picture(0.1, 1), basis)
+    heavy_only = folded_pattern_correlation(observed, basis, picture(0.0, 2), basis)
+    assert with_light > heavy_only > 0.9
+    # A render on a different lattice cannot be compared.
+    assert folded_pattern_correlation(observed, basis, picture(0.1, 3), 1.3 * basis) is None
