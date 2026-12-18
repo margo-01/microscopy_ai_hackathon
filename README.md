@@ -92,7 +92,7 @@ pip install --no-deps atomvision==2023.5.6 jarvis-tools==2026.6.12
 
 AtomVision and jarvis-tools are installed without their dependencies: only the STEM renderer is used. Conda users can run `conda env create -f environment.yml`, then the same `--no-deps` line.
 
-**Model files.** The two trained classifiers are in git. The structure library (`internal_training.sqlite`, 65 MB) is not: download `symmetrystem_artifacts.zip` from the repository's Releases and unzip it in the repository root, or rebuild everything with `bash scripts/build_artifacts.sh` (see [Reproducing the models](#reproducing-the-models)). The pipeline needs:
+**Model files.** The two trained classifiers are in git. The structure library (`internal_training.sqlite`, 65 MB) is in `symmetrystem_artifacts.zip` (10 MB) in the repository root: run `unzip symmetrystem_artifacts.zip` there. Or rebuild everything with `bash scripts/build_artifacts.sh` (see [Reproducing the models](#reproducing-the-models)). The pipeline needs:
 
 ```
 artifacts/model_baselines/space_group_pairwise_experiment.joblib
@@ -193,7 +193,8 @@ The last command reads pinned snapshots in `cache/external_structures/`:
 | `notebooks/` | the demo notebook |
 | `tests/` | unit tests (`pytest`) |
 | `DECISIONS.md` | every design decision with its evidence |
-| `reports/` | audits, evaluations and figures |
+| `reports/` | evaluation results, the train/validation split, figures and the presentation |
+| `submissions/symmetrystem/` | the leaderboard files, every prediction with its top 3, and metadata |
 
 ## Limitations
 
@@ -210,4 +211,3 @@ The last command reads pinned snapshots in `cache/external_structures/`:
 - JARVIS-Leaderboard AtomGen: https://atomgptlab.github.io/jarvis_leaderboard/AI/AtomGen/
 - Yamazaki et al., Ultramicroscopy 98, 305–316 (2004), https://doi.org/10.1016/j.ultramic.2003.08.023
 
-Further notes: [METHODS.md](METHODS.md), [DATASET.md](DATASET.md), [EXTERNAL_TOOLS.md](EXTERNAL_TOOLS.md), [ROADMAP.md](ROADMAP.md).
