@@ -1,0 +1,26 @@
+[
+  {
+    "mode": "All elements",
+    "images": 352,
+    "Correct": 114,
+    "Correct in top 3": 138,
+    "Wrong": 57,
+    "Unknown": 43
+  },
+  {
+    "mode": "Possible elements",
+    "images": 352,
+    "Correct": 89,
+    "Correct in top 3": 130,
+    "Wrong": 92,
+    "Unknown": 41
+  },
+  {
+    "mode": "No elements",
+    "images": 352,
+    "Correct": 0,
+    "Correct in top 3": 5,
+    "Wrong": 307,
+    "Unknown": 40
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "folder": "data_exports/test_examples",
+  "images": 352,
+  "errors": 0,
+  "status_counts": {
+    "ambiguous": 312,
+    "unknown": 40
+  },
+  "accepted_and_correct": 0,
+  "accepted_and_wrong": 0,
+  "ambiguous_with_truth_in_top_guesses": 5,
+  "ambiguous_without_truth": 307,
+  "unknown_but_top_was_correct": 0,
+  "correct_structure_among_rendered": 5,
+  "median_seconds": 9.5,
+  "matcher": {
+    "ltol": 0.2,
+    "stol": 0.3,
+    "angle_tol": 5,
+    "species_must_match": true
+  }
+}

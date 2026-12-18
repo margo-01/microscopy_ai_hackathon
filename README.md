@@ -16,27 +16,47 @@ The test results below come from the 352 official test images, scored against th
 
 | Test set, 352 images (all elements supplied) | SymmetrySTEM | MicroscopyGPT (leaderboard) |
 |---|---|---|
-| Mean absolute error, lattice a | **0.258 Å** (target < 0.3 Å) | 0.336 Å |
-| Mean absolute error, lattice b / c | 0.417 Å / 1.23 Å | |
-| Submitted structure matches the true one* | 224 / 352 (64%) | |
+| Mean absolute error, lattice a | **0.284 Å** (target < 0.3 Å) | 0.336 Å |
+| Mean absolute error, lattice b / c | 0.472 Å / 1.25 Å | |
+| Submitted structure matches the true one* | 229 / 352 (65%) | |
 | Time per image | about 5 s, laptop CPU | |
 
 \* pymatgen `StructureMatcher` (ltol 0.2, stol 0.3, angle_tol 5°, species must match). The leaderboard's RMSD is computed by the leaderboard and is not reproduced here.
 
-On 240 validation images held out from the training split (all elements supplied):
+By element mode, on the same 352 test images:
 
-| Single answer, right | Single answer, wrong | Top 3 contains truth | Top 3 without truth | Unknown |
+| Mode | Correct | Correct in top 3 | Wrong | Unknown |
 |---|---|---|---|---|
-| 59 | 18 | 112 | 26 | 25 |
+| All elements present (default) | 114 (32%) | 138 (39%) | 57 (16%) | 43 (12%) |
+| Possible elements (any subset) | 89 (25%) | 130 (37%) | 92 (26%) | 41 (12%) |
+| No elements | 0 | 5 (1%) | 307 (87%) | 40 (11%) |
 
-So 171 of the 240 answers (71%) contain the true structure.
+With all elements, 252 of 352 answers (72%) contain the true structure. On 240 validation images held out from the training split, the figure is 168 (70%).
 
-**Element modes.** The normal mode is to supply all elements present. `--possible-elements` accepts a list of candidates that may not all be present. With no elements at all, the tool still gives three low-confidence guesses: the structure type is often right, the elements rarely are. `scripts/plot_mode_comparison.py` draws the comparison of the three modes (`reports/substitution_evaluation/test_examples_mode_comparison.png`).
+![Results by element mode](reports/substitution_evaluation/test_examples_mode_comparison.png)
+
+**Element modes.** The normal mode is to supply all elements present. `--possible-elements` accepts a list of candidates that may not all be present. With no elements at all, the tool still gives three low-confidence guesses: the top candidate has the true space group for 193 of 352 test images, but the elements are rarely right. `scripts/plot_mode_comparison.py` draws the comparison.
 
 ## How it works
 
 1. **Find the atom columns.** The tool detects peaks and integrates each column's brightness, giving relative projected integrated cross sections (PICS, proposed by Nellist Group). It measures the lattice from the peak spacings.
-2. **Rank the symmetry.** Random forests trained on the training split rank space groups and element counts from 80 image features. They only order the search; nothing is excluded.
+2. **Rank the symmetry.** 
+We train two random-forest classifiers (250 trees each), both on the same 68 image features: one to rank space groups for a given STEM image, and another to predict the number of elements. The top-ranked space groups determine which structural-library frameworks are searched and add a rank penalty to each candidate's score.
+
+The features are computed from the raw image:
+- fractions of pixel values in 16 bins (a histogram)
+- share of Fourier power in each of 24 spatial-frequency rings, which captures lattice spacings
+- strength of 2-, 4-, 6- and 8-fold rotational symmetry in the Fourier power 
+- a flag set when atom-column detection fails
+- number of detected columns discarded because their integration region touches the image border
+- number of columns kept
+- 5th, 25th, 50th, 75th and 95th percentiles of the nearest-neighbour distance between kept columns, as a fraction of image size
+- 5th, 25th, 75th and 95th percentiles of log(column brightness / median column brightness), where a column's brightness is its background-subtracted intensity summed over its Voronoi cell
+- fractions of kept-column pairs in 12 distance bins, up to half of image size
+
+
+The classifiers only order the search; nothing is excluded.
+
 3. **Build candidates from the library.** The library holds 9,970 structures: 2,516 from the training split (NO TEST DATA), 1,103 from JARVIS-DFT-2D and 6,351 from 2DMatPedia. For each one, the tool:
    - strains it onto the measured lattice (at most 20%);
    - swaps the supplied elements onto chemically compatible, charge-balanced sites;
@@ -72,7 +92,7 @@ pip install --no-deps atomvision==2023.5.6 jarvis-tools==2026.6.12
 
 AtomVision and jarvis-tools are installed without their dependencies: only the STEM renderer is used. Conda users can run `conda env create -f environment.yml`, then the same `--no-deps` line.
 
-**Model files.** The trained classifiers and the structure library (about 150 MB) are not in git. Download `symmetrystem_artifacts.zip` from the repository's Releases and unzip it in the repository root, or rebuild them (see [Reproducing the models](#reproducing-the-models)). The pipeline needs:
+**Model files.** The two trained classifiers are in git. The structure library (`internal_training.sqlite`, 65 MB) is not: download `symmetrystem_artifacts.zip` from the repository's Releases and unzip it in the repository root, or rebuild everything with `bash scripts/build_artifacts.sh` (see [Reproducing the models](#reproducing-the-models)). The pipeline needs:
 
 ```
 artifacts/model_baselines/space_group_pairwise_experiment.joblib
@@ -145,7 +165,7 @@ python scripts/plot_mode_comparison.py reports/substitution_evaluation/validatio
 
 ## Reproducing the models
 
-All learning uses the training split only. A grouped 80/20 train/validation split (seed 42, grouped by material) is pinned in `reports/splits/train_validation_seed42.json`. Run these in order:
+All learning uses the training split only. A grouped 80/20 train/validation split (seed 42, grouped by material) is pinned in `reports/splits/train_validation_seed42.json`. `bash scripts/build_artifacts.sh` downloads the external snapshots (checksums verified) and runs the steps below; to run them by hand, in order:
 
 ```bash
 python scripts/create_train_validation_split.py      # the pinned grouped split

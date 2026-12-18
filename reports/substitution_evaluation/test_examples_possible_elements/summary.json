@@ -3,17 +3,17 @@
   "images": 352,
   "errors": 0,
   "status_counts": {
-    "accepted": 116,
-    "ambiguous": 196,
-    "unknown": 40
+    "accepted": 108,
+    "ambiguous": 203,
+    "unknown": 41
   },
-  "accepted_and_correct": 90,
-  "accepted_and_wrong": 26,
-  "ambiguous_with_truth_in_top_guesses": 117,
-  "ambiguous_without_truth": 79,
+  "accepted_and_correct": 89,
+  "accepted_and_wrong": 19,
+  "ambiguous_with_truth_in_top_guesses": 130,
+  "ambiguous_without_truth": 73,
   "unknown_but_top_was_correct": 5,
-  "correct_structure_among_rendered": 242,
-  "median_seconds": 5.5,
+  "correct_structure_among_rendered": 255,
+  "median_seconds": 7.15,
   "matcher": {
     "ltol": 0.2,
     "stol": 0.3,
