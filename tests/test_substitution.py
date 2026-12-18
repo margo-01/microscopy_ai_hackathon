@@ -177,3 +177,28 @@ def test_pattern_is_compared_on_the_common_cell_of_sub_and_supercells():
     # A cell 1.5 times larger is not a sub- or supercell.
     _, status = common_cell_pattern_correlation(observed, small, observed, np.diag([24.0, 16.0]))
     assert status == "lattice_mismatch"
+
+
+def test_registration_shift_is_reduced_into_one_cell_so_tiles_cover_the_field():
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    from symmetrystem import substitution
+
+    field = 12.75
+    cell = np.asarray([[3.0, 0.0], [0.0, 3.0]])
+    grid = np.arange(0.5, field, 3.0)
+    # Far-edge columns first: duplicate shifts keep the first in list order.
+    points = np.asarray([[x, y] for x in grid for y in grid])[::-1]
+
+    class Image:
+        all_points = points
+        all_tree = cKDTree(points)
+        field_angstrom = field
+
+    # One column per cell: every image column is a valid anchor, including ones
+    # near the far edge whose raw shift is almost the field's width.
+    _, _, kept = substitution._registrations(np.asarray([[0.0, 0.0]]), cell, Image())
+    assert kept and max(item[0] for item in kept) == 1.0
+    for _, _, translation, _ in kept:
+        assert np.all(np.abs(translation) <= 6.0 + 1e-9)

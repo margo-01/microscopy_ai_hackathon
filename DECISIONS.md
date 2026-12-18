@@ -242,3 +242,9 @@ Current settings (F1 ≥ 0.6, brightness ≤ 0.5, pattern ≤ 0.06, margin 0.2, 
 
 - `notebooks/symmetrystem_demo.ipynb`, saved with outputs, runs three demos: WSe2 (validation row 7), AuClO (test row 7) and Y4H2N3O2 (test row 9), the last with the hydrogen contribution figure, plus an optional no-elements run. `predict_image.py` and `demo_invisible_atoms.py` now expose `predict`/`make_figure` and `element_contribution`/`make_figure` for it. The notebook needs `pip install jupyter`.
 - Correction: with the current code, WSe2 (validation row 7) is accepted from the MoSe2 framework (Mo → W). The WTe2 framework won in the earlier 14:24 run, and the 2026-12-17 single-image entry above mentions WTe2.
+
+## 2026-12-18: registration shifts reduced into one cell (proposed by andrewklayk)
+
+- Bug: the screen's registration kept the raw shift t = p_j − c_k for each group of equivalent shifts (first in list order). Shifts can be almost the field's width F. The framework is tiled over [−M, F + M] per axis (M = |a| + |b|), so a shift t > M leaves the strip [0, t − M) with no framework columns: image columns there go unmatched and recall (so F1) drops even for the right framework. Precision is unaffected.
+- Fix (substitution.py `_registrations`): t′ = frac(t·A⁻¹)·A, the equivalent shift inside one cell. Its components are at most M, so the tiles always cover the field; the overlay is the same.
+- Checks: a unit test with far-edge columns listed first went from F1 0.53 (recall 9/16) to 1.0. On 22 validation images where the true structure could be screened, its screen F1 rose for 8 and fell for none (mean 0.912 → 0.938, median 0.934 → 0.966).

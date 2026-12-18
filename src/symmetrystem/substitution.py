@@ -539,7 +539,12 @@ def _registrations(
     inverse = np.linalg.inv(image_cell)
     keys = np.round(np.mod(translations @ inverse, 1.0) * 20).astype(int) % 20
     _, first = np.unique(keys, axis=0, return_index=True)
-    translations = translations[np.sort(first)]
+    # Keep each shift's equivalent inside one cell: a raw shift p_j - c_k can be
+    # nearly the field's width, which slides the tiled area ([-M, F + M] per axis,
+    # M = |a| + |b|) off one edge and leaves image columns with no framework
+    # column, lowering recall. Both components of the reduced shift are at most M,
+    # so the tiles always cover the field; the overlay is the same.
+    translations = np.mod(translations[np.sort(first)] @ inverse, 1.0) @ image_cell
     scored = []
     for translation in translations:
         shifted = positions + translation
